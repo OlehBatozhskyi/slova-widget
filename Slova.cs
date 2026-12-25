@@ -255,7 +255,7 @@ static class Store
         var tmp = StudyFile + ".tmp"; File.WriteAllText(tmp, json, Utf);
         if (File.Exists(StudyFile)) File.Replace(tmp, StudyFile, StudyFile + ".bak"); else File.Move(tmp, StudyFile);
     }
-    public static Dictionary<string, string> Options { get { return set.Where(x => !x.Key.StartsWith("mon:") && !x.Key.StartsWith("pos:") && x.Key != "baseHash").ToDictionary(x => x.Key, x => x.Value); } }
+    public static Dictionary<string, string> Options { get { return set.Where(x => !x.Key.StartsWith("mon:") && !x.Key.StartsWith("pos:") && !x.Key.StartsWith("sens:") && x.Key != "baseHash").ToDictionary(x => x.Key, x => x.Value); } }
     // Изменить или удалить (now = null) карточку в том файле, где она лежит
     public static bool Replace(string oldKey, Card now)
     {
@@ -746,7 +746,7 @@ static class Gaps
 
 class View
 {
-    public Mon M; public Layered Bar = new Layered(), Tip = new Layered();
+    public Mon M; public Layered Bar = new Layered(), Tip = new Layered(), Sen = new Layered(); public string SenSig = ""; public bool SenHover; public int SenW;
     public int Dir; public bool Drag; public int DragX; public TipFx Fx; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
 }
 
@@ -849,14 +849,15 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     public void SetOpt(string key, string val)
     {
         if (key == "autostart") { Autostart = val == "1"; return; }
-        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|levels|levelsEn|kinds|theme|tint)$")) return;
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|sens:.+|levels|levelsEn|kinds|theme|tint)$")) return;
         if ((key == "levels" || key == "levelsEn") && !Regex.IsMatch(val, "^[ABC][12](,[ABC][12])*$") || key == "kinds" && !Regex.IsMatch(val, "^[wef](,[wef])*$")) return;
         if (key == "theme" && !Regex.IsMatch(val, "^(auto|dark|light)$") || key == "tint" && !Regex.IsMatch(val, "^(none|sky|violet|rose|amber|mint|graphite)$")) return;
         if (key == "theme" || key == "tint") { Store.Set(key, val); Backdrop.Tone(Store.Get("tint", "none")); if (study != null) study.Theme(); return; }
+        if (key.StartsWith("sens:") && !Regex.IsMatch(val, "^$|^(ct|cl|gt|gl|vr|rm)(,(ct|cl|gt|gl|vr|rm))*$")) return;
         if (key.StartsWith("pos:") && val != "L" && val != "R") return;
         Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang" || key == "levels" || key == "levelsEn" || key == "kinds") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
     }
-    public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) }, { "pos", Store.Get("pos:" + m.Id, "R").Substring(0, 1) } }).ToArray(); }
+    public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) }, { "sens", Sens(m) }, { "pos", Store.Get("pos:" + m.Id, "R").Substring(0, 1) } }).ToArray(); }
     public bool AutoRun { get { return Autostart; } }
     public void Refresh_() { Go(true); }
 
@@ -903,7 +904,9 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (hover == null && !modal && !GlassOpen && DateTime.UtcNow >= due) { note = ""; Go(true); }
         if (tick % 5 == 0 && Pulse.Running == 0) Layout_();
         foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
-        Native.PT p; Native.GetCursorPos(out p);
+        foreach (var v in views.Values) if (v.Sen.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Sen.Handle, v.M.Bar)) v.Sen.Raise();
+        if (GlassOpen && glass.HwMode && hwSent != Hw.Stamp) { hwSent = Hw.Stamp; glass.Live(Hw.Now); }
+        Native.PT p; Native.GetCursorPos(out p); foreach (var v in views.Values) { bool on = v.Sen.Shown_ && v.Sen.Box.Contains(p.X, p.Y); if (on != v.SenHover) { v.SenHover = on; SenLayout(v); } }
         var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
         if (h != hover) { if (hover != null) { if (coach == 0) hover.Fx.Close(); note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
         if (hover != null)
@@ -931,17 +934,17 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (tick % 50 == 0) try { light = Convert.ToInt32(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) ?? 0) == 1; } catch { light = false; }
         var mons = Mon.All();
         foreach (var id in views.Keys.Where(k => mons.All(m => m.Id != k)).ToList())
-        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Fx.Kill(); v.Bar.Dispose(); v.Tip.Dispose(); views.Remove(id); }
-        Gaps.Watch(mons.Where(m => m.Bar != IntPtr.Zero && Store.On("mon:" + m.Id, true)).Select(m => m.Bar).ToArray());
+        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Sen.Vanish(); v.Fx.Kill(); v.Bar.Dispose(); v.Sen.Dispose(); v.Tip.Dispose(); views.Remove(id); }
+        Gaps.Watch(mons.Where(m => m.Bar != IntPtr.Zero && (Store.On("mon:" + m.Id, true) || Sens(m) != "")).Select(m => m.Bar).ToArray());
         foreach (var m in mons)
         {
             View v;
             if (!views.TryGetValue(m.Id, out v))
             {
-                v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost();
+                v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost(); v.Sen.Text = "SlovaSensors";
                 v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Leaf(v, true); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
                 v.Bar.Dragged = (dx, end) => Dragged(v, dx, end);
-                v.Bar.Wheel = d => Leaf(v, d < 0);
+                v.Bar.Wheel = d => Leaf(v, d < 0); v.Sen.Clicked = e => { if (e.Button == MouseButtons.Middle) OpenStudy(); else OpenHw(v); };
             }
             v.M = m;
             bool gone = !Store.On("mon:" + m.Id, true) || m.Covered();
@@ -960,7 +963,65 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (sig == v.Sig || (hover == v && v.Sig != "")) continue;
             v.Sig = sig; Render(v, gap, own);
         }
+        bool any = false; foreach (var v in views.Values) any |= SenLayout(v); Hw.Want(any || GlassOpen && glass.HwMode, GlassOpen && glass.HwMode);
     }
+
+    // ---- датчики на панели: по другую сторону от слова, у каждого экрана свой набор ----
+    static string Sens(Mon m) { return Store.Get("sens:" + m.Id, Store.Get("sens:*", "")); }
+    bool SenLayout(View v)
+    {
+        var m = v.M; var set = Sens(m); bool own = m.Bar == IntPtr.Zero, gone = set == "" || v.Drag || m.Covered(); Rectangle gap = Rectangle.Empty; float S = m.S; int right = 0;
+        if (!gone && own) gap = new Rectangle(m.R.X + (int)(16 * S), m.R.Bottom - (int)(56 * S), (int)Math.Min(560 * S, m.R.Width * 0.4), (int)(48 * S));
+        else if (!gone)
+        {
+            if (Rectangle.Intersect(m.BarR, m.R).Height < m.BarR.Height / 2) gone = true; string pos = Store.Get("pos:" + m.Id, "R"); bool wordLeft = v.Bar.Shown_ && v.Bar.Box.X + v.Bar.Box.Width / 2 < Gaps.For(m, false).X;
+            gap = Gaps.For(m, !wordLeft); if (gap.Width < 110 * S) { gap = Gaps.For(m, wordLeft); if (v.Bar.Shown_) right = v.Bar.Box.X; } // «Пуск» у края: встаём рядом со словом
+        }
+        if (gone) { if (v.Sen.Shown_) v.Sen.Vanish(); v.SenSig = ""; v.SenHover = false; return false; }
+        var sig = gap + "|" + right + "|" + light + "|" + S + "|" + set + "|" + Hw.Stamp + "|" + v.SenHover; if (sig == v.SenSig) return true; if (!v.SenSig.Contains("|" + set + "|")) v.SenW = 0; v.SenSig = sig;
+        SenRender(v, gap, right, set, own); return true;
+    }
+    static string N(double? x, string u) { return x == null ? "–" + u : Math.Round(x.Value) + u; }
+    List<Block> SenBlocks(string set, float S, bool names)
+    {
+        var on = set.Split(','); var d = Hw.Now; var l = new List<Block>(); float big = 14.5f * S, small = 12 * S; Color hot = light ? Color.FromArgb(255, 176, 62, 0) : Color.FromArgb(255, 255, 178, 92); Func<double, string> gb = x => x.ToString("0.0", CultureInfo.GetCultureInfo("ru")) + " ГБ";
+        Action<string, string, string, string, double> dev = (key, kt, kl, name, lim) =>
+        {
+            var a = new List<Seg>(); var t = Hw.Num(d, key, "temp"); if (on.Contains(kt)) a.Add(new Seg(N(t, "°"), t >= lim ? hot : C1, true)); if (on.Contains(kl)) a.Add(new Seg((a.Count > 0 ? "  " : "") + N(Hw.Num(d, key, "load"), " %"), C1, true)); if (key == "gpu" && on.Contains("vr")) { var m = Hw.Num(d, key, "mem"); a.Add(new Seg((a.Count > 0 ? "  " : "") + (m == null ? "– ГБ" : gb(m.Value)), C1, true)); }
+            if (a.Count == 0) return; var b = new Block { PA = big, PB = small, A = a }; b.W = Paint_.Width(a, big); if (names) { b.B = new List<Seg> { new Seg(name, C2, false) }; b.W = Math.Max(b.W, Paint_.Width(b.B, small)); } l.Add(b);
+        };
+        dev("cpu", "ct", "cl", "Процессор", 90); dev("gpu", "gt", "gl", "Видеокарта", 85);
+        if (on.Contains("rm")) { var u = Hw.Num(d, "ram", "used"); var b = new Block { PA = big, PB = small, A = new List<Seg> { new Seg(u == null ? "– ГБ" : gb(u.Value), C1, true) } }; b.W = Paint_.Width(b.A, big); if (names) { b.B = new List<Seg> { new Seg("Память", C2, false) }; b.W = Math.Max(b.W, Paint_.Width(b.B, small)); } l.Add(b); }
+        return l;
+    }
+    void SenRender(View v, Rectangle gap, int right, string set, bool own)
+    {
+        float S = v.M.S, pad = 12 * S, sep = 12 * S; var bl = SenBlocks(set, S, true); int max = (right > 0 ? right - gap.X - (int)(8 * S) : gap.Width) - (int)(8 * S);
+        Func<int> width = () => (int)Math.Ceiling(bl.Sum(k => k.W) + (bl.Count - 1) * (2 * sep + S) + 2 * pad); int W = width(); while (W > max && bl.Count > 1) { bl.RemoveAt(bl.Count - 1); W = width(); }
+        if (W > max || bl.Count == 0) { if (v.Sen.Shown_) v.Sen.Vanish(); return; }
+        W = v.SenW = Math.Min(max, Math.Max(W, v.SenW)); int H = gap.Height; // ширина не дёргается, когда меняются цифры
+        var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Paint_.On(bmp))
+        {
+            if (!own) g.Clear(Color.FromArgb(1, 0, 0, 0)); float m = own ? 0.5f : 4 * S;
+            if (own || v.SenHover) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), own ? 16 * S : Math.Min(22 * S, H - 2 * m - 2)))
+                using (var br = new SolidBrush(own ? (light ? Color.FromArgb(240, 243, 243, 243) : Color.FromArgb(240, 32, 32, 32)) : light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255)))
+                using (var pen = new Pen(Text(light ? 18 : 20))) { g.FillPath(br, p); g.DrawPath(pen, p); }
+            float x0 = pad;
+            for (int i = 0; i < bl.Count; i++)
+            {
+                var k = bl[i]; if (i > 0) { float hh = 28 * S; using (var br = new SolidBrush(Rule)) g.FillRectangle(br, (int)(x0 + sep), (int)((H - hh) / 2), Math.Max(1, (int)Math.Round(S)), (int)hh); x0 += 2 * sep + S; }
+                float la = k.PA * 1.36f, lb = k.PB * 1.34f, y = (H - la - lb) / 2; Paint_.Draw(g, k.A, x0, y, k.PA); if (k.B != null) Paint_.Draw(g, k.B, x0, y + la, k.PB); x0 += k.W;
+            }
+        }
+        int x = own || right > 0 ? gap.X + (int)(4 * S) : gap.X + (gap.Width - W) / 2; if (v.Sen.Shown_ && v.Sen.Box.Width == W && Math.Abs(v.Sen.Box.X - x) < 24 * S && right == 0) x = Math.Max(gap.X, Math.Min(gap.Right - W, v.Sen.Box.X)); v.Sen.Put(bmp, x, gap.Y, 255);
+    }
+    async void OpenHw(View v)
+    {
+        if (GlassOpen) { glass.Shut(); return; } v.Fx.Kill(); hoverTicks = -30; glassUsed = DateTime.UtcNow; Hw.Want(true, true); if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
+        MakeGlass(); Hw.Want(true, true); hwSent = Hw.Stamp; glass.Pop(v.M, v.Sen.Box, card, "", Hw.Now ?? new Dictionary<string, object>());
+    }
+    int hwSent;
 
     class Block { public List<Seg> A, B; public float PA, PB, W; }
     static Block Blk(string a, Color ca, float pa, bool bold, string b, Color cb, float pb, float cap)
@@ -1370,14 +1431,14 @@ static class Dict
     public static string ParseEnglish(string s, bool verb)
     {
         var o = new List<string>(); var ipa = new List<string[]>();
-        foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British|England)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "амер." : a == "" ? "" : "?", t }); }
+        foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British)\\b") && Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "" : Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British|England)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "амер." : a == "" ? "" : "?", t }); }
         var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "") ?? ipa.FirstOrDefault();
         if (uk != null && us != null && uk[1] == us[1] || uk == null && us == null) { if (any != null) o.Add("ipa\t\t" + (uk ?? any)[1]); } else { if (uk != null) o.Add("ipa\tбрит.\t" + uk[1]); if (us != null) o.Add("ipa\tамер.\t" + us[1]); }
         string pos = "", gloss = null; var ru = new List<string[]>(); var syn = new List<string>(); var def = new List<string>();
         foreach (var l in s.Split('\n'))
         {
             var hd = Regex.Match(l, "^(===+)\\s*([^=]+?)\\s*===+\\s*$"); if (hd.Success) { if (Regex.IsMatch(hd.Groups[2].Value, "^(Noun|Verb|Adjective|Adverb|Preposition|Conjunction|Pronoun|Interjection|Phrase|Prepositional phrase|Determiner|Particle)$")) pos = hd.Groups[2].Value; gloss = null; continue; }
-            var tt = Regex.Match(l, "^\\{\\{(?:trans-top|trans-top-also)\\|(.*)\\}\\}\\s*$"); if (tt.Success) { gloss = Clean(Regex.Replace(tt.Groups[1].Value, "\\{\\{[a-z]+\\|en\\|([^{}|]*)[^{}]*\\}\\}", "$1").Split('|').FirstOrDefault(x => !Regex.IsMatch(x, "^[a-z0-9]+=")) ?? ""); continue; }
+            var tt = Regex.Match(l, "^\\{\\{(?:trans-top|trans-top-also|trans-top-see)\\|(.*)\\}\\}\\s*$"); if (tt.Success) { gloss = Clean(Regex.Replace(tt.Groups[1].Value, "\\{\\{[a-z]+\\|en\\|([^{}|]*)[^{}]*\\}\\}", "$1").Split('|').FirstOrDefault(x => !Regex.IsMatch(x, "^[a-z0-9]+=")) ?? ""); continue; }
             if (l.StartsWith("{{trans-bottom")) { gloss = null; continue; }
             if (gloss != null && Regex.IsMatch(l, "^\\*\\s*Russian:")) { var t = Join(Regex.Matches(l, "\\{\\{tt?\\+?\\|ru\\|([^|}]+)").Cast<Match>().Select(x => x.Groups[1].Value), 3); if (t != "" && !ru.Any(x => x[0] == pos && x[2] == t)) ru.Add(new[] { pos, gloss.Length > 90 ? gloss.Substring(0, 88) + "…" : gloss, t }); continue; }
             var sy = Regex.Match(l, "\\{\\{syn(?:onyms)?\\|en\\|([^{}]*)\\}\\}"); if (sy.Success && (!verb || pos == "Verb")) syn.AddRange(sy.Groups[1].Value.Split('|').Where(x => x != "" && !x.Contains("=") && !x.Contains(":")).Select(x => Clean(x.Split('#')[0])).Where(x => x.Length > 1 && x.Length < 30));
@@ -1804,6 +1865,172 @@ static class Smart
     }
 }
 
+// ---- датчики: нагрузка и температуры ----
+// Видеокарта: драйвер NVIDIA (nvml) или сама Windows, как в диспетчере задач. Диски: Windows. Температуру процессора Windows без драйвера не отдаёт,
+// поэтому она берётся у программы, которая уже запущена: HWiNFO, MSI Afterburner, Core Temp или LibreHardwareMonitor
+static class Hw
+{
+    public class Row { public string Group, Label, Unit; public double V; }
+    public static volatile Dictionary<string, object> Now; public static volatile int Stamp; static volatile bool want, fast; static readonly AutoResetEvent go = new AutoResetEvent(false); static Thread th;
+    static readonly Dictionary<string, double> max = new Dictionary<string, double>(); static readonly Dictionary<string, List<double[]>> hist = new Dictionary<string, List<double[]>>();
+    public static void Want(bool on, bool often) { bool wake = on && !want || often && !fast; want = on; fast = often; if (on && th == null) { th = new Thread(Loop) { IsBackground = true, Priority = ThreadPriority.BelowNormal }; th.Start(); } if (wake) go.Set(); }
+    static void Loop() { while (true) { if (!want) { go.WaitOne(); continue; } try { Now = Read(); Stamp++; } catch (Exception) { } go.WaitOne(fast ? 1000 : 2000); } }
+    public static double? Num(Dictionary<string, object> d, string g, string k) { object o, v; if (d == null || !d.TryGetValue(g, out o) || !((Dictionary<string, object>)o).TryGetValue(k, out v) || v == null) return null; return Convert.ToDouble(v); }
+
+    // -- счётчики Windows
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhOpenQuery(string s, IntPtr u, out IntPtr q);
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr q, string p, IntPtr u, out IntPtr c);
+    [DllImport("pdh.dll")] static extern uint PdhCollectQueryData(IntPtr q);
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArray(IntPtr c, uint f, ref int size, ref int n, IntPtr b);
+    static IntPtr qry, cLoad, cFreq, cPerf, cGpu, cMem; static bool pdh;
+    static IntPtr Add(string p) { IntPtr c; return PdhAddEnglishCounter(qry, p, IntPtr.Zero, out c) == 0 ? c : IntPtr.Zero; }
+    static List<KeyValuePair<string, double>> Arr(IntPtr c)
+    {
+        var l = new List<KeyValuePair<string, double>>(); if (c == IntPtr.Zero) return l; int size = 0, n = 0; PdhGetFormattedCounterArray(c, 0x8200, ref size, ref n, IntPtr.Zero); if (size <= 0) return l;
+        var b = Marshal.AllocHGlobal(size); try { if (PdhGetFormattedCounterArray(c, 0x8200, ref size, ref n, b) == 0) for (int i = 0; i < n; i++) { var p = b + i * 24; if (Marshal.ReadInt32(p, 8) > 1) continue; l.Add(new KeyValuePair<string, double>(Marshal.PtrToStringUni(Marshal.ReadIntPtr(p)), BitConverter.Int64BitsToDouble(Marshal.ReadInt64(p, 16)))); } } finally { Marshal.FreeHGlobal(b); } return l;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct MEM { public int len, load; public ulong total, avail, a, b, c, d, e; }
+    [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MEM m);
+
+    // -- NVIDIA
+    [DllImport("nvml.dll")] static extern int nvmlInit_v2();
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetHandleByIndex_v2(uint i, out IntPtr d);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr d, int s, out uint t);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr d, uint[] u);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetMemoryInfo(IntPtr d, ulong[] m);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetPowerUsage(IntPtr d, out uint mw);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetFanSpeed(IntPtr d, out uint p);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetClockInfo(IntPtr d, int type, out uint mhz);
+    [DllImport("nvml.dll", CharSet = CharSet.Ansi)] static extern int nvmlDeviceGetName(IntPtr d, StringBuilder s, uint n);
+    static int nv; static IntPtr card; // 0 не пробовали, 1 есть, 2 нет
+    static bool Nvidia(Dictionary<string, object> g)
+    {
+        try
+        {
+            if (nv == 0) nv = nvmlInit_v2() == 0 && nvmlDeviceGetHandleByIndex_v2(0, out card) == 0 ? 1 : 2; if (nv != 1) return false;
+            uint u; var a = new uint[2]; var m = new ulong[3]; var s = new StringBuilder(96); if (nvmlDeviceGetTemperature(card, 0, out u) != 0) { nv = 0; return false; } g["temp"] = (double)u;
+            if (nvmlDeviceGetName(card, s, 96) == 0) g["name"] = s.ToString().Replace("NVIDIA ", ""); if (nvmlDeviceGetUtilizationRates(card, a) == 0) g["load"] = (double)a[0]; if (nvmlDeviceGetMemoryInfo(card, m) == 0) { g["mem"] = m[2] / 1073741824.0; g["memTotal"] = m[0] / 1073741824.0; }
+            if (nvmlDeviceGetPowerUsage(card, out u) == 0) g["power"] = u / 1000.0; if (nvmlDeviceGetFanSpeed(card, out u) == 0) g["fan"] = u + " %"; if (nvmlDeviceGetClockInfo(card, 0, out u) == 0) g["clock"] = u / 1000.0; return true;
+        }
+        catch (DllNotFoundException) { nv = 2; } catch (EntryPointNotFoundException) { nv = 2; } return false;
+    }
+
+    // -- любая видеокарта: то же, что показывает диспетчер задач
+    [StructLayout(LayoutKind.Sequential)] struct ENUM { public uint n; public IntPtr p; }
+    [StructLayout(LayoutKind.Sequential)] struct ASK { public uint a, type; public IntPtr p; public uint size; }
+    [StructLayout(LayoutKind.Sequential)] struct CLOSE { public uint a; }
+    [DllImport("gdi32.dll")] static extern int D3DKMTEnumAdapters2(ref ENUM e);
+    [DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref ASK q);
+    [DllImport("gdi32.dll")] static extern int D3DKMTCloseAdapter(ref CLOSE c);
+    static uint adp; static string luid, adpName; static double adpMem; static bool looked;
+    static byte[] Ask(uint a, uint type, int size) { var b = Marshal.AllocHGlobal(size); try { for (int i = 0; i < size; i++) Marshal.WriteByte(b, i, 0); var q = new ASK { a = a, type = type, p = b, size = (uint)size }; if (D3DKMTQueryAdapterInfo(ref q) != 0) return null; var r = new byte[size]; Marshal.Copy(b, r, 0, size); return r; } finally { Marshal.FreeHGlobal(b); } }
+    static void Find()
+    {
+        looked = true; var e = new ENUM { n = 32, p = Marshal.AllocHGlobal(32 * 20) };
+        try
+        {
+            if (D3DKMTEnumAdapters2(ref e) != 0) return;
+            for (int i = 0; i < e.n; i++)
+            {
+                uint a = (uint)Marshal.ReadInt32(e.p, i * 20); var t = Ask(a, 15, 4); var seg = Ask(a, 3, 24); double m = seg == null ? 0 : BitConverter.ToUInt64(seg, 0) / 1073741824.0; bool soft = t != null && (t[0] & 4) != 0;
+                if (soft || adp != 0 && m <= adpMem) { var c = new CLOSE { a = a }; D3DKMTCloseAdapter(ref c); continue; }
+                adp = a; adpMem = m; luid = "luid_0x" + Marshal.ReadInt32(e.p, i * 20 + 8).ToString("X8") + "_0x" + Marshal.ReadInt32(e.p, i * 20 + 4).ToString("X8"); var nm = Ask(a, 8, 2080); adpName = nm == null ? "" : Encoding.Unicode.GetString(nm, 0, 520).Split('\0')[0];
+            }
+        }
+        finally { Marshal.FreeHGlobal(e.p); }
+    }
+    static void AnyGpu(Dictionary<string, object> g)
+    {
+        if (!looked) Find(); if (adp == 0) return; g["name"] = adpName; var p = Ask(adp, 62, 64);
+        if (p != null) { uint t = BitConverter.ToUInt32(p, 56), f = BitConverter.ToUInt32(p, 48); if (t > 0 && t < 2000) g["temp"] = t / 10.0; if (f > 0) g["fan"] = f + " об/мин"; }
+        if (cGpu == IntPtr.Zero && pdh) { cGpu = Add("\\GPU Engine(*engtype_3D)\\Utilization Percentage"); cMem = Add("\\GPU Adapter Memory(*)\\Dedicated Usage"); return; }
+        Func<string, bool> mine = n => n.IndexOf(luid, StringComparison.OrdinalIgnoreCase) >= 0; g["load"] = Math.Min(100, Arr(cGpu).Where(x => mine(x.Key)).Sum(x => x.Value)); var u = Arr(cMem).Where(x => mine(x.Key)).Sum(x => x.Value) / 1073741824.0; if (adpMem > 0) { g["mem"] = u; g["memTotal"] = adpMem; }
+    }
+
+    // -- диски
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFile(string n, uint a, uint sh, IntPtr s, uint c, uint f, IntPtr t);
+    [DllImport("kernel32.dll")] static extern bool DeviceIoControl(Microsoft.Win32.SafeHandles.SafeFileHandle h, uint code, int[] i, int il, byte[] o, int ol, out int r, IntPtr v);
+    static object[] disks = new object[0]; static DateTime diskAt;
+    static object[] Disks()
+    {
+        if (DateTime.UtcNow - diskAt < TimeSpan.FromSeconds(10)) return disks; diskAt = DateTime.UtcNow; var l = new List<object>();
+        for (int n = 0; n < 8; n++) using (var h = CreateFile("\\\\.\\PhysicalDrive" + n, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
+        {
+            if (h.IsInvalid) continue; int r; var b = new byte[1024]; string name = "Диск " + (n + 1);
+            if (DeviceIoControl(h, 0x2D1400, new[] { 0, 0, 0 }, 12, b, b.Length, out r, IntPtr.Zero)) { int at = BitConverter.ToInt32(b, 16); if (at > 0 && at < 1000) { var s = Encoding.ASCII.GetString(b, at, 1024 - at).Split('\0')[0].Trim(); if (s != "") name = s; } }
+            foreach (int prop in new[] { 52, 51 }) { b = new byte[1024]; if (!DeviceIoControl(h, 0x2D1400, new[] { prop, 0, 0 }, 12, b, b.Length, out r, IntPtr.Zero) || r < 28 || BitConverter.ToInt16(b, 12) < 1) continue; int t = BitConverter.ToInt16(b, 26); if (t > 0 && t < 120) { l.Add(new Dictionary<string, object> { { "name", name }, { "temp", (double)t } }); break; } }
+        }
+        return disks = l.ToArray();
+    }
+
+    // -- чужие датчики в общей памяти
+    static byte[] Map(string name) { try { using (var m = System.IO.MemoryMappedFiles.MemoryMappedFile.OpenExisting(name, System.IO.MemoryMappedFiles.MemoryMappedFileRights.Read)) using (var s = m.CreateViewStream(0, 0, System.IO.MemoryMappedFiles.MemoryMappedFileAccess.Read)) { var o = new MemoryStream(); s.CopyTo(o); return o.ToArray(); } } catch (IOException) { return null; } catch (UnauthorizedAccessException) { return null; } }
+    static readonly Encoding ansi = Encoding.GetEncoding(1252);
+    static string Str(byte[] b, int at, int n) { int e = at; while (e < at + n && b[e] != 0) e++; return ansi.GetString(b, at, e - at).Trim(); }
+    public static List<Row> HwInfo(byte[] b)
+    {
+        var l = new List<Row>(); if (b == null || b.Length < 44 || BitConverter.ToUInt32(b, 0) != 0x53695748) return l; int so = BitConverter.ToInt32(b, 20), ss = BitConverter.ToInt32(b, 24), sn = BitConverter.ToInt32(b, 28), ro = BitConverter.ToInt32(b, 32), rs = BitConverter.ToInt32(b, 36), rn = BitConverter.ToInt32(b, 40);
+        if (Math.Abs(DateTimeOffset.UtcNow.Subtract(new DateTimeOffset(1970, 1, 1, 0, 0, 0, TimeSpan.Zero)).TotalSeconds - BitConverter.ToInt64(b, 12)) > 60) return l; // программа закрыта или датчики стоят
+        for (int i = 0; i < rn && ro + (i + 1) * rs <= b.Length; i++) { int p = ro + i * rs, t = BitConverter.ToInt32(b, p), s = BitConverter.ToInt32(b, p + 4); if (t != 1 && t != 3 && t != 5) continue; l.Add(new Row { Group = s >= 0 && s < sn ? Str(b, so + s * ss + 136, 128) : "", Label = Str(b, p + 12, 128), Unit = t == 1 ? "°C" : t == 3 ? "RPM" : "W", V = BitConverter.ToDouble(b, p + 284) }); }
+        return l;
+    }
+    public static List<Row> CoreTemp(byte[] b)
+    {
+        var l = new List<Row>(); if (b == null || b.Length < 2686) return l; int n = BitConverter.ToInt32(b, 1536); if (n < 1 || n > 128) return l; string g = Str(b, 2584, 100);
+        double top = 0; for (int i = 0; i < n; i++) { double t = BitConverter.ToSingle(b, 1544 + i * 4); if (b[2685] != 0) t = BitConverter.ToInt32(b, 1024) - t; if (b[2684] != 0) t = (t - 32) / 1.8; top = Math.Max(top, t); l.Add(new Row { Group = g, Label = "Ядро " + (i + 1), Unit = "°C", V = t }); }
+        l.Insert(0, new Row { Group = g, Label = "CPU Package", Unit = "°C", V = top }); return l;
+    }
+    public static List<Row> Afterburner(byte[] b)
+    {
+        var l = new List<Row>(); if (b == null || b.Length < 32 || BitConverter.ToUInt32(b, 0) != 0x4D41484D) return l; int h = BitConverter.ToInt32(b, 8), n = BitConverter.ToInt32(b, 12), s = BitConverter.ToInt32(b, 16);
+        for (int i = 0; i < n && h + (i + 1) * s <= b.Length; i++) { int p = h + i * s; double v = BitConverter.ToSingle(b, p + 1300); string u = Str(b, p + 260, 260).Replace("\u00b0", "°"); if (v > 1e6) continue; if (u.EndsWith("C") && u.Length <= 3) u = "°C"; if (u == "°C" || u == "RPM" || u == "W") l.Add(new Row { Group = "MSI Afterburner", Label = Str(b, p, 260), Unit = u, V = v }); }
+        return l;
+    }
+    static DateTime libreAt; static List<Row> libre = new List<Row>();
+    static List<Row> Libre()
+    {
+        if (DateTime.UtcNow - libreAt < TimeSpan.FromSeconds(2)) return libre; libreAt = DateTime.UtcNow; libre = new List<Row>(); if (!new[] { "LibreHardwareMonitor", "OpenHardwareMonitor" }.Any(n => Process.GetProcessesByName(n).Length > 0)) return libre;
+        try { var q = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:8085/data.json"); q.Timeout = 700; q.Proxy = null; using (var r = q.GetResponse()) using (var s = new StreamReader(r.GetResponseStream(), Encoding.UTF8)) libre = LibreJson(s.ReadToEnd()); } catch (Exception) { } return libre;
+    }
+    public static List<Row> LibreJson(string js) { var l = new List<Row>(); Walk(Study.J.DeserializeObject(js) as Dictionary<string, object>, new List<string>(), l); return l; }
+    static void Walk(Dictionary<string, object> d, List<string> path, List<Row> l)
+    {
+        if (d == null) return; object o; string t = d.TryGetValue("Text", out o) ? o as string ?? "" : "", v = d.TryGetValue("Value", out o) ? o as string ?? "" : ""; var m = Regex.Match(v, "^(-?[\\d.,]+)\\s*(°C|RPM|W)$");
+        if (m.Success) { double x; if (double.TryParse(m.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out x)) l.Add(new Row { Group = path.Count > 1 ? path[path.Count - 2] : "", Label = t, Unit = m.Groups[2].Value, V = x }); }
+        if (d.TryGetValue("Children", out o) && o is object[]) { path.Add(t); foreach (var c in (object[])o) Walk(c as Dictionary<string, object>, path, l); path.RemoveAt(path.Count - 1); }
+    }
+    static readonly string[] cpuT = { "Tctl/Tdie", "^CPU Package$", "^CPU Die", "^Core Max$", "CCD1.*Tdie", "^CPU temperature$", "^CPU$" }, cpuP = { "^CPU Package Power", "^CPU power$", "^Package$" };
+    public static Row Best(List<Row> l, string unit, string[] order) { foreach (var p in order) { var r = l.FirstOrDefault(x => x.Unit == unit && x.V > 0 && Regex.IsMatch(x.Label, p, RegexOptions.IgnoreCase)); if (r != null) return r; } return null; }
+
+    static string cpuName;
+    static double lastLoad; static readonly Stopwatch clock = Stopwatch.StartNew();
+    static Dictionary<string, object> Read()
+    {
+        if (qry == IntPtr.Zero) try { pdh = PdhOpenQuery(null, IntPtr.Zero, out qry) == 0; cLoad = Add("\\Processor Information(*)\\% Processor Utility"); if (cLoad == IntPtr.Zero) cLoad = Add("\\Processor Information(*)\\% Processor Time"); cFreq = Add("\\Processor Information(_Total)\\Processor Frequency"); cPerf = Add("\\Processor Information(_Total)\\% Processor Performance"); PdhCollectQueryData(qry); Thread.Sleep(250); } catch (DllNotFoundException) { qry = (IntPtr)1; }
+        if (cpuName == null) cpuName = Regex.Replace((Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", "") as string ?? "").Trim(), "\\s*(\\d+-Core )?Processor$|\\((R|TM)\\)", "");
+        if (pdh) PdhCollectQueryData(qry); var c = new Dictionary<string, object> { { "name", cpuName } }; var g = new Dictionary<string, object>();
+        var a = Arr(cLoad); if (a.Any(x => x.Key == "_Total")) lastLoad = Math.Min(100, a.First(x => x.Key == "_Total").Value); c["load"] = lastLoad;
+        c["cores"] = a.Where(x => !x.Key.Contains("_Total")).OrderBy(x => { var p = x.Key.Split(','); return int.Parse(p[0]) * 1000 + int.Parse(p[p.Length - 1]); }).Select(x => (object)Math.Round(Math.Min(100, x.Value))).ToArray();
+        var f = Arr(cFreq); var pf = Arr(cPerf); if (f.Count > 0 && pf.Count > 0) c["clock"] = f[0].Value * pf[0].Value / 100000;
+        if (!Nvidia(g)) AnyGpu(g);
+        string src = ""; List<Row> rows = HwInfo(Map("Global\\HWiNFO_SENS_SM2")); if (rows.Count > 0) src = "HWiNFO"; else { rows = Libre(); if (rows.Count > 0) src = "LibreHardwareMonitor"; }
+        var t = Best(rows, "°C", cpuT); if (t == null) { var ab = Afterburner(Map("MAHMSharedMemory")); t = Best(ab, "°C", cpuT); if (ab.Count > 0 && (rows.Count == 0 || t != null)) { rows = rows.Concat(ab).ToList(); src = (src == "" ? "" : src + ", ") + "MSI Afterburner"; } }
+        if (t == null) { var ct = CoreTemp(Map("CoreTempMappingObjectEx") ?? Map("CoreTempMappingObject")); t = Best(ct, "°C", cpuT); if (t != null) { rows = rows.Concat(ct).ToList(); src = (src == "" ? "" : src + ", ") + "Core Temp"; } }
+        if (t != null) c["temp"] = t.V; var w = Best(rows, "W", cpuP); if (w != null) c["power"] = w.V;
+        if (!g.ContainsKey("temp")) { var gt = Best(rows, "°C", new[] { "^GPU temperature$", "^GPU Core$" }); if (gt != null) g["temp"] = gt.V; } var hs = Best(rows, "°C", new[] { "Hot ?Spot" }); if (hs != null) g["hot"] = hs.V;
+        var ms = new MEM { len = 64 }; var ram = new Dictionary<string, object>(); if (GlobalMemoryStatusEx(ref ms)) { ram["total"] = ms.total / 1073741824.0; ram["used"] = (ms.total - ms.avail) / 1073741824.0; ram["load"] = (double)ms.load; }
+        var d = new Dictionary<string, object> { { "t", "hw" }, { "cpu", c }, { "ram", ram }, { "src", src }, { "disks", Disks() }, { "more", rows.Where(x => x.V > 0 && x != t).GroupBy(x => x.Group).Select(x => (object)new Dictionary<string, object> { { "g", x.Key }, { "rows", x.Take(40).Select(q => (object)new object[] { q.Label, Show(q.V, q.Unit) }).ToArray() } }).Take(14).ToArray() } }; if (g.Count > 0) d["gpu"] = g;
+        foreach (var k in new[] { "cpu", "gpu", "ram" }) { object o; if (!d.TryGetValue(k, out o)) continue; Remember(k, (Dictionary<string, object>)o); } return d;
+    }
+    public static string Show(double v, string u) { return (u == "°C" ? Math.Round(v) + "°" : u == "RPM" ? Math.Round(v) + " об/мин" : Math.Round(v, v < 10 ? 1 : 0).ToString(CultureInfo.GetCultureInfo("ru")) + " Вт"); }
+    // Последние две минуты для графика и самая высокая температура с запуска
+    static void Remember(string k, Dictionary<string, object> o)
+    {
+        object l, t; double load = o.TryGetValue("load", out l) ? (double)l : 0, temp = o.TryGetValue("temp", out t) ? (double)t : 0; List<double[]> h; if (!hist.TryGetValue(k, out h)) hist[k] = h = new List<double[]>(); double now = clock.Elapsed.TotalSeconds;
+        h.Add(new[] { now, Math.Round(load, 1), Math.Round(temp, 1) }); h.RemoveAll(x => now - x[0] > 122); o["hist"] = h.Select(x => (object)new object[] { Math.Round(now - x[0], 1), x[1], x[2] }).ToArray(); if (temp > 0) { double m; max.TryGetValue(k, out m); max[k] = m = Math.Max(m, temp); o["max"] = m; }
+    }
+}
+
 // Стеклянные карточки над панелью задач. Окно прозрачное, стекло рисует страница glass.html по снимку того, что под ним.
 class Glass : Form
 {
@@ -1834,9 +2061,10 @@ class Glass : Form
         }
         catch (Exception) { dead = true; if (Open) { Open = false; Hide(); app.OpenStudy(); } }
     }
-    public void Pop(Mon m, Rectangle word, Card card, string ex)
+    public bool HwMode; public void Live(object d) { if (ready && Open) Post(d); }
+    public void Pop(Mon m, Rectangle word, Card card, string ex, object hw = null)
     {
-        if (dead) { app.OpenStudy(); return; }
+        HwMode = hw != null; if (dead) { app.OpenStudy(); return; }
         float S = m.S; scale = S; int w = (int)(560 * S), h = (int)(740 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
         x = Math.Max(m.R.X, Math.Min(x, m.R.Right - w)); if (y < m.R.Y) { y = m.R.Y; h = word.Bottom - y; }
         string shot = null;
@@ -1848,7 +2076,7 @@ class Glass : Form
         catch (Exception) { }
         Native.SetWindowPos(Handle, (IntPtr)(-1), x, y, w, h, 0x10); if (!Visible) Show();
         Open = true; born = DateTime.UtcNow; Activate(); Native.SetForegroundWindow(Handle); web.Focus();
-        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key; o["ex"] = ex; o["coach"] = app.Coach;
+        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key; o["ex"] = ex; o["coach"] = app.Coach; if (hw != null) { o["hw"] = hw; o["cards"] = new object[0]; }
         if (ready) Post(o); else wait = o;
     }
     // Снимок под стеклом: область от окна до слова
@@ -1887,7 +2115,7 @@ class Glass : Form
     }
     void Post(object o) { if (!IsDisposed) web.CoreWebView2.PostWebMessageAsJson(Study.J.Serialize(o)); }
     public void Shut() { if (Growing) return; wait = null; if (ready) Post(new Dictionary<string, object> { { "t", "close" } }); else Gone(); }
-    void Gone() { if (guard != null) { guard.Dispose(); guard = null; } Growing = false; Open = false; Location = new Point(-32000, -32000); app.GlassClosed(); }
+    void Gone() { if (guard != null) { guard.Dispose(); guard = null; } Growing = false; Open = false; HwMode = false; Location = new Point(-32000, -32000); app.GlassClosed(); }
     // Щёлкнули мимо: сворачиваемся
     public void Watch()
     {
