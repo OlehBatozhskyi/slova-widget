@@ -38,9 +38,19 @@ jobs:
           while (($h = [W]::FindWindowEx([IntPtr]::Zero, $h, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($h)) { [void][W]::GetWindowRect($h, [ref]$r); $found = $true; "word at $($r.L),$($r.T) - $($r.Rt),$($r.B)" } }
           if (-not $found) { throw 'No word on the taskbar' }
           [void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep 3; Shot screen3.png
-          $wx = ($r.L + $r.Rt) / 2; Click; Start-Sleep -Milliseconds 700; Shot screen4a.png; Start-Sleep 4; Shot screen4b.png
-          [void][W]::SetCursorPos($wx, $r.T - 330); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3; Shot screen5.png
-          [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3; Shot screen6.png
+          function Word { $q = New-Object W+R; $k = [IntPtr]::Zero; $best = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60) { $best = @($q.L, $q.Rt, $q.T) } } }; $best }
+          $wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
+          Click; Start-Sleep 2; Shot screen4.png                                   # один клик: другое слово
+          Click; Start-Sleep -Milliseconds 120; Click; Start-Sleep 5; Shot screen5.png   # два клика: карточки
+          [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
+          [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
+          [void][W]::SetCursorPos($wx, $wy); Start-Sleep -Milliseconds 300; [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero)
+          for ($x = $wx; $x -gt 380; $x -= 40) { [void][W]::SetCursorPos($x, $wy); Start-Sleep -Milliseconds 15 }
+          [W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 1; [void][W]::SetCursorPos(900, 500); Start-Sleep 2; Shot screen7.png
+          $w = Word; "after drag: $($w -join ',')"; if ($w[1] -gt 760) { throw 'Word did not move left of Start' }
+          if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
+          Start-Process ./Slova.exe; Start-Sleep 6; Shot screen8.png                 # второй запуск открывает большое окно
+          Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
           Get-ChildItem "$env:APPDATA\SlovaWidget" | Format-Table Name, Length
           if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
           Stop-Process $p

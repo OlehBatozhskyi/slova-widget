@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -49,6 +49,9 @@ static class Native
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+    [DllImport("user32.dll")] public static extern int GetSystemMetricsForDpi(int i, uint dpi);
+    [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
@@ -237,7 +240,7 @@ static class Store
         var tmp = StudyFile + ".tmp"; File.WriteAllText(tmp, json, Utf);
         if (File.Exists(StudyFile)) File.Replace(tmp, StudyFile, StudyFile + ".bak"); else File.Move(tmp, StudyFile);
     }
-    public static Dictionary<string, string> Options { get { return set.Where(x => !x.Key.StartsWith("mon:") && x.Key != "baseHash").ToDictionary(x => x.Key, x => x.Value); } }
+    public static Dictionary<string, string> Options { get { return set.Where(x => !x.Key.StartsWith("mon:") && !x.Key.StartsWith("pos:") && x.Key != "baseHash").ToDictionary(x => x.Key, x => x.Value); } }
     // Изменить или удалить (now = null) карточку в том файле, где она лежит
     public static bool Replace(string oldKey, Card now)
     {
@@ -273,7 +276,7 @@ static class Store
 // Окно с прозрачностью по пикселям, которое не забирает фокус.
 class Layered : Form
 {
-    public Action<MouseEventArgs> Clicked; public Action<int> Wheel;
+    public Action<MouseEventArgs> Clicked; public Action<int> Wheel; public Action<int, bool> Dragged; int downX = int.MinValue; bool moved;
     Bitmap bmp; public Rectangle Box; public bool Shown_;
     public Layered() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Text = "SlovaWidget"; }
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -285,7 +288,18 @@ class Layered : Form
         if (m.Msg == 0x20A) { if (Wheel != null) Wheel((short)((long)m.WParam >> 16)); return; }
         base.WndProc(ref m);
     }
-    protected override void OnMouseUp(MouseEventArgs e) { if (Clicked != null) Clicked(e); }
+    static int CurX() { Native.PT p; Native.GetCursorPos(out p); return p.X; }
+    protected override void OnMouseDown(MouseEventArgs e) { if (e.Button == MouseButtons.Left) { downX = CurX(); moved = false; } }
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left || downX == int.MinValue || Dragged == null) return; int d = CurX() - downX;
+        if (!moved && Math.Abs(d) < 8) return; moved = true; Dragged(d, false);
+    }
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left) { bool m = moved; int d = CurX() - downX; downX = int.MinValue; moved = false; if (m) { Dragged(d, true); return; } }
+        if (Clicked != null) Clicked(e);
+    }
     public void Put(Bitmap b, int x, int y, byte alpha)
     {
         if (bmp != null && bmp != b) bmp.Dispose();
@@ -409,31 +423,31 @@ class Mon
 // Свободное место на панели: самый широкий промежуток правее кнопки «Пуск».
 static class Gaps
 {
-    static readonly Dictionary<IntPtr, Rectangle> found = new Dictionary<IntPtr, Rectangle>();
+    static readonly Dictionary<IntPtr, Rectangle[]> found = new Dictionary<IntPtr, Rectangle[]>();
     static volatile IntPtr[] want = new IntPtr[0];
     public static void Start()
     {
-        var t = new Thread(() => { while (true) { foreach (var h in want) { Rectangle r; try { r = Measure(h); } catch (Exception) { r = Rectangle.Empty; } lock (found) { if (r.IsEmpty) found.Remove(h); else found[h] = r; } } Thread.Sleep(2500); } });
+        var t = new Thread(() => { while (true) { foreach (var h in want) { Rectangle[] r; try { r = Measure(h); } catch (Exception) { r = null; } lock (found) { if (r == null || r[1].IsEmpty) found.Remove(h); else found[h] = r; } } Thread.Sleep(2500); } });
         t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start();
     }
     public static void Watch(IntPtr[] hs) { want = hs; }
-    static Rectangle Measure(IntPtr h)
+    static Rectangle[] Measure(IntPtr h)
     {
-        Native.RECT nr; if (!Native.GetWindowRect(h, out nr)) return Rectangle.Empty;
+        Native.RECT nr; if (!Native.GetWindowRect(h, out nr)) return null;
         var bar = nr.ToRect();
         var cr = new CacheRequest(); cr.Add(AutomationElement.BoundingRectangleProperty); cr.Add(AutomationElement.AutomationIdProperty);
         AutomationElementCollection els;
         using (cr.Activate())
             els = AutomationElement.FromHandle(h).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
-        var iv = new List<int[]>(); int start = int.MinValue;
+        var iv = new List<int[]>(); int start = int.MinValue, left = 0;
         foreach (AutomationElement e in els)
         {
             var b = e.Cached.BoundingRectangle;
             if (b.IsEmpty || b.Width < 1 || b.Width > bar.Width / 2 || b.Bottom <= bar.Top || b.Top >= bar.Bottom) continue;
             iv.Add(new[] { (int)b.Left, (int)b.Right });
-            if (e.Cached.AutomationId == "StartButton") start = (int)b.Right;
+            if (e.Cached.AutomationId == "StartButton") { start = (int)b.Right; left = (int)b.Left; }
         }
-        return Pick(bar, iv, start);
+        return new[] { start == int.MinValue ? Rectangle.Empty : PickLeft(bar, iv, left), Pick(bar, iv, start) };
     }
     public static Rectangle Pick(Rectangle bar, List<int[]> iv, int start)
     {
@@ -443,9 +457,21 @@ static class Gaps
         if (bar.Right - cur > bw) { bl = cur; bw = bar.Right - cur; }
         return new Rectangle(bl, bar.Top, bw, bar.Height);
     }
-    public static Rectangle For(Mon m)
+    // То же слева от «Пуска»: между погодой и кнопкой
+    public static Rectangle PickLeft(Rectangle bar, List<int[]> iv, int startLeft)
     {
-        lock (found) { Rectangle r; if (found.TryGetValue(m.Bar, out r)) return r; }
+        int cur = bar.X, bl = 0, bw = 0;
+        foreach (var i in iv.Where(q => q[1] <= startLeft).Concat(new[] { new[] { startLeft, startLeft } }).OrderBy(q => q[0])) { if (i[0] - cur > bw) { bl = cur; bw = i[0] - cur; } cur = Math.Max(cur, i[1]); }
+        return bw == 0 ? Rectangle.Empty : new Rectangle(bl, bar.Top, bw, bar.Height);
+    }
+    public static Rectangle For(Mon m, bool leftSide)
+    {
+        Rectangle[] f; lock (found) found.TryGetValue(m.Bar, out f);
+        if (f != null) return f[leftSide ? 0 : 1];
+        return leftSide ? new Rectangle(m.BarR.X + (int)(190 * m.S), m.BarR.Y, (int)(m.BarR.Width * 0.18), m.BarR.Height) : Guess(m);
+    }
+    static Rectangle Guess(Mon m)
+    {
         // Запасной вариант, если панель не отдала расположение кнопок
         int right = m.BarR.Right - (int)(160 * m.S);
         var tray = Native.FindWindowEx(m.Bar, IntPtr.Zero, "TrayNotifyWnd", null); Native.RECT t;
@@ -458,7 +484,7 @@ static class Gaps
 class View
 {
     public Mon M; public Layered Bar = new Layered(), Tip = new Layered();
-    public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
+    public bool Drag; public int DragX; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
 }
 
 class App : ApplicationContext
@@ -485,6 +511,28 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
 
     Glass glass; DateTime glassUsed; bool GlassOpen { get { return glass != null && glass.Open; } }
     void MakeGlass() { if (glass == null || glass.IsDisposed) { glass = new Glass(this); glass.Prepare(); } }
+    // Слово можно перетащить мышью вдоль панели; у каждого экрана своё место
+    void Dragged(View v, int dx, bool end)
+    {
+        if (v.M.Bar == IntPtr.Zero) return; var b = v.Bar.Box;
+        if (!v.Drag) { v.Drag = true; v.DragX = b.X; v.Tip.Vanish(); v.Tip.Tag = null; if (GlassOpen) glass.Shut(); }
+        hoverTicks = -30; int x = Math.Max(v.M.BarR.X, Math.Min(v.DragX + dx, v.M.BarR.Right - b.Width)); v.Bar.Box = new Rectangle(x, b.Y, b.Width, b.Height); v.Bar.Push((byte)v.Fade);
+        if (!end) return;
+        v.Drag = false; int c = x + b.Width / 2; Rectangle L = Gaps.For(v.M, true), R = Gaps.For(v.M, false); float S = v.M.S;
+        Func<Rectangle, double> far = g => g.Width < 130 * S ? 1e9 : c < g.X ? g.X - c : c > g.Right ? c - g.Right : 0;
+        bool left = far(L) < far(R); var q = left ? L : R; string side = left ? "L" : "R";
+        string pos = Math.Abs(c - (q.X + q.Width / 2)) < 30 * S ? side : "F:" + side + ":" + Math.Max(0, Math.Min(1, (c - q.X) / (double)q.Width)).ToString("0.000", CultureInfo.InvariantCulture);
+        Store.Set("pos:" + v.M.Id, pos); v.Pos = ""; v.Sig = ""; Layout_(); if (study != null) study.State(null);
+    }
+    DateTime lastClick;
+    // Один клик: следующее слово, два: стеклянные карточки
+    void WordClick(View v)
+    {
+        var now = DateTime.UtcNow; bool twice = (now - lastClick).TotalMilliseconds < Math.Min(420, SystemInformation.DoubleClickTime);
+        if (GlassOpen) { lastClick = DateTime.MinValue; glass.Shut(); return; }
+        if (twice) { lastClick = DateTime.MinValue; OpenGlass(v); return; }
+        lastClick = now; note = ""; bool tip = v.Tip.Shown_; Go(true); if (!tip) hoverTicks = 0;
+    }
     async void OpenGlass(View v)
     {
         if (GlassOpen) { glass.Shut(); return; }
@@ -507,10 +555,11 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     public void SetOpt(string key, string val)
     {
         if (key == "autostart") { Autostart = val == "1"; return; }
-        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+)$")) return;
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+)$")) return;
+        if (key.StartsWith("pos:") && val != "L" && val != "R") return;
         Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
     }
-    public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) } }).ToArray(); }
+    public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) }, { "pos", Store.Get("pos:" + m.Id, "R").Substring(0, 1) } }).ToArray(); }
     public bool AutoRun { get { return Autostart; } }
     public void Refresh_() { Go(true); }
 
@@ -592,22 +641,24 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (!views.TryGetValue(m.Id, out v))
             {
                 v = views[m.Id] = new View();
-                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) OpenGlass(v); else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
+                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
+                v.Bar.Dragged = (dx, end) => Dragged(v, dx, end);
                 v.Bar.Wheel = d => { note = ""; Go(d < 0); };
             }
             v.M = m;
             bool gone = !Store.On("mon:" + m.Id, true) || m.Covered();
-            Rectangle gap; bool own = m.Bar == IntPtr.Zero;
+            Rectangle gap; bool own = m.Bar == IntPtr.Zero; string pos = "R"; if (v.Drag) continue;
             if (own) { int w = (int)Math.Min(560 * m.S, m.R.Width * 0.4), ht = (int)(48 * m.S); gap = new Rectangle(m.R.Right - w - (int)(16 * m.S), m.R.Bottom - ht - (int)(8 * m.S), w, ht); }
             else
             {
                 var vis = Rectangle.Intersect(m.BarR, m.R);
                 if (vis.Height < m.BarR.Height / 2) gone = true; // панель спряталась
-                gap = Gaps.For(m);
+                pos = Store.Get("pos:" + m.Id, "R"); bool ls = pos[0] == 'L' || pos.StartsWith("F:L");
+                gap = Gaps.For(m, ls); if (ls && gap.Width < 130 * m.S) gap = Gaps.For(m, false); // слева не помещается
             }
             if (gap.Width < 130 * m.S) gone = true;
             if (gone) { v.Bar.Vanish(); v.Tip.Vanish(); v.Sig = ""; if (hover == v) hover = null; continue; }
-            var sig = gap + "|" + light + "|" + m.S;
+            var sig = gap + "|" + light + "|" + m.S + "|" + pos; if (v.Pos != pos) { v.Pos = pos; v.Mid = 0; v.Key = ""; }
             if (sig == v.Sig || (hover == v && v.Sig != "")) continue;
             v.Sig = sig; Render(v, gap, own);
         }
@@ -622,13 +673,15 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     }
 
     // Виды: words = слова в ряд, two = слово и строка под ним, full = под каждым словом свой пример
+    float exCap = 300;
     List<Block> Compose(string style, string de, string en, string ru, float S)
     {
         float big = 14.5f * S, small = 12 * S; var l = new List<Block>(); bool ex = style != "words" && Store.On("example", true);
         if (style == "two" && de != "" && en != "")
         {
-            l.Add(Blk(de, C1, big, true, ru != "" ? ru : ex ? card.ExDe : "", C2, small, 230 * S));
-            l.Add(Blk(en, C1, big, true, ex ? card.ExEn : "", C2, small, 230 * S)); return l;
+            bool g = ex && card.ExDe != "";
+            l.Add(Blk(de, C1, big, true, g ? card.ExDe : ru, C2, small, exCap * S));
+            l.Add(Blk(en, C1, big, true, g ? ru : "", C2, small, 230 * S)); return l;
         }
         if (de != "") l.Add(Blk(de, C1, big, true, ex ? card.ExDe : "", C2, small, 230 * S));
         if (en != "") l.Add(Blk(en, C1, big, true, ex ? card.ExEn : "", C2, small, 230 * S));
@@ -643,7 +696,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (de == "" && en == "") { de = card.De; en = card.En; }
         List<Block> bl = null; Func<List<Block>, float> width = q => q.Sum(k => k.W) + (q.Count - 1) * (2 * sep + S);
         var order = new[] { "full", "two", "words" }; int from = Array.IndexOf(order, Store.Get("style", DefStyle));
-        for (int i = Math.Max(0, from); i < 3 && bl == null; i++) { var q = Compose(order[i], de, en, ru, S); if (width(q) <= max) bl = q; }
+        for (int i = Math.Max(0, from); i < 3 && bl == null; i++) foreach (var cap in new[] { 300f, 210f, 150f }) { exCap = cap; var q = Compose(order[i], de, en, ru, S); if (width(q) <= max) { bl = q; break; } }
         if (bl == null)
         {   // тесно: слово сверху, остальное под ним
             bool two = de != "" && en != ""; var low = new List<Seg>();
@@ -652,7 +705,9 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (low.Count > 0) { k.B = Paint_.Fit(low, k.PB, max); k.W = Math.Max(k.W, Paint_.Width(k.B, k.PB)); }
             bl = new List<Block> { k };
         }
-        int W = (int)Math.Ceiling(width(bl) + 2 * pad), H = gap.Height;
+        int W = (int)Math.Ceiling(width(bl) + 2 * pad), H = gap.Height; float shift = 0;
+        // Пока мышь на слове, оно не сужается: второй клик не промахнётся мимо
+        if (hover == v && v.Bar.Shown_ && !own) { int keep = Math.Min(Math.Max(W, v.Bar.Box.Width), gap.Width); shift = (keep - W) / 2f; W = keep; }
         var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var g = Paint_.On(bmp))
         {
@@ -661,7 +716,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (own || hover == v) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), 8 * S))
                 using (var br = new SolidBrush(own ? (light ? Color.FromArgb(240, 243, 243, 243) : Color.FromArgb(240, 32, 32, 32)) : light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255)))
                 using (var pen = new Pen(Text(light ? 18 : 20))) { g.FillPath(br, p); g.DrawPath(pen, p); }
-            float dy = Store.On("drift", false) && !own ? v.Dy * S * 0.7f : 0, x0 = pad;
+            float dy = Store.On("drift", false) && !own ? v.Dy * S * 0.7f : 0, x0 = pad + shift;
             for (int i = 0; i < bl.Count; i++)
             {
                 var k = bl[i];
@@ -690,7 +745,9 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     // Середина свободного места. Мелкие изменения (мигнул значок, сменился язык) надпись не двигают.
     static int Middle(View v, Rectangle gap, int W, float S)
     {
-        int c = gap.X + gap.Width / 2; if (v.Mid == 0 || Math.Abs(c - v.Mid) > 24 * S || v.Mid - W / 2 < gap.X || v.Mid - W / 2 + W > gap.Right) v.Mid = c;
+        int c = gap.X + gap.Width / 2; double fr;
+        if (v.Pos.StartsWith("F:") && double.TryParse(v.Pos.Substring(4), NumberStyles.Float, CultureInfo.InvariantCulture, out fr)) return Math.Max(gap.X, Math.Min(gap.Right - W, gap.X + (int)(gap.Width * fr) - W / 2));
+        if (v.Mid == 0 || Math.Abs(c - v.Mid) > 24 * S || v.Mid - W / 2 < gap.X || v.Mid - W / 2 + W > gap.Right) v.Mid = c;
         return v.Mid - W / 2;
     }
 
@@ -715,7 +772,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         var cols = new[] { col("Немецкий", card.De, card.ExDe), col("Английский", card.En, card.ExEn) }.Where(q => q.Count > 0).ToList();
         var cw = cols.Select(q => q.Max(r => Paint_.Width(r.Item1, r.Item2, r.Item3))).ToList();
         Func<List<Tuple<string, float, bool, Color, float>>, float> ht = q => q.Sum(r => r.Item2 * 1.36f + r.Item5);
-        string[] hint = note != "" ? new[] { note } : new[] { card.Known ? "Уже знаю. Правая кнопка: снова учить" : "Клик: карточки     Колёсико: дальше     Правая: знаю" };
+        string[] hint = note != "" ? new[] { note } : new[] { card.Known ? "Уже знаю. Правая кнопка: снова учить" : "Клик: дальше     Два клика: карточки     Правая: знаю" };
         float inner = Math.Max(cw.Sum() + (cols.Count - 1) * (2 * gapc + S), Paint_.Width(hint[0], 12 * S, false));
         inner = Math.Max(inner, Math.Min(Paint_.Width(card.Ru, 16 * S, true), 320 * S));
         var ru = Paint_.Wrap(card.Ru, 16 * S, true, inner + 1); float top = cols.Count == 0 ? 0 : cols.Max(ht), foot = 36 * S;
@@ -762,7 +819,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         it.Add("Открыть мои слова", null, (s, e) => Process.Start("notepad.exe", "\"" + Store.OwnFile + "\""));
         it.Add("Открыть готовый список", null, (s, e) => Process.Start("notepad.exe", "\"" + Store.BaseFile + "\""));
         it.Add(new ToolStripSeparator());
-        it.Add(Radio("Вид", "style", DefStyle, "two", "Слово, под ним перевод", "full", "С примером под каждым словом", "words", "Только слова в одну строку"));
+        it.Add(Radio("Вид", "style", DefStyle, "two", "Пример и перевод", "full", "Примеры на двух языках", "words", "Только слова в одну строку"));
         it.Add(Radio("Перевод", "mode", "now", "now", "Сразу видно", "hover", "По наведению мыши"));
         it.Add(Radio("Языки", "lang", "both", "both", "Немецкий и английский", "de", "Только немецкий", "en", "Только английский"));
         it.Add(Radio("Менять слово каждые", "interval", "60", "15", "15 секунд", "30", "30 секунд", "60", "1 минуту", "120", "2 минуты", "300", "5 минут"));
@@ -770,7 +827,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         it.Add(Check("Карточка при наведении", "tip"));
         it.Add(Check("Сдвигать надпись (защита OLED)", "drift", false));
         var ms = new ToolStripMenuItem("Экраны"); int n = 1;
-        foreach (var m in Mon.All()) ms.DropDownItems.Add(Check("Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : ""), "mon:" + m.Id));
+        foreach (var m in Mon.All()) { ms.DropDownItems.Add(Check("Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : ""), "mon:" + m.Id)); ms.DropDownItems.Add(Radio("     Место", "pos:" + m.Id, "R", "R", "Справа от значков", "L", "Слева от «Пуска»")); }
         it.Add(ms);
         it.Add(new ToolStripSeparator());
         int k = Store.Cards.Count(c => c.Known);
@@ -960,6 +1017,20 @@ static class Net
         if (!st.Success || st.Groups[1].Value != "200" || !m.Success) throw new Exception("сервис перевода не ответил или на сегодня лимит, попробуй позже.");
         return WebUtility.HtmlDecode(Regex.Unescape(m.Groups[1].Value.Replace("\\/", "/"))).Trim();
     }
+    // Страница слова из немецкого Викисловаря. Один раз скачанное лежит на диске.
+    public static string Wiki(string w)
+    {
+        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "wiki"); Directory.CreateDirectory(dir);
+        var f = Path.Combine(dir, Updater.Sha(Encoding.UTF8.GetBytes(w)).Substring(0, 24) + ".txt"); if (File.Exists(f)) return File.ReadAllText(f);
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; string js;
+        using (var c = new WebClient { Encoding = Encoding.UTF8 }) { c.Headers[HttpRequestHeader.UserAgent] = "SlovaWidget/" + Updater.Current.ToString(3) + " (https://github.com/" + Updater.Repo + ")"; js = c.DownloadString("https://de.wiktionary.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&redirects=1&page=" + Uri.EscapeDataString(w)); }
+        var t = WikiText(js); if (t != "") File.WriteAllText(f, t, Encoding.UTF8); return t;
+    }
+    public static string WikiText(string js)
+    {
+        var d = (Dictionary<string, object>)new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(js);
+        return d.ContainsKey("parse") ? (string)((Dictionary<string, object>)d["parse"])["wikitext"] : "";
+    }
     public static string Translate(string w, string a, string b)
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
@@ -1042,7 +1113,7 @@ class Study : Form
     public Study(App a)
     {
         app = a; Text = "Слова"; AutoScaleMode = AutoScaleMode.None; float k = Mon.ScaleAtCursor(); var wa = Screen.FromPoint(Cursor.Position).WorkingArea;
-        Size = new Size((int)Math.Min(1080 * k, wa.Width * 0.95), (int)Math.Min(780 * k, wa.Height * 0.95)); MinimumSize = new Size((int)(460 * k), (int)(480 * k));
+        Size = new Size((int)Math.Min(900 * k, wa.Width * 0.95), (int)Math.Min(760 * k, wa.Height * 0.95)); MinimumSize = new Size((int)(460 * k), (int)(480 * k));
         StartPosition = FormStartPosition.Manual; Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + (wa.Height - Height) / 2);
         BackColor = app.Light ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
         web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = BackColor; Controls.Add(web); Load += (s, e) => Start();
@@ -1052,6 +1123,14 @@ class Study : Form
     // Перенос на экран с другим масштабом: берём размер, который предлагает Windows
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == 0x83 && m.WParam != IntPtr.Zero)
+        {   // заголовок Windows убираем, стекло доходит до самого верха; края и тень остаются системными
+            var r = (Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT)); int top = r.T; base.WndProc(ref m);
+            r = (Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT)); r.T = top;
+            if (Native.IsZoomed(Handle)) { uint d = Native.GetDpiForWindow(Handle); r.T += Native.GetSystemMetricsForDpi(33, d) + Native.GetSystemMetricsForDpi(92, d); }
+            Marshal.StructureToPtr(r, m.LParam, false); m.Result = IntPtr.Zero; return;
+        }
+        if (m.Msg == 0x5) { base.WndProc(ref m); Post(new Dictionary<string, object> { { "t", "win" }, { "max", Native.IsZoomed(Handle) } }); return; }
         if (m.Msg == 0x2E0)
         {
             float k = (short)((long)m.WParam & 0xFFFF) / 96f; var q = ((Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT))).ToRect();
@@ -1063,7 +1142,7 @@ class Study : Form
     async void Flush() { try { await web.CoreWebView2.ExecuteScriptAsync("st&&flush()"); await System.Threading.Tasks.Task.Delay(150); } catch (Exception) { } Close(); }
     protected override void OnHandleCreated(EventArgs e)
     {
-        base.OnHandleCreated(e); int dark = app.Light ? 0 : 1, bg = ColorTranslator.ToWin32(BackColor);
+        base.OnHandleCreated(e); Native.SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x1 | 0x2 | 0x4 | 0x10 | 0x20); int dark = app.Light ? 0 : 1, bg = ColorTranslator.ToWin32(BackColor);
         try { Native.DwmSetWindowAttribute(Handle, 20, ref dark, 4); Native.DwmSetWindowAttribute(Handle, 35, ref bg, 4); } catch (DllNotFoundException) { }
     }
     async void Start()
@@ -1071,9 +1150,9 @@ class Study : Form
         try
         {
             await web.EnsureCoreWebView2Async(await Web.Env()); var c = web.CoreWebView2;
-            Web.Lock(c);
+            Web.Lock(c); c.Settings.IsNonClientRegionSupportEnabled = true;
             c.WebMessageReceived += (s, e) => { try { Got((Dictionary<string, object>)J.DeserializeObject(e.WebMessageAsJson)); } catch (Exception x) { Toast("Ошибка: " + x.Message); } };
-            c.NavigateToString(Web.Text("index.html"));
+            c.NavigateToString(Web.Page());
         }
         catch (Exception x)
         {
@@ -1082,6 +1161,23 @@ class Study : Form
     }
     void Post(object o) { if (ready && !IsDisposed) web.CoreWebView2.PostWebMessageAsJson(J.Serialize(o)); }
     public void Toast(string t) { Post(new Dictionary<string, object> { { "t", "toast" }, { "text", t } }); }
+    // Обои рабочего стола: их преломляет стекло
+    static string Wall()
+    {
+        var list = new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\Themes\TranscodedWallpaper"), Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Desktop", "WallPaper", "") as string };
+        foreach (var f in list) try
+        {
+            if (string.IsNullOrEmpty(f) || !File.Exists(f)) continue;
+            using (var ms = new MemoryStream(File.ReadAllBytes(f))) using (var i = Image.FromStream(ms))
+            {
+                double k = Math.Min(1, 1800.0 / Math.Max(i.Width, i.Height));
+                using (var b = new Bitmap((int)(i.Width * k), (int)(i.Height * k))) using (var o = new MemoryStream())
+                { using (var g = Graphics.FromImage(b)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(i, 0, 0, b.Width, b.Height); } b.Save(o, System.Drawing.Imaging.ImageFormat.Jpeg); return "data:image/jpeg;base64," + Convert.ToBase64String(o.ToArray()); }
+            }
+        }
+        catch (Exception) { }
+        return "";
+    }
     static string Accent(bool light)
     {
         // Акцентный цвет Windows, осветлённый или затемнённый под тему
@@ -1117,10 +1213,14 @@ class Study : Form
         Func<string, string> S = k => { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }; Func<string, bool> B = k => { object v; return m.TryGetValue(k, out v) && v is bool && (bool)v; };
         switch (S("cmd"))
         {
-            case "ready": ready = true; State(null); break;
+            case "ready": ready = true; State(null); Post(new Dictionary<string, object> { { "t", "wall" }, { "src", Wall() } }); break;
+            case "min": WindowState = FormWindowState.Minimized; break;
+            case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
+            case "close": BeginInvoke((Action)Close); break;
             case "study": case "active": case "known": Learned(m); break;
             case "set": app.SetOpt(S("key"), S("val")); break;
             case "reset": Store.ResetKnown(); app.Refresh_(); State(null); break;
+            case "wiki": Web.Wiki(m, this, Post); break;
             case "import": BeginInvoke((Action)app.Import); break;
             case "update": Toast("Проверяю…"); app.CheckUpdate(true); break;
             case "folder": Process.Start("explorer.exe", "\"" + Store.Dir + "\""); break;
@@ -1155,10 +1255,21 @@ static class Web
         bool first = true; c.NavigationStarting += (s, e) => { if (!first) e.Cancel = true; first = false; }; c.NewWindowRequested += (s, e) => e.Handled = true;
     }
     public static string Text(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd(); }
+    // Страница просит статью: ищем в фоне и отвечаем ей же
+    public static void Wiki(Dictionary<string, object> m, Control c, Action<object> post)
+    {
+        var w = m["word"] as string; if (string.IsNullOrEmpty(w) || w.Length > 80) return;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var o = new Dictionary<string, object> { { "t", "wiki" }, { "word", w } }; try { var t = Net.Wiki(w); if (t == "") o["err"] = "none"; else o["text"] = t; } catch (Exception) { o["err"] = "net"; }
+            try { c.BeginInvoke((Action)(() => post(o))); } catch (InvalidOperationException) { }
+        });
+    }
+    public static string Page() { return Text("index.html").Replace("/*INFO*/\"\"", Study.J.Serialize(Text("info.txt").Replace("\r", ""))); }
     // Страница стеклянных карточек берёт правила повторения из большого окна, чтобы они были одни и те же
     public static string GlassPage()
     {
-        var h = Text("index.html"); int a = h.IndexOf("/*CORE*/") + 8, b = h.IndexOf("/*END*/"); return Text("glass.html").Replace("/*SHARED*/", h.Substring(a, b - a));
+        var h = Page(); int a = h.IndexOf("/*CORE*/") + 8, b = h.IndexOf("/*END*/"); return Text("glass.html").Replace("/*SHARED*/", h.Substring(a, b - a));
     }
 }
 
@@ -1195,7 +1306,7 @@ class Glass : Form
     public void Pop(Mon m, Rectangle word, Card card)
     {
         if (dead) { app.OpenStudy(); return; }
-        float S = m.S; int w = (int)(480 * S), h = (int)(610 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
+        float S = m.S; int w = (int)(480 * S), h = (int)(780 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
         x = Math.Max(m.R.X, Math.Min(x, m.R.Right - w)); if (y < m.R.Y) { y = m.R.Y; h = word.Bottom - y; }
         string shot = null;
         try
@@ -1225,6 +1336,7 @@ class Glass : Form
             case "ready": ready = true; if (wait != null) { Post(wait); wait = null; } break;
             case "hide": if (Open) Gone(); break;
             case "openwin": app.AskOpen(); break;
+            case "wiki": Web.Wiki(m, this, Post); break;
             default: Study.Learned(m); break;
         }
     }

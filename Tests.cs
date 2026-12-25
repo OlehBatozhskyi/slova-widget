@@ -41,6 +41,9 @@ static class Tests {
     File.AppendAllText(Store.BaseFile,"die Probe | rehearsal | репетиция\r\n"); Store.Init(); Ok(Store.Cards.Any(c=>c.De=="die Probe"),"edited list is kept");
     File.WriteAllText(Store.BaseFile,"x | y | z"); Store.Set("baseHash",Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z"))); Store.Init(); Ok(Store.Cards.Count(c=>!c.Own)==140,"untouched list is refreshed");
     var k0=Store.Cards.First(c=>c.De=="der Kunde"); k0.Known=true; Ok(Store.Replace(k0.Key,new Card{De="der Kunde",En="client",Ru="клиент"})&&Store.Cards.Any(c=>c.En=="client"&&c.Known)&&Store.Cards.All(c=>c.En!="customer"),"edit keeps progress");
+    Ok(Net.WikiText("{\"parse\":{\"wikitext\":\"== x ==\"}}")=="== x =="&&Net.WikiText("{\"error\":{\"code\":\"missingtitle\"}}")=="","wiki answer");
+    var lf=Gaps.PickLeft(bar,new List<int[]>{new[]{10,110},new[]{935,965},new[]{970,1200}},935); Ok(lf==new Rectangle(110,1392,825,48),"gap left of Start: "+lf);
+    Ok(Web.Page().Contains("die Voraussetzung|")&&Web.GlassPage().Contains("die Voraussetzung|")&&!Web.GlassPage().Contains("/*SHARED*/"),"pages are complete");
     Ok(!Store.Replace(Store.Cards.First(c=>c.De=="der Kunde").Key,Store.Cards.First(c=>c.De=="der Mut")),"no duplicate by edit"); Ok(Store.Replace(Store.Cards.First(c=>c.De=="der Kunde").Key,null)&&Store.Cards.All(c=>c.De!="der Kunde"),"delete");
     Store.WriteStudy("{\"a\":1}"); Store.WriteStudy("{\"a\":2}"); Ok(Store.ReadStudy()=="{\"a\":2}","study saved"); File.WriteAllText(Store.StudyFile,"{\"a"); Ok(Store.ReadStudy()=="{\"a\":1}","broken study file falls back");
     return true; }
