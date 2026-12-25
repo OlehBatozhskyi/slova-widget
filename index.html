@@ -192,7 +192,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 // ---- повторение по интервалам, отдельно для немецкого и английского ----
 const MIN=6e4,DAY=864e5;
 const langs=()=>st.o.lang=="both"?["de","en"]:[st.o.lang];
-const SENS=[["ct","ЦП °C"],["cl","ЦП %"],["gt","ГП °C"],["gl","ГП %"],["vr","Видеопамять"],["rm","Память"]];
+const SENS=[["ct","ЦП °C"],["cl","ЦП %"],["gt","ГПУ °C"],["gl","ГПУ %"],["vr","Видеопамять"],["rm","ОЗУ"]];
 const lvChips=l=>LV.map(x=>`<button class="b ${levels(l).includes(x)?"p":""}" data-lv="${x}" data-ll="${l}" aria-pressed="${levels(l).includes(x)}">${x}</button>`).join("");
 // Нажатие на уровень: хотя бы один должен остаться
 function lvTap(b,put){const l=b.dataset.ll||"de",x=b.dataset.lv,a=levels(l).filter(Boolean),n=a.includes(x)?a.filter(y=>y!=x):[...a,x];if(!n.length){toast("Нужен хотя бы один уровень");return}put(l=="en"?"levelsEn":"levels",LV.filter(y=>n.includes(y)).join(","));b.classList.toggle(b.classList.contains("op")?"sel":"p");b.setAttribute("aria-pressed",n.includes(x))}

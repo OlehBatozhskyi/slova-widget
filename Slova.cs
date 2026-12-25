@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.9.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -990,8 +990,8 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             var a = new List<Seg>(); var t = Hw.Num(d, key, "temp"); if (on.Contains(kt) && (t != null || !on.Contains(kl) && !(key == "gpu" && on.Contains("vr")))) a.Add(new Seg(N(t, "°"), t >= lim ? hot : C1, true)); if (on.Contains(kl)) a.Add(new Seg((a.Count > 0 ? "  " : "") + N(Hw.Num(d, key, "load"), " %"), C1, true)); if (key == "gpu" && on.Contains("vr")) { var m = Hw.Num(d, key, "mem"); a.Add(new Seg((a.Count > 0 ? "  " : "") + (m == null ? "– ГБ" : gb(m.Value)), C1, true)); }
             if (a.Count == 0) return; var b = new Block { PA = big, PB = small, A = a }; b.W = Paint_.Width(a, big); if (names) { b.B = new List<Seg> { new Seg(name, C2, false) }; b.W = Math.Max(b.W, Paint_.Width(b.B, small)); } l.Add(b);
         };
-        dev("cpu", "ct", "cl", "Процессор", 90); dev("gpu", "gt", "gl", "Видеокарта", 85);
-        if (on.Contains("rm")) { var u = Hw.Num(d, "ram", "used"); var b = new Block { PA = big, PB = small, A = new List<Seg> { new Seg(u == null ? "– ГБ" : gb(u.Value), C1, true) } }; b.W = Paint_.Width(b.A, big); if (names) { b.B = new List<Seg> { new Seg("Память", C2, false) }; b.W = Math.Max(b.W, Paint_.Width(b.B, small)); } l.Add(b); }
+        dev("cpu", "ct", "cl", "ЦП", 90); dev("gpu", "gt", "gl", "ГПУ", 85);
+        if (on.Contains("rm")) { var u = Hw.Num(d, "ram", "used"); var b = new Block { PA = big, PB = small, A = new List<Seg> { new Seg(u == null ? "– ГБ" : gb(u.Value), C1, true) } }; b.W = Paint_.Width(b.A, big); if (names) { b.B = new List<Seg> { new Seg("ОЗУ", C2, false) }; b.W = Math.Max(b.W, Paint_.Width(b.B, small)); } l.Add(b); }
         return l;
     }
     void SenRender(View v, Rectangle gap, int right, string set, bool own)
@@ -1432,7 +1432,7 @@ static class Dict
     {
         var o = new List<string>(); var ipa = new List<string[]>();
         foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British)\\b") && Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "" : Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British|England)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "амер." : a == "" ? "" : "?", t }); }
-        var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "");
+        var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "") ?? ipa.FirstOrDefault(x => !x[1].Contains("t̪"));
         if (uk != null && us != null && uk[1] == us[1] || uk == null && us == null) { if (any != null) o.Add("ipa\t\t" + (uk ?? any)[1]); } else { if (uk != null) o.Add("ipa\tбрит.\t" + uk[1]); if (us != null) o.Add("ipa\tамер.\t" + us[1]); }
         string pos = "", gloss = null; var ru = new List<string[]>(); var syn = new List<string>(); var def = new List<string>();
         foreach (var l in s.Split('\n'))
