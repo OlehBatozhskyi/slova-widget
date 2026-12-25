@@ -543,6 +543,12 @@ class TipFx
     }
     public void Close() { if (!Win.Shown_ || Closing) return; Closing = true; Win.Tag = null; to[0] = Word.Left; to[1] = Word.Top; to[2] = Word.Right; to[3] = Word.Bottom; Run(); }
     public void Kill() { if (pulse != null) pulse.Stop(); Closing = false; Win.Tag = null; Win.Vanish(); }
+    // Новые цифры на той же капле: без повторного появления
+    public bool Live(Bitmap t)
+    {
+        if (!Win.Shown_ || Closing || Math.Abs(to[2] - to[0] - t.Width) > 1 || Math.Abs(to[3] - to[1] - t.Height) > 1) return false;
+        if (text != null) text.Dispose(); text = t; if (pulse != null && pulse.Live) return true; Rectangle at; var b = Draw(out at); Win.Put(b, at.X, at.Y, 255); return true;
+    }
     void Run() { if (pulse != null && pulse.Live) return; sw.Restart(); if (!Tick()) return; pulse = new Pulse(Win, Word, Tick); }
     bool Tick()
     {
@@ -625,6 +631,39 @@ static class Paint_
     { var g = Graphics.FromImage(b); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; return g; }
     public static GraphicsPath Round(RectangleF r, float d)
     { var p = new GraphicsPath(); p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p; }
+}
+
+// Карточка с графиками над датчиками: у каждого свой, нагрузка с заливкой, температура второй линией
+static class Charts
+{
+    public static Bitmap Card(Dictionary<string, object> d, string set, float S, bool light)
+    {
+        var on = set.Split(','); var l = new List<string[]>(); if (on.Contains("ct") || on.Contains("cl")) l.Add(new[] { "cpu", "ЦП" }); if ((on.Contains("gt") || on.Contains("gl") || on.Contains("vr")) && d.ContainsKey("gpu")) l.Add(new[] { "gpu", "ГПУ" }); if (on.Contains("rm")) l.Add(new[] { "ram", "ОЗУ" });
+        if (l.Count == 0) return null; Color c1 = light ? Color.FromArgb(235, 0, 0, 0) : Color.FromArgb(245, 255, 255, 255), c2 = light ? Color.FromArgb(165, 0, 0, 0) : Color.FromArgb(185, 255, 255, 255), hot = light ? Color.FromArgb(184, 90, 0) : Color.FromArgb(255, 178, 92);
+        float pad = 22 * S, w = (l.Count == 1 ? 260 : 190) * S, gap = 26 * S, ch = 62 * S, head = 28 * S, foot = 26 * S; bool warm = l.Any(q => Hw.Num(d, q[0], "temp") != null);
+        var b = new Bitmap((int)(2 * pad + l.Count * w + (l.Count - 1) * gap), (int)(2 * pad * 0.82f + head + ch + foot), System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Paint_.On(b))
+        {
+            float x = pad, y = pad * 0.82f;
+            foreach (var q in l)
+            {
+                var t = Hw.Num(d, q[0], "temp"); var ld = Hw.Num(d, q[0], "load"); Paint_.Draw(g, new List<Seg> { new Seg(q[1], c1, true) }, x, y, 15 * S);
+                var v = new List<Seg>(); if (t != null) v.Add(new Seg(Math.Round(t.Value) + "°  ", hot, true)); v.Add(new Seg((ld == null ? "–" : Math.Round(ld.Value).ToString()) + " %", c1, true)); Paint_.Draw(g, v, x + w - Paint_.Width(v, 15 * S), y, 15 * S);
+                float y0 = y + head, y1 = y0 + ch; object o; var h = ((Dictionary<string, object>)d[q[0]]).TryGetValue("hist", out o) ? ((object[])o).Select(p => ((object[])p).Select(z => Convert.ToDouble(z)).ToArray()).ToList() : new List<double[]>();
+                using (var pen = new Pen(Color.FromArgb(light ? 30 : 44, light ? Color.Black : Color.White), Math.Max(1, S))) { g.DrawLine(pen, x, y1, x + w, y1); g.DrawLine(pen, x, y0 + ch / 2, x + w, y0 + ch / 2); }
+                Func<double[], int, PointF> pt = (p, i) => new PointF(x + w * (float)(1 - Math.Min(120, p[0]) / 120), y1 - ch * (float)(Math.Min(100, p[i]) / 100));
+                if (h.Count > 1)
+                {
+                    var a = h.Select(p => pt(p, 1)).ToList(); var area = a.Concat(new[] { new PointF(a.Last().X, y1), new PointF(a[0].X, y1) }).ToArray(); using (var br = new SolidBrush(Color.FromArgb(light ? 28 : 40, light ? Color.Black : Color.White))) g.FillPolygon(br, area);
+                    using (var pen = new Pen(c1, 1.6f * S) { LineJoin = LineJoin.Round }) g.DrawLines(pen, a.ToArray()); var m = h.Where(p => p[2] > 0).Select(p => pt(p, 2)).ToArray(); if (m.Length > 1) using (var pen = new Pen(hot, 1.6f * S) { LineJoin = LineJoin.Round }) g.DrawLines(pen, m);
+                }
+                x += w + gap;
+            }
+            float fy = y + head + ch + 9 * S; var f = new List<Seg>(); if (warm) { f.Add(new Seg("температура", hot, false)); f.Add(new Seg("  и нагрузка", c2, false)); } else f.Add(new Seg("Нагрузка", c2, false)); f.Add(new Seg(" за 2 минуты", c2, false)); Paint_.Draw(g, f, pad, fy, 12.5f * S);
+            var k = new List<Seg> { new Seg("клик: подробнее", c2, false) }; float kw = Paint_.Width(k, 12.5f * S); if (l.Count > 1) Paint_.Draw(g, k, b.Width - pad - kw, fy, 12.5f * S);
+        }
+        return b;
+    }
 }
 
 class Mon
@@ -746,7 +785,7 @@ static class Gaps
 
 class View
 {
-    public Mon M; public Layered Bar = new Layered(), Tip = new Layered(), Sen = new Layered(); public string SenSig = ""; public bool SenHover; public int SenW;
+    public Mon M; public Layered Bar = new Layered(), Tip = new Layered(), Sen = new Layered(); public string SenSig = ""; public bool SenHover; public int SenW, SenTicks; public double SenOff; public Layered SenTip = new Layered(); public TipFx SenFx; public string MidKey = "";
     public int Dir; public bool Drag; public int DragX; public TipFx Fx; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
 }
 
@@ -837,7 +876,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (study == null || study.IsDisposed) 
         {
             if (GlassOpen) { wantOpen = true; return; }
-            foreach (var q in views.Values) q.Fx.Kill(); hoverTicks = -30; Native.DwmFlush();
+            foreach (var q in views.Values) { q.Fx.Kill(); q.SenFx.Kill(); } hoverTicks = -30; Native.DwmFlush();
             if (coach > 0) Lead(4); study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => { study = null; if (coach == 4) coachTill = DateTime.UtcNow.AddSeconds(9); };
             var v = Origin(study.Bounds); if (v == null) { study.Show(); } else { MakeGlass(); glassUsed = DateTime.UtcNow; if (!glass.Grow(v.M, v.Bar.Box, study)) study.Show(); }
             if (v == null || study.Visible && !study.Hidden_) { study.Activate(); Native.SetForegroundWindow(study.Handle); } return;
@@ -869,7 +908,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     string exD = "", exE = "";
     void Go(bool fwd)
     {
-        var c = fwd ? Store.Next() : Store.Prev(); card = c; exD = Smart.Pick(c, "de", c.ExDe); exE = Smart.Pick(c, "en", c.ExEn); exEn = Store.Get("lang", "both") == "en" || (Both && rnd.Next(2) == 0);
+        var c = fwd ? Store.Next() : Store.Prev(); card = c; exD = Smart.Pick(c, "de", c.ExDe); exE = Smart.Pick(c, "en", c.ExEn); if (Both) { var tw = Smart.Twin(c, exD); if (tw != "") exE = tw; } exEn = Store.Get("lang", "both") == "en" || (Both && rnd.Next(2) == 0);
         due = DateTime.UtcNow.AddSeconds(Interval);
         foreach (var v in views.Values) { v.Sig = ""; v.Fade = 255; v.Dir = fwd ? 1 : -1; if (hover == null) { v.Off = rnd.NextDouble(); v.Dy = rnd.Next(-2, 3); } }
         if (hover != null) hoverTicks = 100;
@@ -906,7 +945,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
         foreach (var v in views.Values) if (v.Sen.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Sen.Handle, v.M.Bar)) v.Sen.Raise();
         if (GlassOpen && glass.HwMode && hwSent != Hw.Stamp) { hwSent = Hw.Stamp; glass.Live(Hw.Now); }
-        Native.PT p; Native.GetCursorPos(out p); foreach (var v in views.Values) { bool on = v.Sen.Shown_ && v.Sen.Box.Contains(p.X, p.Y); if (on != v.SenHover) { v.SenHover = on; SenLayout(v); } }
+        Native.PT p; Native.GetCursorPos(out p); foreach (var v in views.Values) { bool on = v.Sen.Shown_ && v.Sen.Box.Contains(p.X, p.Y); if (on != v.SenHover) { v.SenHover = on; v.SenTicks = 0; if (!on) v.SenFx.Close(); SenLayout(v); if (on) Hw.Want(true, true); } if (on && ++v.SenTicks > 3 && !GlassOpen && coach == 0 && Store.On("tip", true)) ShowCharts(v); }
         var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
         if (h != hover) { if (hover != null) { if (coach == 0) hover.Fx.Close(); note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
         if (hover != null)
@@ -934,14 +973,14 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (tick % 50 == 0) try { light = Convert.ToInt32(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) ?? 0) == 1; } catch { light = false; }
         var mons = Mon.All();
         foreach (var id in views.Keys.Where(k => mons.All(m => m.Id != k)).ToList())
-        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Sen.Vanish(); v.Fx.Kill(); v.Bar.Dispose(); v.Sen.Dispose(); v.Tip.Dispose(); views.Remove(id); }
+        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Sen.Vanish(); v.Fx.Kill(); v.Bar.Dispose(); v.SenFx.Kill(); v.Sen.Dispose(); v.SenTip.Dispose(); v.Tip.Dispose(); views.Remove(id); }
         Gaps.Watch(mons.Where(m => m.Bar != IntPtr.Zero && (Store.On("mon:" + m.Id, true) || Sens(m) != "")).Select(m => m.Bar).ToArray());
         foreach (var m in mons)
         {
             View v;
             if (!views.TryGetValue(m.Id, out v))
             {
-                v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost(); v.Sen.Text = "SlovaSensors";
+                v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost(); v.Sen.Text = "SlovaSensors"; v.SenFx = new TipFx(v.SenTip); v.SenTip.Ghost();
                 v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Leaf(v, true); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
                 v.Bar.Dragged = (dx, end) => Dragged(v, dx, end);
                 v.Bar.Wheel = d => Leaf(v, d < 0); v.Sen.Clicked = e => { if (e.Button == MouseButtons.Middle) OpenStudy(); else OpenHw(v); };
@@ -963,7 +1002,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (sig == v.Sig || (hover == v && v.Sig != "")) continue;
             v.Sig = sig; Render(v, gap, own);
         }
-        bool any = false; foreach (var v in views.Values) any |= SenLayout(v); Hw.Want(any || GlassOpen && glass.HwMode, GlassOpen && glass.HwMode);
+        bool any = false; foreach (var v in views.Values) any |= SenLayout(v); bool near = GlassOpen && glass.HwMode || views.Values.Any(q => q.SenHover); Hw.Want(any || near, near);
     }
 
     // ---- датчики на панели: по другую сторону от слова, у каждого экрана свой набор ----
@@ -977,7 +1016,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (Rectangle.Intersect(m.BarR, m.R).Height < m.BarR.Height / 2) gone = true; string pos = Store.Get("pos:" + m.Id, "R"); bool wordLeft = v.Bar.Shown_ && v.Bar.Box.X + v.Bar.Box.Width / 2 < Gaps.For(m, false).X;
             gap = Gaps.For(m, !wordLeft); if (gap.Width < 110 * S) { gap = Gaps.For(m, wordLeft); if (v.Bar.Shown_) right = v.Bar.Box.X; } // «Пуск» у края: встаём рядом со словом
         }
-        if (gone) { if (v.Sen.Shown_) v.Sen.Vanish(); v.SenSig = ""; v.SenHover = false; return false; }
+        if (gone) { if (v.Sen.Shown_) v.Sen.Vanish(); v.SenSig = ""; v.SenHover = false; v.SenFx.Kill(); return false; }
         var sig = gap + "|" + right + "|" + light + "|" + S + "|" + set + "|" + Hw.Stamp + "|" + v.SenHover; if (sig == v.SenSig) return true; if (!v.SenSig.Contains("|" + set + "|")) v.SenW = 0; v.SenSig = sig;
         SenRender(v, gap, right, set, own); return true;
     }
@@ -1014,14 +1053,28 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
                 float la = k.PA * 1.36f, lb = k.PB * 1.34f, y = (H - la - lb) / 2; Paint_.Draw(g, k.A, x0, y, k.PA); if (k.B != null) Paint_.Draw(g, k.B, x0, y + la, k.PB); x0 += k.W;
             }
         }
-        int x = own || right > 0 ? gap.X + (int)(4 * S) : gap.X + (gap.Width - W) / 2; if (v.Sen.Shown_ && v.Sen.Box.Width == W && Math.Abs(v.Sen.Box.X - x) < 24 * S && right == 0) x = Math.Max(gap.X, Math.Min(gap.Right - W, v.Sen.Box.X)); v.Sen.Put(bmp, x, gap.Y, 255);
+        int x = own || right > 0 ? gap.X + (int)(4 * S) : gap.X + (gap.Width - W) / 2 + Nudge(v, S); x = Math.Max(gap.X, Math.Min(gap.Right - W, x)); if (v.Sen.Shown_ && v.Sen.Box.Width == W && Math.Abs(v.Sen.Box.X - x) < 24 * S && right == 0 && v.SenOff == v.Off) x = Math.Max(gap.X, Math.Min(gap.Right - W, v.Sen.Box.X)); v.SenOff = v.Off; v.Sen.Put(bmp, x, gap.Y, 255);
     }
     async void OpenHw(View v)
     {
-        if (GlassOpen) { glass.Shut(); return; } v.Fx.Kill(); hoverTicks = -30; glassUsed = DateTime.UtcNow; Hw.Want(true, true); if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
+        if (GlassOpen) { glass.Shut(); return; } v.Fx.Kill(); v.SenFx.Kill(); v.SenTicks = -30; hoverTicks = -30; glassUsed = DateTime.UtcNow; Hw.Want(true, true); if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
         MakeGlass(); Hw.Want(true, true); hwSent = Hw.Stamp; glass.Pop(v.M, v.Sen.Box, card, "", Hw.Now ?? new Dictionary<string, object>());
     }
     int hwSent;
+    // При наведении: графики за две минуты, раз в секунду обновляются
+    void ShowCharts(View v)
+    {
+        var d = Hw.Now; if (d == null) return; bool bar = light; light = Light; float S = v.M.S;
+        try
+        {
+            var sig = Hw.Stamp + "|" + light + Sens(v.M); if ((string)v.SenTip.Tag == sig) return; var t = Charts.Card(d, Sens(v.M), S, light); if (t == null) return; v.SenTip.Tag = sig; int sh = (int)(22 * S), W = t.Width + 2 * sh, H = t.Height + 2 * sh; var bx = v.Sen.Box;
+            if (v.SenTip.Shown_ && !v.SenFx.Closing && v.SenFx.Live(t)) return;
+            int x = Math.Max(v.M.R.X, Math.Min(bx.X + bx.Width / 2 - W / 2, v.M.R.Right - W)), y = bx.Y - H + (int)(12 * S); if (y < v.M.R.Y) y = bx.Bottom;
+            if (!v.SenTip.Shown_) { int aw = Math.Max(W, (int)(700 * S)), ah = Math.Max(H, (int)(340 * S)); v.SenFx.Back = new Backdrop(Rectangle.Intersect(Rectangle.Union(new Rectangle(x + W / 2 - aw / 2, y + H - ah, aw, ah), bx), v.M.R)); }
+            v.SenFx.Open(new Rectangle(x + sh, y + sh, t.Width, t.Height), t, Rectangle.Inflate(bx, 0, -(int)(3 * S)), light, S);
+        }
+        finally { light = bar; }
+    }
 
     class Block { public List<Seg> A, B; public float PA, PB, W; }
     static Block Blk(string a, Color ca, float pa, bool bold, string b, Color cb, float pb, float cap)
@@ -1091,8 +1144,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
                 Paint_.Draw(g, k.A, x0, y, k.PA); if (k.B != null) Paint_.Draw(g, k.B, x0, y + la, k.PB); x0 += k.W;
             }
         }
-        int slack = Math.Max(0, gap.Width - (int)(8 * S) - W);
-        int x = own ? gap.Right - W - (Store.On("drift", false) ? (int)(v.Off * 30 * S) : 0) : gap.X + (int)(4 * S) + (Store.On("drift", false) ? (int)(slack * v.Off) : Middle(v, gap, W, S) - gap.X - (int)(4 * S));
+        int x = own ? gap.Right - W - (Store.On("drift", false) ? (int)(v.Off * 30 * S) : 0) : gap.X + (int)(4 * S) + Middle(v, gap, W, S) - gap.X - (int)(4 * S) + Nudge(v, S);
         var gk = gap.ToString(); bool same = v.Key == card.Key && v.GapKey == gk && v.Bar.Shown_;
         if (same) x = v.Bar.Box.X + (v.Bar.Box.Width - W) / 2; // та же карточка: надпись не прыгает
         else if (hover == v && v.Bar.Shown_ && Store.On("drift", false))
@@ -1105,11 +1157,13 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     }
     public const string DefStyle = "two";
     // Середина свободного места. Мелкие изменения (мигнул значок, сменился язык) надпись не двигают.
+    // Защита OLED: на несколько точек в сторону от своего места при каждом новом слове
+    static int Nudge(View v, float S) { return Store.On("drift", false) ? (int)((v.Off - 0.5) * 28 * S) : 0; }
     static int Middle(View v, Rectangle gap, int W, float S)
     {
         int c = gap.X + gap.Width / 2; double fr;
         if (v.Pos.StartsWith("F:") && double.TryParse(v.Pos.Substring(4), NumberStyles.Float, CultureInfo.InvariantCulture, out fr)) return Math.Max(gap.X, Math.Min(gap.Right - W, gap.X + (int)(gap.Width * fr) - W / 2));
-        if (v.Mid == 0 || Math.Abs(c - v.Mid) > 24 * S || v.Mid - W / 2 < gap.X || v.Mid - W / 2 + W > gap.Right) v.Mid = c;
+        if (v.Mid == 0 || Math.Abs(c - v.Mid) > 24 * S || v.Key != v.MidKey || v.Mid - W / 2 < gap.X || v.Mid - W / 2 + W > gap.Right) { v.Mid = c; v.MidKey = v.Key; }
         return v.Mid - W / 2;
     }
 
@@ -1135,10 +1189,15 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         int seen; int.TryParse(Store.Get("hints2", "0"), out seen); string last = note != "" ? note : card.Known ? "Уже знаю" : FormsOf(card);
         if (title != null) last = foot; else if (note == "" && seen < 6) { last = "Клик: карточка, правая кнопка: дальше"; if (!v.Tip.Shown_) Store.Set("hints2", (seen + 1).ToString()); }
         string ex = Store.Get("lang", "both") != "en" && exD != "" ? exD : exE; if (title != null) ex = "";
+        // Примеры стоят под своими словами: немецкий слева, английский справа
+        var X1 = new List<string>(); var X2 = new List<string>(); if (title == null && both && !string.IsNullOrEmpty(exD) && !string.IsNullOrEmpty(exE))
+        {
+            X1 = Paint_.Wrap(exD, 14 * S, false, Math.Max(w1, 235 * S)); X2 = Paint_.Wrap(exE, 14 * S, false, Math.Max(w2, 235 * S)); w1 = Math.Max(w1, X1.Max(t => Paint_.Width(t, 14 * S, false))); w2 = Math.Max(w2, X2.Max(t => Paint_.Width(t, 14 * S, false))); head = w1 + w2 + 2 * sep + S; ex = "";
+        }
         float max = Math.Max(head, 330 * S);
         var rows = new List<Tuple<string, float, bool, Color, float>>();
         Action<string, float, bool, Color, float> add = (t, px, b, c, top) => { if (string.IsNullOrEmpty(t)) return; bool f = true; foreach (var q in Paint_.Wrap(t, px * S, b, max)) { rows.Add(Tuple.Create(q, px * S, b, c, f ? top * S : 0f)); f = false; } };
-        if (title != null) add(sub, 14.5f, false, C1, 4); else add(card.Ru, 16, false, C1, 3); int line = title != null ? -1 : rows.Count; add(ex, 14, false, C1, 23); add(last, 12.5f, false, C2, title != null ? 10 : 5);
+        if (title != null) add(sub, 14.5f, false, C1, 4); else add(card.Ru, 16, false, C1, 3); int line = title != null ? -1 : rows.Count; int exAt = rows.Count; if (X1.Count > 0) for (int i = 0; i < Math.Max(X1.Count, X2.Count); i++) rows.Add(Tuple.Create(i < X1.Count ? X1[i] : "", 14 * S, false, C1, i == 0 ? 23 * S : 0f)); else add(ex, 14, false, C1, 23); add(last, 12.5f, false, C2, title != null ? 10 : 5);
         float inner = Math.Max(head, rows.Count == 0 ? 0 : rows.Max(q => Paint_.Width(q.Item1, q.Item2, q.Item3)));
         int cW = (int)(inner + 2 * pad) + 1, cH = (int)(headH + rows.Sum(q => q.Item2 * 1.36f + q.Item5) + 2 * pad * 0.86f), W = cW + (int)(2 * sh), H = cH + (int)(2 * sh);
         var bx = v.Bar.Box; int x = Math.Max(v.M.R.X, Math.Min(bx.X + bx.Width / 2 - W / 2, v.M.R.Right - W)), y = bx.Y - H + (int)(12 * S); if (y < v.M.R.Y) y = bx.Bottom;
@@ -1157,7 +1216,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             for (int k = 0; k < rows.Count; k++)
             {
                 var q = rows[k]; if (k == line && k > 0) using (var br = new SolidBrush(Text(light ? 26 : 40))) g.FillRectangle(br, x0, (int)(yy + 12 * S), inner, Math.Max(1, (int)Math.Round(S)));
-                yy += q.Item5; Paint_.Draw(g, new List<Seg> { new Seg(q.Item1, q.Item4, q.Item3) }, x0, yy, q.Item2); yy += q.Item2 * 1.36f;
+                yy += q.Item5; Paint_.Draw(g, new List<Seg> { new Seg(q.Item1, q.Item4, q.Item3) }, x0, yy, q.Item2); if (X1.Count > 0 && k - exAt >= 0 && k - exAt < X2.Count) Paint_.Draw(g, new List<Seg> { new Seg(X2[k - exAt], C1, false) }, x0 + w1 + 2 * sep + S, yy, q.Item2); yy += q.Item2 * 1.36f;
             }
         }
         int gapY = (int)(3 * S); var pill = Rectangle.Inflate(bx, 0, -gapY);
@@ -1832,12 +1891,18 @@ static class Web
 // Пример для слова на панели: по возможности с другим словом, которое уже попадалось и помнится плохо. Те же правила, что на странице
 static class Smart
 {
-    class S { public string T; public int[] W; }
+    class S { public string T, R; public int[] W; }
+    static Dictionary<string, string> toRu, toEn;
+    // Английское предложение с тем же смыслом
+    public static string Twin(Card c, string de)
+    {
+        if (de == "" || de == c.ExDe) return c.ExEn; try { if (by == null) Load(); string r, e; return toRu.TryGetValue(de, out r) && toEn.TryGetValue(r, out e) ? e : ""; } catch (Exception) { return ""; }
+    }
     static Dictionary<string, List<S>> by; static string[] keys; static Dictionary<string, object> rec; static DateTime stamp; static readonly Dictionary<string, int> seen = new Dictionary<string, int>(); static int tick;
     static void Load()
     {
-        by = new Dictionary<string, List<S>>(); var L = Web.Text("sent.txt").Replace("\r", "").Split('\n'); keys = L[0].Split('\t');
-        foreach (var l in L.Skip(1)) { var p = l.Split('|'); if (p.Length != 4) continue; var s = new S { T = p[1], W = p[3].Split(';').Select(x => int.Parse(x.Split(':')[0])).ToArray() }; foreach (var i in s.W) { List<S> q; string k = p[0] + keys[i]; if (!by.TryGetValue(k, out q)) by[k] = q = new List<S>(); q.Add(s); } }
+        by = new Dictionary<string, List<S>>(); toRu = new Dictionary<string, string>(); toEn = new Dictionary<string, string>(); var L = Web.Text("sent.txt").Replace("\r", "").Split('\n'); keys = L[0].Split('\t');
+        foreach (var l in L.Skip(1)) { var p = l.Split('|'); if (p.Length != 4) continue; if (p[0] == "de") toRu[p[1]] = p[2]; else if (!toEn.ContainsKey(p[2])) toEn[p[2]] = p[1]; var s = new S { T = p[1], W = p[3].Split(';').Select(x => int.Parse(x.Split(':')[0])).ToArray() }; foreach (var i in s.W) { List<S> q; string k = p[0] + keys[i]; if (!by.TryGetValue(k, out q)) by[k] = q = new List<S>(); q.Add(s); } }
     }
     static void Study_()
     {
