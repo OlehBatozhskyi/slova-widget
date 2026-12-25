@@ -1332,7 +1332,8 @@ static class Dict
 
     static string DeSection(ref string w)
     {
-        foreach (var q in new[] { w, Cap(w), Low(w) }.Distinct()) { var s = Section(Page("de", q), "^==[^=].*\\{\\{Sprache\\|Deutsch\\}\\}.*$"); if (s != "") { w = q; return s; } } return "";
+        string form = "", fq = w; foreach (var q in new[] { w, Cap(w), Low(w) }.Distinct()) { var s = Section(Page("de", q), "^==[^=].*\\{\\{Sprache\\|Deutsch\\}\\}.*$"); if (s == "") continue; if (s.Contains("Übersetzungen") || form == "") { form = s; fq = q; } if (s.Contains("Übersetzungen")) break; }
+        if (form != "") w = fq; return form;
     }
     public static Dictionary<string, object> German(string w, int deep = 0)
     {
@@ -1342,26 +1343,28 @@ static class Dict
         string en = tr("en"), ru = tr("ru"), kind = "wiki"; bool verb = s.Contains("{{Wortart|Verb|Deutsch}}"), noun = Regex.IsMatch(s, "\\{\\{Wortart\\|Substantiv\\|Deutsch");
         if (en == "") en = Machine(q, "de", "en"); if (ru == "") { ru = Machine(q, "de", "ru"); kind = "mix"; } if (ru == "" && en != "") ru = Machine(en.Split(',')[0], "en", "ru"); if (ru == "" && en == "") return null;
         if (verb && en != "") en = string.Join(", ", en.Split(',').Select(x => x.Trim()).Select(x => x.StartsWith("to ") ? x : "to " + x));
-        var b = Regex.Match(s, "\\{\\{Beispiele\\}\\}[^\\n]*\\n((?:[:*].*\\n?)+)"); string ex = b.Success ? b.Groups[1].Value.Split('\n').Select(x => Regex.Replace(Clean(Regex.Replace(x, "^[:*]+\\s*", "")), "^\\[[^\\]]*\\]\\s*", "").Trim('„', '“', '»', '«', ' ')).Where(x => x.Length > 12 && x.Length < 110).OrderBy(x => x.Length > 70 ? 1 : 0).FirstOrDefault() ?? "" : "";
-        return R((noun ? Gender(s) : "") + q, en, ru, ex, kind, w != q && deep == 0 ? "" : deep > 0 ? "form" : "");
+        var b = Regex.Match(s, "\\{\\{Beispiele\\}\\}[^\\n]*\\n((?:[:*].*\\n?)+)"); string ex = b.Success ? b.Groups[1].Value.Split('\n').Select(x => Regex.Replace(Clean(Regex.Replace(x, "^[:*]+\\s*", "")), "^\\[[^\\]]*\\]\\s*", "").Trim('„', '»', '«', ' ')).Select(x => Regex.Replace(x, "[“”].*$", "").Trim()).Where(x => x.Length > 12 && x.Length < 110).OrderBy(x => x.Length > 70 ? 1 : 0).FirstOrDefault() ?? "" : "";
+        return R((noun ? Gender(s) : verb && Regex.IsMatch(w, "^sich ", RegexOptions.IgnoreCase) ? "sich " : "") + q, en, ru, ex, kind, w != q && deep == 0 ? "" : deep > 0 ? "form" : "");
     }
-    public static Dictionary<string, object> English(string w, int deep = 0)
+    public static Dictionary<string, object> English(string w, int deep = 0, bool asVerb = false)
     {
         string q = Regex.Replace(w, "^(to|the|an?)\\s+", "", RegexOptions.IgnoreCase), t = Page("en", q), s = Section(t, "^==English==\\s*$"); if (s == "" && q != Low(q)) { q = Low(q); s = Section(Page("en", q), "^==English==\\s*$"); } if (s == "") return null;
-        if (s.Contains("translation subpage")) try { s += "\n" + Page("en", q + "/translations"); } catch (WebException) { }
-        var form = Regex.Match(s, "\\{\\{(?:en-)?[a-z\\- ]*\\bof\\|(?:en\\|)?([^|}]+)"); if (form.Success && deep < 2 && !Regex.IsMatch(s, "\\{\\{tt?\\+?\\|")) return English(form.Groups[1].Value.Trim(), deep + 1);
-        int cut = s.IndexOf("{{trans-top"); string tt = cut < 0 ? s : s.Substring(cut);
+        asVerb |= Regex.IsMatch(w, "^to ", RegexOptions.IgnoreCase); bool sub = s.Contains("translation subpage") || s.Contains("see translation");
+        if (sub) try { int at = s.IndexOf("translation subpage"), tp = s.IndexOf("{{trans-top"); var more = Section(Page("en", q + "/translations"), "^==English==\\s*$"); s = tp < 0 || at < tp ? s.Substring(0, Math.Max(0, at)) + "\n" + more + "\n" + s.Substring(Math.Max(0, at)) : s + "\n" + more; } catch (WebException) { }
+        var form = Regex.Match(s, "\\{\\{(?:en-)?[a-z\\- ]*\\bof\\|(?:en\\|)?([^|}]+)"); if (form.Success && deep < 2 && !Regex.IsMatch(s, "\\{\\{tt?\\+?\\|")) return English(form.Groups[1].Value.Trim(), deep + 1, asVerb || Regex.IsMatch(form.Value, "past|participle|ing|third|verb"));
+        int cut = s.IndexOf("{{trans-top"); if (asVerb) foreach (Match v in Regex.Matches(s, "^===+Verb===+", RegexOptions.Multiline)) { int c2 = s.IndexOf("{{trans-top", v.Index); if (c2 > 0) { cut = c2; break; } } string tt = cut < 0 ? s : s.Substring(cut);
         Func<string, List<Match>> all = l => Regex.Matches(tt, "\\{\\{tt?\\+?\\|" + l + "\\|([^|}]+)((?:\\|[^|}]*)*)\\}\\}").Cast<Match>().ToList();
         var de = all("de").FirstOrDefault(); string d = de == null ? "" : Clean(de.Groups[1].Value), g = de == null ? "" : de.Groups[2].Value, kind = "wiki"; if (Regex.IsMatch(g, "\\|m\\b")) d = "der " + d; else if (Regex.IsMatch(g, "\\|f\\b")) d = "die " + d; else if (Regex.IsMatch(g, "\\|n\\b")) d = "das " + d;
-        string ru = Join(all("ru").Select(x => x.Groups[1].Value), 3); bool verb = Regex.IsMatch(s, "^===+Verb===+", RegexOptions.Multiline) && !Regex.IsMatch(s.Substring(0, Math.Max(0, s.IndexOf("===Verb"))), "^===+(Noun|Adjective)===+", RegexOptions.Multiline);
-        if (ru == "") { ru = Machine(q, "en", "ru"); kind = "mix"; } if (d == "") d = Machine(q, "en", "de"); if (ru == "" && d == "") return null; return R(d, (verb ? "to " : "") + q, ru, "", kind, deep > 0 ? "form" : "");
+        string ru = Join(all("ru").Select(x => x.Groups[1].Value), 3); bool verb = asVerb || Regex.IsMatch(s, "^===+Verb===+", RegexOptions.Multiline) && !Regex.IsMatch(s.Substring(0, Math.Max(0, s.IndexOf("===Verb"))), "^===+(Noun|Adjective)===+", RegexOptions.Multiline);
+        if (ru == "" && d == "") return null; if (ru == "") { ru = Machine(q, "en", "ru"); kind = "mix"; } if (d == "") d = Machine(q, "en", "de"); if (ru == "" && d == "") return null; return R(d, (verb ? "to " : "") + q, ru, "", kind, deep > 0 ? "form" : "");
     }
     public static Dictionary<string, object> Russian(string w)
     {
         w = w.ToLowerInvariant(); string s = Page("ru", w); var b = Regex.Match(s, "(?:база|основа)\\s*=\\s*([а-яё-]+)"); if (b.Success && !s.Contains("перев-блок")) { w = b.Groups[1].Value; s = Page("ru", w); }
-        Func<string, List<string>> tr = l => { var m = Regex.Match(s, "^\\|\\s*" + l + "\\s*=(.+)$", RegexOptions.Multiline); return m.Success ? Regex.Matches(m.Groups[1].Value, "\\[\\[([^\\]|#]+)").Cast<Match>().Select(x => x.Groups[1].Value.Trim()).Where(x => x != "").ToList() : new List<string>(); };
-        var de = tr("de"); string en = Join(tr("en"), 3), d = de.FirstOrDefault() ?? "", ex = "", kind = "wiki"; if (d == "") { d = Machine(w, "ru", "de"); kind = "mix"; } if (en == "") en = Machine(w, "ru", "en"); if (d == "" && en == "") return null;
-        if (d != "" && !d.Contains(' ')) try { var r = German(d); if (r != null) { ex = (string)r["exDe"]; d = (string)r["de"]; } } catch (WebException) { }
+        Func<string, List<string>> tr = l => { var m = Regex.Match(s, "(?:^|\\|)\\s*" + l + "\\s*=([^\n]*?)(?=\n|\\|\\s*[a-z-]{2,}(?:\\.[a-z]+)?\\s*=)", RegexOptions.Multiline); return m.Success ? Regex.Matches(m.Groups[1].Value, "\\[\\[([^\\]|#]+)").Cast<Match>().Select(x => x.Groups[1].Value.Trim()).Where(x => x != "").ToList() : new List<string>(); };
+        var de = tr("de"); string en = Join(tr("en"), 2), d = de.FirstOrDefault() ?? "", ex = "", kind = "wiki"; if (s == "" && w.Contains(' ')) return null; if (d == "") { d = Machine(w, "ru", "de"); kind = "mix"; } if (d == "" && en == "") return null;
+        if (d != "" && !d.Contains(' ')) try { var r = German(d); if (r != null) { ex = (string)r["exDe"]; d = (string)r["de"]; if (en == "") en = (string)r["en"]; } } catch (WebException) { }
+        if (en == "") { en = Machine(w, "ru", "en"); kind = "mix"; }
         return R(d, en, w, ex, kind, "");
     }
     static readonly Regex DeWords = new Regex("[äöüßÄÖÜ]|\\b(der|die|das|den|dem|ein|eine|einen|ich|du|er|sie|wir|ihr|ist|sind|nicht|und|mit|auf|für|zu|im|am|es|mich|dich|sich|was|wie|wo)\\b", RegexOptions.IgnoreCase);
@@ -1381,13 +1384,25 @@ static class Dict
     // Опечатка: что похожее есть в словаре
     public static string[] Similar(string w)
     {
-        try { var d = (object[])new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(Get("https://" + (Regex.IsMatch(w, "[а-яё]", RegexOptions.IgnoreCase) ? "ru" : "de") + ".wiktionary.org/w/api.php?action=query&list=search&srlimit=1&srinfo=suggestion&srprop=&format=json&formatversion=2&srsearch=" + Uri.EscapeDataString(w)).Replace("{\"batchcomplete\"", "[{\"batchcomplete\"") + "]"); var q = (Dictionary<string, object>)((Dictionary<string, object>)d[0])["query"]; object si; if (q.TryGetValue("searchinfo", out si)) { object v; if (((Dictionary<string, object>)si).TryGetValue("suggestion", out v)) return new[] { (string)v }; } }
+        try { var d = (object[])new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(Get("https://" + (Regex.IsMatch(w, "[а-яё]", RegexOptions.IgnoreCase) ? "ru" : "de") + ".wiktionary.org/w/api.php?action=opensearch&profile=fuzzy&limit=4&format=json&search=" + Uri.EscapeDataString(w))); return ((object[])d[1]).Cast<string>().Where(x => !x.Equals(w, StringComparison.OrdinalIgnoreCase)).Take(3).ToArray(); }
         catch (Exception) { } return new string[0];
     }
 }
 
 static class Net
 {
+    static string Plain(string s) { return Regex.Replace(s.ToLowerInvariant(), "[^\\p{L}\\d]+", " ").Trim(); }
+    public static string Best(string w, string json)
+    {
+        string d = Parse(json);
+        try
+        {
+            var o = (Dictionary<string, object>)new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json); var m = ((object[])o["matches"]).Cast<Dictionary<string, object>>().ToList(); Func<Dictionary<string, object>, string, string> g = (x, k) => { object v; return x.TryGetValue(k, out v) && v != null ? WebUtility.HtmlDecode(v.ToString()).Trim() : ""; };
+            var same = m.Where(x => Plain(g(x, "segment")) == Plain(w) && g(x, "translation") != "" && !g(x, "created-by").StartsWith("MT")).GroupBy(x => Plain(g(x, "translation"))).OrderByDescending(x => x.Count()).FirstOrDefault(); if (same != null && (same.Count() > 1 || Plain(w).Split(' ').Length > 1)) return g(same.First(), "translation");
+            var mt = m.FirstOrDefault(x => g(x, "created-by").StartsWith("MT")); if (mt != null && g(mt, "translation") != "") return g(mt, "translation");
+        }
+        catch (Exception) { } return d;
+    }
     public static string Parse(string json)
     {
         var st = Regex.Match(json, "\"responseStatus\"\\s*:\\s*\"?(\\d+)"); var m = Regex.Match(json, "\"translatedText\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
@@ -1411,7 +1426,7 @@ static class Net
     public static string Translate(string w, string a, string b)
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-        using (var c = new WebClient { Encoding = Encoding.UTF8 }) return Parse(c.DownloadString("https://api.mymemory.translated.net/get?q=" + Uri.EscapeDataString(w) + "&langpair=" + a + "%7C" + b));
+        using (var c = new WebClient { Encoding = Encoding.UTF8 }) return Best(w, c.DownloadString("https://api.mymemory.translated.net/get?q=" + Uri.EscapeDataString(w) + "&langpair=" + a + "%7C" + b));
     }
 }
 
