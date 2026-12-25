@@ -4,6 +4,8 @@
 
 ![На панели задач](docs/preview.png)
 
+![Стеклянные карточки](docs/glass.png)
+
 ![Окно с карточками](docs/window.png)
 
 **[Скачать Slova.exe](https://github.com/OlehBatozhskyi/slova-widget/releases/latest/download/Slova.exe)**. Установка не нужна, дальше программа обновляется сама.

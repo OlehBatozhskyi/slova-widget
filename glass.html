@@ -49,7 +49,7 @@ for(int l=0;l<4;l++){float al=l==0?par[0].z:l==1?par[1].z:l==2?par[2].z:par[7].z
  vec3 sp=vec3(texture(S,(q-n*ca)/sz).r,texture(S,q/sz).g,texture(S,(q+n*ca)/sz).b);
  vec3 c=mix(bl,sp,smoothstep(.12,.75,t)*.85);float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,1.35);
  float deep=smoothstep(0.,1.,1.-t*.75);
- c=lt>.5?mix(c,vec3(.97,.98,1.),.60*deep+.08):mix(c*.86,vec3(.07,.08,.10),.50*deep);
+ c=lt>.5?mix(c,vec3(.97,.98,1.),.50*deep+.24):mix(c*.86,vec3(.07,.08,.10),.50*deep);
  c=mix(c,tin[l].rgb,tin[l].a*(.35+.5*t)*(l==2?smoothstep(5.,-5.,sd(2,p)):1.));
  float ndl=dot(n,normalize(L));float rim=smoothstep(1.9,.2,dep);
  c+=rim*(.16+.84*pow(abs(ndl),2.6))*(ndl<0.?1.:.6)*.85;c+=pow(t,5.)*(.10+.22*max(-ndl,0.)+.10*max(ndl,0.));
