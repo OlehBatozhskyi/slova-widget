@@ -473,7 +473,7 @@ class TipFx
             for (int i = 0; i < 4; i++) { double k = Closing ? 430 : i == 1 ? 330 : i == 3 ? 210 : 260, c = Closing ? 41.5 : i == 1 ? 25 : i == 3 ? 23 : 23.5; v[i] += (-k * (x[i] - to[i]) - c * v[i]) * h; x[i] += v[i] * h; }
             double tt = Closing ? 0 : Math.Abs(x[1] - to[1]) < Math.Abs(to[1] - Word.Top) * 0.42 ? 1 : 0; tv += ((Closing ? -1400 : -300) * (ta - tt) - (Closing ? 75 : 34) * tv) * h; ta += tv * h;
         }
-        mixT = Math.Min(1, mixT + dt / 0.16);
+        mixT = Math.Min(1, mixT + dt / 0.26);
         for (int i = 0; i < 4; i++) if (Math.Abs(x[i] - to[i]) > 0.35 || Math.Abs(v[i]) > 6) busy = true;
         if (!Closing && ta < 0.995 || mixT < 1) busy = true; if (Closing && Alpha <= 0.01) busy = false; return busy;
     }
@@ -492,7 +492,7 @@ class TipFx
         {
             float cx = (float)((l + r) / 2 - at.X), top = (float)(t - at.Y);
             if (rest && open > 0.99f && mixT >= 1) { if (text != null) g.DrawImageUnscaled(text, (int)Math.Round(cx - text.Width / 2f), (int)Math.Round(top)); }
-            else { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.PixelOffsetMode = PixelOffsetMode.Half; g.SetClip(new RectangleF((float)l - at.X, top, (float)(r - l), h)); float k = 0.9f + 0.1f * open; if (mixT < 1) Text(g, prev, cx, top, k, open * (1 - (float)mixT)); Text(g, text, cx, top, k, open * (float)mixT); }
+            else { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.PixelOffsetMode = PixelOffsetMode.Half; g.SetClip(new RectangleF((float)l - at.X, top, (float)(r - l), h)); float k = 0.9f + 0.1f * open; if (mixT < 1) Text(g, prev, cx, top - (float)mixT * 10 * S, k, open * (1 - (float)mixT * 2.6f)); float inn = mixT >= 1 ? 1 : Math.Max(0, ((float)mixT - 0.42f) / 0.58f); Text(g, text, cx, top + (1 - inn) * 8 * S, k, open * inn); }
         }
         return b;
     }
