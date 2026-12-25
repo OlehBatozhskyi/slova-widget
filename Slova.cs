@@ -68,6 +68,7 @@ static class Native
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out PT p);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int size);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT v, int size);
     [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr h);
     [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr h, IntPtr dc);
     [DllImport("gdi32.dll")] public static extern IntPtr CreateCompatibleDC(IntPtr dc);
@@ -760,7 +761,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (!Store.On("shortcut", false) && Shortcut.Make()) Store.Set("shortcut", "1"); // один раз; удалённый не возвращаем
     }
 
-    Glass glass; DateTime glassUsed; bool GlassOpen { get { return glass != null && glass.Open; } }
+    Glass glass; DateTime glassUsed; bool GlassOpen { get { return glass != null && (glass.Open || glass.Growing); } }
     void MakeGlass() { if (glass == null || glass.IsDisposed) { glass = new Glass(this); glass.Prepare(); } }
     // Слово можно перетащить мышью вдоль панели; у каждого экрана своё место
     void Dragged(View v, int dx, bool end)
@@ -779,26 +780,41 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     // Один клик: следующее слово, два: стеклянные карточки
     void WordClick(View v)
     {
-        var now = DateTime.UtcNow; bool twice = (now - lastClick).TotalMilliseconds < Math.Min(420, SystemInformation.DoubleClickTime);
+        var now = DateTime.UtcNow; bool twice = (now - lastClick).TotalMilliseconds < Math.Max(120, Math.Min(260, SystemInformation.DoubleClickTime));
         if (GlassOpen) { lastClick = DateTime.MinValue; glass.Shut(); return; }
-        if (twice) { lastClick = DateTime.MinValue; OpenGlass(v); return; }
-        lastClick = now; note = ""; bool tip = v.Tip.Shown_; Go(true); if (!tip) hoverTicks = 0;
+        if (twice) { lastClick = DateTime.MinValue; if (single != null) single.Stop(); OpenGlass(v); return; }
+        lastClick = now; if (due < now.AddSeconds(2)) due = now.AddSeconds(2);
+        if (single == null) single = new Timer(); single.Stop(); single.Dispose(); single = new Timer { Interval = Math.Max(120, Math.Min(260, SystemInformation.DoubleClickTime)) };
+        single.Tick += (s, e) => { single.Stop(); if (GlassOpen) return; note = ""; bool tip = v.Tip.Shown_; Go(true); if (!tip) hoverTicks = 0; }; single.Start(); // листаем, только если второго клика не было
     }
+    Timer single;
     async void OpenGlass(View v)
     {
         if (GlassOpen) { glass.Shut(); return; }
         v.Fx.Kill(); hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
-        if (study != null) { study.Close(); await System.Threading.Tasks.Task.Delay(350); }
+        if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
         MakeGlass(); glass.Pop(v.M, v.Bar.Box, card);
     }
     public void GlassClosed() { glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
     public bool Idle { get { return hover == null && study == null && !GlassOpen; } }
     Study study; volatile bool wantOpen;
     public bool Light { get { return light; } }
+    // Слово на том же экране, что и окно: из него окно вырастает и в него уходит
+    View Origin(Rectangle at) { var d = Screen.FromRectangle(at).DeviceName; return views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.M.Dev == d); }
+    // Окно закрывают: стекло встаёт на его место и стекает в слово
+    public bool Shrink(Study s, Action gone)
+    { var v = Origin(s.Bounds); if (v == null || GlassOpen || glass == null || !glass.Ready) return false; glassUsed = DateTime.UtcNow; return glass.Sink(v.M, v.Bar.Box, s, gone); }
     public void AskOpen() { wantOpen = true; }
     public void OpenStudy()
     {
-        if (study == null || study.IsDisposed) { study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => study = null; study.Show(); }
+        if (study == null || study.IsDisposed) 
+        {
+            if (GlassOpen) { wantOpen = true; return; }
+            foreach (var q in views.Values) q.Fx.Kill(); hoverTicks = -30; Native.DwmFlush();
+            study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => study = null;
+            var v = Origin(study.Bounds); if (v == null) { study.Show(); } else { MakeGlass(); glassUsed = DateTime.UtcNow; if (!glass.Grow(v.M, v.Bar.Box, study)) study.Show(); }
+            if (v == null || study.Visible && !study.Hidden_) { study.Activate(); Native.SetForegroundWindow(study.Handle); } return;
+        }
         if (study.WindowState == FormWindowState.Minimized) study.WindowState = FormWindowState.Normal;
         study.Activate(); Native.SetForegroundWindow(study.Handle);
     }
@@ -844,11 +860,11 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             else if (updLoud) Notice(u == 2 ? "У тебя последняя версия." : "Не удалось обновиться: " + updErr);
             updLoud = false;
         }
-        if (wantOpen) { wantOpen = false; OpenStudy(); }
+        if (wantOpen && !GlassOpen) { wantOpen = false; OpenStudy(); }
         if (restart && !modal && Idle) { Relaunch = true; Quit(); return; }
         if (!restart && DateTime.UtcNow >= nextCheck) { nextCheck = DateTime.UtcNow.AddHours(6); if (Store.On("autoupdate", true)) CheckUpdate(false); }
     }
-    void Quit() { if (study != null) study.Close(); if (glass != null) glass.Dispose(); timer.Stop(); tray.Visible = false; ExitThread(); }
+    void Quit() { if (study != null) { study.Quick = true; study.Close(); } if (glass != null) glass.Dispose(); timer.Stop(); tray.Visible = false; ExitThread(); }
 
     void Tick()
     {
@@ -1369,9 +1385,15 @@ class Study : Form
         StartPosition = FormStartPosition.Manual; Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + (wa.Height - Height) / 2);
         BackColor = app.Light ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
         web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = BackColor; Controls.Add(web); Load += (s, e) => { Look(false); Start(); };
-        FormClosing += (s, e) => { if (ready && !closing) { closing = true; e.Cancel = true; Hide(); Flush(); } };
+        FormClosing += (s, e) => { if (ready && !closing) { closing = true; e.Cancel = true; if (Quick || Hidden_ || WindowState == FormWindowState.Minimized || !app.Shrink(this, () => { Hide(); Flush(); })) { Hide(); Flush(); } } };
     }
-    bool closing;
+    bool closing, painted; public bool Quick, Hidden_; public Action Painted; public bool Painted_ { get { return painted; } }
+    // Невидимое, но уже нарисованное окно: Windows держит его готовым, на экран не выводит
+    public void Cloak(bool on)
+    {
+        int v = on ? 1 : 0, still = 1; Hidden_ = on; Native.DwmSetWindowAttribute(Handle, 3, ref still, 4); Native.DwmSetWindowAttribute(Handle, 13, ref v, 4);
+        if (!on) { shotAt = DateTime.UtcNow; Post(new Dictionary<string, object> { { "t", "in" } }); }
+    }
     // Перенос на экран с другим масштабом: берём размер, который предлагает Windows
     protected override void WndProc(ref Message m)
     {
@@ -1448,7 +1470,7 @@ class Study : Form
         var o = PointToScreen(Point.Empty); return new Dictionary<string, object> { { "t", "pos" }, { "x", o.X - seen.X }, { "y", o.Y - seen.Y }, { "w", seen.Width }, { "h", seen.Height }, { "cw", ClientSize.Width }, { "s", Native.GetDpiForWindow(Handle) / 96.0 } };
     }
     void SendLook() { if (!ready || shot == null) return; var o = Place(); o["t"] = "wall"; o["src"] = shot; Post(o); }
-    protected override void OnActivated(EventArgs e) { base.OnActivated(e); if ((DateTime.UtcNow - shotAt).TotalSeconds > 1.5) Look(true); }
+    protected override void OnActivated(EventArgs e) { base.OnActivated(e); if (!Hidden_ && !closing && (DateTime.UtcNow - shotAt).TotalSeconds > 1.5) Look(true); }
     protected override void OnMove(EventArgs e) { base.OnMove(e); if (ready && shot != null && WindowState != FormWindowState.Minimized) Post(Place()); }
     protected override void OnResizeEnd(EventArgs e) { base.OnResizeEnd(e); Look(true); }
     static string Accent(bool light)
@@ -1487,7 +1509,7 @@ class Study : Form
         Func<string, string> S = k => { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }; Func<string, bool> B = k => { object v; return m.TryGetValue(k, out v) && v is bool && (bool)v; };
         switch (S("cmd"))
         {
-            case "ready": ready = true; State(null); SendLook(); break;
+            case "ready": ready = true; var first = Build(app, null); first["grow"] = Hidden_; Post(first); SendLook(); break;
             case "dpr": web.ZoomFactor *= Native.GetDpiForWindow(Handle) / 96.0 / Convert.ToDouble(m["v"]); break;
             case "min": WindowState = FormWindowState.Minimized; break;
             case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
@@ -1497,6 +1519,8 @@ class Study : Form
             case "set": app.SetOpt(S("key"), S("val")); break;
             case "reset": Store.ResetKnown(); app.Refresh_(); State(null); break;
             case "wiki": Web.Wiki(m, this, Post); break;
+            case "trex": Web.Example(m, this, Post); break;
+            case "shown": painted = true; if (Painted != null) Painted(); break;
             case "import": BeginInvoke((Action)app.Import); break;
             case "update": Toast("Проверяю…"); app.CheckUpdate(true); break;
             case "folder": Process.Start("explorer.exe", "\"" + Store.Dir + "\""); break;
@@ -1539,7 +1563,7 @@ static class Web
     static System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> env;
     public static System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> Env()
     {
-        if (env == null || env.IsFaulted) { Libs.Loader(); env = Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web"), new Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required")); }
+        if (env == null || env.IsFaulted) { Libs.Loader(); env = Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web"), new Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required --disable-features=CalculateNativeWinOcclusion")); }
         return env;
     }
     public static void Lock(Microsoft.Web.WebView2.Core.CoreWebView2 c)
@@ -1558,7 +1582,17 @@ static class Web
             try { c.BeginInvoke((Action)(() => post(o))); } catch (InvalidOperationException) { }
         });
     }
-    public static string Page() { return Text("index.html").Replace("/*INFO*/\"\"", Study.J.Serialize(Text("info.txt").Replace("\r", ""))); }
+    // Перевод примера из своих слов
+    public static void Example(Dictionary<string, object> m, Control c, Action<object> post)
+    {
+        string w = m["text"] as string, from = (string)m["from"] == "en" ? "en" : "de"; if (string.IsNullOrEmpty(w) || w.Length > 400) return;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var o = new Dictionary<string, object> { { "t", "trex" }, { "word", w } }; try { o["text"] = Net.Translate(w, from, "ru"); } catch (Exception) { }
+            try { c.BeginInvoke((Action)(() => post(o))); } catch (InvalidOperationException) { }
+        });
+    }
+    public static string Page() { return Text("index.html").Replace("/*INFO*/\"\"", Study.J.Serialize(Text("info.txt").Replace("\r", ""))).Replace("/*EXA*/\"\"", Study.J.Serialize(Text("ex.txt").Replace("\r", ""))); }
     // Страница стеклянных карточек берёт правила повторения из большого окна, чтобы они были одни и те же
     public static string GlassPage()
     {
@@ -1570,7 +1604,7 @@ static class Web
 class Glass : Form
 {
     readonly App app; readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2(); bool ready, dead; Dictionary<string, object> wait; DateTime born;
-    public bool Open; double scale = 1;
+    public bool Open, Growing; double scale = 1; public bool Ready { get { return ready && !dead; } } bool grown; Study target; Action covered; Timer guard;
     public Glass(App a)
     {
         app = a; Text = "Карточки"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; TopMost = true;
@@ -1613,9 +1647,43 @@ class Glass : Form
         var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key;
         if (ready) Post(o); else wait = o;
     }
+    // Снимок под стеклом: область от окна до слова
+    static Rectangle Span(Mon m, Rectangle word, Rectangle win) { var r = Rectangle.Union(word, win); r.Inflate((int)(36 * m.S), (int)(36 * m.S)); return Rectangle.Intersect(r, m.R); }
+    static string Under(Rectangle r)
+    {
+        try { using (var b = new Bitmap(r.Width, r.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb)) { using (var g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, Point.Empty, r.Size); using (var ms = new MemoryStream()) { b.Save(ms, System.Drawing.Imaging.ImageFormat.Jpeg); return "data:image/jpeg;base64," + Convert.ToBase64String(ms.ToArray()); } } }
+        catch (Exception) { return null; }
+    }
+    void Stretch(Mon m, Rectangle word, Rectangle win, bool back)
+    {
+        float S = m.S; scale = S; var r = Span(m, word, win); var shot = Under(r); Growing = true; grown = false;
+        Native.SetWindowPos(Handle, (IntPtr)(-1), r.X, r.Y, r.Width, r.Height, 0x10); if (!Visible) Show();
+        object study; try { study = Study.J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
+        var o = new Dictionary<string, object> { { "t", "grow" }, { "back", back }, { "light", app.Light }, { "study", study }, { "s", S }, { "shot", shot }, { "w", r.Width }, { "ax", word.X + word.Width / 2 - r.X }, { "ay", word.Y + word.Height / 2 - r.Y }, { "aw", word.Width }, { "ah", word.Height - 8 * S }, { "tx", win.X + win.Width / 2.0 - r.X }, { "ty", win.Y + win.Height / 2.0 - r.Y }, { "tw", win.Width }, { "th", win.Height } };
+        if (ready) Post(o); else wait = o;
+    }
+    // Если страница не ответила вовремя, окно всё равно откроется или закроется
+    void Guard(int ms, Action f) { if (guard != null) guard.Dispose(); guard = new Timer { Interval = ms }; guard.Tick += (s, e) => { guard.Dispose(); guard = null; f(); }; guard.Start(); }
+    static Rectangle Seen(Form f) { try { Native.RECT r; if (Native.DwmGetWindowAttribute(f.Handle, 9, out r, 16) == 0) return r.ToRect(); } catch (Exception) { } return f.Bounds; }
+    public bool Grow(Mon m, Rectangle word, Study s)
+    {
+        if (dead) return false; target = s; s.Cloak(true); s.Show(); s.Painted = Meet; Stretch(m, word, Seen(s), false);
+        Guard(4000, () => { if (target != null) { var t = target; target = null; t.Cloak(false); t.Activate(); } Gone(); }); return true;
+    }
+    // Стекло доросло и окно нарисовано: окно проступает, стекло тает
+    void Meet()
+    {
+        if (target == null || !grown || !target.Painted_) return; var t = target; target = null; if (t.IsDisposed) { Gone(); return; }
+        t.Cloak(false); t.Activate(); Native.SetForegroundWindow(t.Handle); Post(new Dictionary<string, object> { { "t", "melt" } }); Guard(1500, Gone);
+    }
+    public bool Sink(Mon m, Rectangle word, Study s, Action gone)
+    {
+        var win = Seen(s); bool hid = Native.SetWindowDisplayAffinity(s.Handle, 0x11); if (!hid) return false; Native.DwmFlush(); Native.DwmFlush();
+        covered = gone; Stretch(m, word, win, true); Native.SetWindowDisplayAffinity(s.Handle, 0); Guard(1800, () => { if (covered != null) { var f = covered; covered = null; f(); } Gone(); }); return true;
+    }
     void Post(object o) { if (!IsDisposed) web.CoreWebView2.PostWebMessageAsJson(Study.J.Serialize(o)); }
-    public void Shut() { wait = null; if (ready) Post(new Dictionary<string, object> { { "t", "close" } }); else Gone(); }
-    void Gone() { Open = false; Location = new Point(-32000, -32000); app.GlassClosed(); }
+    public void Shut() { if (Growing) return; wait = null; if (ready) Post(new Dictionary<string, object> { { "t", "close" } }); else Gone(); }
+    void Gone() { if (guard != null) { guard.Dispose(); guard = null; } Growing = false; Open = false; Location = new Point(-32000, -32000); app.GlassClosed(); }
     // Щёлкнули мимо: сворачиваемся
     public void Watch()
     {
@@ -1627,11 +1695,14 @@ class Glass : Form
         switch ((string)m["cmd"])
         {
             case "ready": ready = true; if (wait != null) { Post(wait); wait = null; } break;
-            case "hide": if (Open) Gone(); break;
+            case "hide": if (Open || Growing) Gone(); break;
             case "fps": Pulse.Cards = Convert.ToDouble(m["v"]); if (Pulse.Trace) try { File.AppendAllText(Path.Combine(Store.Dir, "fps.log"), "cards " + Pulse.Cards + "\r\n"); } catch (IOException) { } break;
             case "dpr": web.ZoomFactor *= scale / Convert.ToDouble(m["v"]); break;
             case "openwin": app.AskOpen(); break;
             case "wiki": Web.Wiki(m, this, Post); break;
+            case "trex": Web.Example(m, this, Post); break;
+            case "grown": grown = true; Meet(); break;
+            case "covered": if (covered != null) { var f = covered; covered = null; f(); } break;
             default: Study.Learned(m); break;
         }
     }

@@ -44,7 +44,7 @@ jobs:
           $lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | Select-Object -Expand Name; "desktop: $($lnk -join ', ')"; if ($lnk -notcontains ([string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)) + '.lnk')) { 'no shortcut' }
           function Word { $q = New-Object W+R; $k = [IntPtr]::Zero; $best = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60) { $best = @($q.L, $q.Rt, $q.T) } } }; $best }
           $wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
-          Click; Start-Sleep -Milliseconds 150; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # один клик: другое слово
+          Click; Start-Sleep -Milliseconds 420; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # один клик: другое слово
           Click; Start-Sleep -Milliseconds 120; Click; Start-Sleep 5; Shot screen5.png   # два клика: карточки
           [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
           [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
@@ -53,6 +53,14 @@ jobs:
           [W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 1; [void][W]::SetCursorPos(900, 500); Start-Sleep 2; Shot screen7.png
           $w = Word; "after drag: $($w -join ',')"; if ($w[1] -gt 760) { throw 'Word did not move left of Start' }
           if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
+          # колёсико: большое окно вырастает из слова, закрываясь, стекает обратно
+          [void][W]::SetCursorPos(($w[0] + $w[1]) / 2, $w[2] + 20); Start-Sleep 3; [W]::mouse_event(0x20,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(0x40,0,0,0,[IntPtr]::Zero)
+          1..5 | ForEach-Object { Shot "grow$_.png" }; Start-Sleep 5; Shot grow6.png
+          $big = [IntPtr]::Zero; $t = [string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)); $big = [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $t)
+          if ($big -eq [IntPtr]::Zero) { throw 'The big window did not open' }
+          [void][W]::GetWindowRect($big, [ref]$r); [void][W]::SetCursorPos($r.Rt - 24, $r.T + 18); Start-Sleep 1; Shot grow7.png; Click
+          1..4 | ForEach-Object { Shot "sink$_.png" }; Start-Sleep 3; Shot sink5.png
+          if ([W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $t) -ne [IntPtr]::Zero) { throw 'The big window did not close' }
           Start-Process ./Slova.exe; Start-Sleep 7; Shot screen8.png; Start-Sleep 3; Shot screen9.png                 # второй запуск открывает большое окно
           Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
           Get-Content "$env:APPDATA\SlovaWidget\fps.log" -ErrorAction SilentlyContinue | ForEach-Object { "fps: $_" }
@@ -67,6 +75,8 @@ jobs:
             screen*.png
             tip1.png
             roll.png
+            grow*.png
+            sink*.png
             sheet.png
             Slova.exe
       # Новый номер версии в Slova.cs на main = новый выпуск
