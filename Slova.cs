@@ -459,38 +459,54 @@ class Backdrop
         return Math.Min(Math.Max(dx, dy), 0) + (mx > 0 && my > 0 ? (float)Math.Pow(Math.Pow(mx, 2.4) + Math.Pow(my, 2.4), 1 / 2.4) : mx + my) - r;
     }
     static float Sm(float a, float b, float x) { x = Math.Max(0, Math.Min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    // Степени и экспонента заранее в таблицах: на экране 240 Гц на весь кадр есть 4 мс
+    const int LT = 1024; static readonly float[] Len = Tab(r => Math.Pow(1 + Math.Pow(r, 2.4), 1 / 2.4)), Dir = Tab(r => Math.Pow(r, 1.4)), Rim = Tab(r => Math.Pow(r, 2.4)), Fade = Tab(r => Math.Exp(-r * 8)), Lens = Tab(r => 1 - Math.Sqrt(Math.Max(0, 1 - r * r)));
+    static float[] Tab(Func<double, double> f) { var t = new float[LT + 2]; for (int i = 0; i < t.Length; i++) t[i] = (float)f(Math.Min(1, i / (double)LT)); return t; }
+    static float At(float[] t, float r) { r *= LT; if (r >= LT) return t[LT]; int i = (int)r; return t[i] + (t[i + 1] - t[i]) * (r - i); }
+    static float Dist(float dx, float dy, float r)
+    { if (dx > 0 && dy > 0) return (dx > dy ? dx * At(Len, dy / dx) : dy * At(Len, dx / dy)) - r; return (dx > dy ? dx : dy) - r; }
+    void Soft3(float x, float y, float[] o)
+    {
+        x = Math.Max(0, Math.Min(bw - 1.001f, x / K - 0.5f)); y = Math.Max(0, Math.Min(bh - 1.001f, y / K - 0.5f)); int a = (int)x, b = (int)y; x -= a; y -= b; int i = (b * bw + a) * 3, j = Math.Min(b + 1, bh - 1) * bw * 3 + a * 3, e = a + 1 < bw ? 3 : 0;
+        float p = (1 - x) * (1 - y), q = x * (1 - y), r = (1 - x) * y, s = x * y; var l = bl;
+        o[0] = l[i] * p + l[i + e] * q + l[j] * r + l[j + e] * s; o[1] = l[i + 1] * p + l[i + e + 1] * q + l[j + 1] * r + l[j + e + 1] * s; o[2] = l[i + 2] * p + l[i + e + 2] * q + l[j + 2] * r + l[j + e + 2] * s;
+    }
     public Bitmap Glass(Rectangle at, RectangleF box, float rad, bool light, float S)
     {
-        int W = at.Width, H = at.Height, ox = at.X - R.X, oy = at.Y - R.Y; var o = new int[W * H]; float hw = box.Width / 2, hh = box.Height / 2, cx = box.X + hw, cy = box.Y + hh, lw = 26 * S;
-        System.Threading.Tasks.Parallel.For(0, H, y =>
+        int W = at.Width, H = at.Height, ox = at.X - R.X, oy = at.Y - R.Y; var o = new int[W * H]; float hw = box.Width / 2, hh = box.Height / 2, cx = box.X + hw, cy = box.Y + hh, lw = 26 * S, cut = 26 * S, shK = 1 / (7 * S * 8), shA = light ? 0.16f : 0.34f;
+        System.Threading.Tasks.Parallel.For(0, H, () => new float[3], (y, loop, col) =>
         {
-            var col = new float[3];
+            float py = y + 0.5f - cy, dy = Math.Abs(py) - hh + rad, dys = Math.Abs(py - 6 * S) - hh + rad, top = 0.045f * Sm(0.2f, -0.9f, py / hh); int edgeY = Math.Min(y, H - y), row = y * W;
             for (int x = 0; x < W; x++)
             {
-                float px_ = x + 0.5f - cx, py = y + 0.5f - cy, d = Sd(px_, py, hw, hh, rad), sh = d > 26 * S ? 0 : (float)Math.Exp(-Math.Max(Sd(px_, py - 6 * S, hw, hh, rad), 0) / (7 * S)) * (light ? 0.16f : 0.34f) * Sm(0, 9 * S, Math.Min(Math.Min(x, W - x), Math.Min(y, H - y)));
-                float a = Sm(0.7f, -0.7f, d); if (a <= 0) { o[y * W + x] = (int)(sh * 255) << 24; continue; }
+                float px_ = x + 0.5f - cx, dx = Math.Abs(px_) - hw + rad, d = Dist(dx, dy, rad), g, q;
                 if (d < -lw)
                 {
-                    for (int c = 0; c < 3; c++) col[c] = Soft(x + ox, y + oy, c) / 255;
-                    float g0 = col[0] * 0.3f + col[1] * 0.59f + col[2] * 0.11f, lim0 = light ? 1 : Math.Min(1, 0.30f / Math.Max(g0, 0.001f)), top0 = 0.045f * Sm(0.2f, -0.9f, py / hh); int v0 = 255 << 24;
+                    Soft3(x + ox, y + oy, col); float r0 = col[0] / 255, g0 = col[1] / 255, b0 = col[2] / 255; g = r0 * 0.3f + g0 * 0.59f + b0 * 0.11f; float lim0 = light || g <= 0.3f ? 1 : 0.3f / g; int v = 255 << 24;
                     for (int c = 0; c < 3; c++)
-                    { float q = (g0 + (col[c] - g0) * 1.35f) * lim0, tint = c == 0 ? 0.08f : c == 1 ? 0.09f : 0.115f; q = light ? q + (0.985f - q) * 0.72f : q * 0.95f + (tint - q * 0.95f) * 0.46f + 0.03f; v0 |= (int)(Math.Max(0, Math.Min(1, q + top0)) * 255 + 0.5f) << (16 - 8 * c); }
-                    o[y * W + x] = v0; continue;
+                    { q = (g + ((c == 0 ? r0 : c == 1 ? g0 : b0) - g) * 1.35f) * lim0; q = light ? q + (0.985f - q) * 0.72f : q * 0.513f + (c == 0 ? 0.0368f : c == 1 ? 0.0414f : 0.0529f) + 0.03f; q += top; v |= (int)((q < 0 ? 0 : q > 1 ? 1 : q) * 255 + 0.5f) << (16 - 8 * c); }
+                    o[row + x] = v; continue;
                 }
-                float nx = Sd(px_ + 1, py, hw, hh, rad) - Sd(px_ - 1, py, hw, hh, rad), ny = Sd(px_, py + 1, hw, hh, rad) - Sd(px_, py - 1, hw, hh, rad), nl = (float)Math.Sqrt(nx * nx + ny * ny) + 1e-4f; nx /= nl; ny /= nl;
-                float t = Math.Max(0, Math.Min(1, 1 + d / lw)), lens = (1 - (float)Math.Sqrt(Math.Max(0, 1 - t * t))) * lw * 2.2f, ca = t * t * 4 * S, mixS = Sm(0.1f, 0.75f, t) * 0.88f;
-                for (int c = 0; c < 3; c++) { float k = lens + (c - 1) * -ca, qx = x + ox - nx * k, qy = y + oy - ny * k; col[c] = (Soft(qx, qy, c) * (1 - mixS) + Hard(qx, qy, c) * mixS) / 255; }
-                float g = col[0] * 0.3f + col[1] * 0.59f + col[2] * 0.11f, lim = light ? 1 : Math.Min(1, (0.30f + 0.32f * t * t) / Math.Max(g, 0.001f)), body = 1 - 0.7f * Sm(0, 1, t);
-                float nd = nx * -0.45f + ny * -0.9f, rim = Sm(1.9f * S, 0.2f * S, -d) * (0.16f + 0.8f * (float)Math.Pow(Math.Abs(nd), 2.4)) * (nd > 0 ? 0.85f : 0.55f), glow = (float)Math.Pow(t, 5) * (0.08f + 0.16f * Math.Max(nd, 0)), top = 0.045f * Sm(0.2f, -0.9f, py / hh);
-                int argb = 0; float A = a + sh * (1 - a);
+                float sh = 0, a = d >= 0.7f ? 0 : d <= -0.7f ? 1 : Sm(0.7f, -0.7f, d);
+                if (a < 1 && d <= cut) { int m = Math.Min(Math.Min(x, W - x), edgeY); float ds = Dist(dx, dys, rad); sh = shA * (ds <= 0 ? 1 : At(Fade, ds * shK)) * (m >= 9 * S ? 1 : Sm(0, 9 * S, m)); }
+                if (a <= 0) { o[row + x] = (int)(sh * 255) << 24; continue; }
+                float nx, ny; if (dx > 0 && dy > 0) { if (dx > dy) { nx = 1; ny = At(Dir, dy / dx); } else { ny = 1; nx = At(Dir, dx / dy); } float nl = 1 / (float)Math.Sqrt(nx * nx + ny * ny); nx *= nl; ny *= nl; } else if (dx > dy) { nx = 1; ny = 0; } else { nx = 0; ny = 1; }
+                if (px_ < 0) nx = -nx; if (py < 0) ny = -ny;
+                float t = Math.Max(0, Math.Min(1, 1 + d / lw)), lens = At(Lens, t) * lw * 2.2f, ca = t * t * 4 * S, mixS = t <= 0.1f ? 0 : Sm(0.1f, 0.75f, t) * 0.88f, bx = x + ox, by = y + oy;
+                if (ca < 0.35f) { Soft3(bx - nx * lens, by - ny * lens, col); for (int c = 0; c < 3; c++) { if (mixS > 0) col[c] = col[c] * (1 - mixS) + Hard(bx - nx * lens, by - ny * lens, c) * mixS; col[c] /= 255; } }
+                else for (int c = 0; c < 3; c++) { float k = lens + (1 - c) * ca, qx = bx - nx * k, qy = by - ny * k; col[c] = (Soft(qx, qy, c) * (1 - mixS) + Hard(qx, qy, c) * mixS) / 255; }
+                g = col[0] * 0.3f + col[1] * 0.59f + col[2] * 0.11f; float lim = light ? 1 : Math.Min(1, (0.30f + 0.32f * t * t) / Math.Max(g, 0.001f)), body = 1 - 0.7f * t * t * (3 - 2 * t);
+                float nd = nx * -0.45f + ny * -0.9f, rim = -d > 1.9f * S ? 0 : Sm(1.9f * S, 0.2f * S, -d) * (0.16f + 0.8f * At(Rim, Math.Abs(nd))) * (nd > 0 ? 0.85f : 0.55f), glow = t * t * t * t * t * (0.08f + 0.16f * Math.Max(nd, 0));
+                int argb = 0; float A = a + sh * (1 - a), add = rim + glow + top, un = a / A;
                 for (int c = 0; c < 3; c++)
                 {
-                    float q = (g + (col[c] - g) * 1.35f) * lim, tint = c == 0 ? 0.08f : c == 1 ? 0.09f : 0.115f; q = light ? q + (0.985f - q) * (0.42f + 0.3f * body) : q * 0.95f + (tint - q * 0.95f) * 0.46f * body + 0.03f;
-                    q = Math.Max(0, Math.Min(1, q + rim + glow + top)) * a / A; argb |= (int)(q * 255 + 0.5f) << (16 - 8 * c);
+                    q = (g + (col[c] - g) * 1.35f) * lim; float tint = c == 0 ? 0.08f : c == 1 ? 0.09f : 0.115f; q = light ? q + (0.985f - q) * (0.42f + 0.3f * body) : q * 0.95f + (tint - q * 0.95f) * 0.46f * body + 0.03f;
+                    q += add; argb |= (int)((q < 0 ? 0 : q > 1 ? 1 : q) * un * 255 + 0.5f) << (16 - 8 * c);
                 }
-                o[y * W + x] = (int)(A * 255 + 0.5f) << 24 | argb;
+                o[row + x] = (int)(A * 255 + 0.5f) << 24 | argb;
             }
-        });
+            return col;
+        }, col => { });
         var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb); var bd = bmp.LockBits(new Rectangle(0, 0, W, H), System.Drawing.Imaging.ImageLockMode.WriteOnly, bmp.PixelFormat); Marshal.Copy(o, 0, bd.Scan0, o.Length); bmp.UnlockBits(bd); return bmp;
     }
 }
@@ -501,6 +517,8 @@ class TipFx
     public readonly Layered Win; public Backdrop Back; public bool Closing; public Rectangle Word; float S = 1; bool light;
     readonly double[] x = new double[4], v = new double[4], to = new double[4]; double ta, tv, age; Bitmap text, prev; double mixT = 1; Pulse pulse; readonly Stopwatch sw = new Stopwatch();
     public TipFx(Layered w) { Win = w; }
+    // Прогрев при запуске: иначе первая анимация ждёт компиляции
+    static TipFx() { System.Threading.ThreadPool.QueueUserWorkItem(o => { try { var r = new Rectangle(0, 0, 240, 120); var b = new Backdrop(r, new Bitmap(240, 120, System.Drawing.Imaging.PixelFormat.Format32bppRgb)); for (int i = 0; i < 6; i++) using (var g = b.Glass(r, new RectangleF(20, 20, 200, 80), 24, i % 2 == 0, 1)) using (var f = Layered.Frame(g, g, g, 0, 0, 240, 0.5, 1)) { } } catch (Exception) { } }); }
     public bool Shown { get { return Win.Shown_; } }
     public void Open(Rectangle card, Bitmap t, Rectangle word, bool lightTheme, float scale)
     {
