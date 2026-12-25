@@ -71,9 +71,11 @@ const put=(i,x,y,w,h,r,rot,al)=>{bx.set([x,y,Math.max(w/2,.5),Math.max(h/2,.5)],
 
 // ---- кадр ----
 const COL=[[1,.36,.38],[1,.66,.25],[.3,.85,.45],[.3,.66,1]];
-function frame(now){raf=0;let dt=cl((now-last)/1000||.016,.001,.034);last=now;if(still)for(const s of all)s.set(s.t);else for(let i=0;i<4;i++){for(const s of all)s.step(dt/4);if(fly)fly.step(dt/4)}
+function frame(now){raf=0;const gap=now-last;let dt=go1?1/144:cl(gap/1000||.016,.0005,.034);if(!go1&&gap>0)gaps.push(gap);go1=false;last=now;if(still)for(const s of all)s.set(s.t);else for(let i=0;i<4;i++){for(const s of all)s.step(dt/4);if(fly)fly.step(dt/4)}
  if(fly&&(fly.a<=0||still)){fly.el.remove();fly=null}draw();
- const run=all.some(s=>!s.idle)||fly||drag;if(closing&&H.x<A.h*1.18&&Math.abs(Y.x-A.y)<5){finish();return}if(run&&vis)kick()}
+ const run=all.some(s=>!s.idle)||fly||drag;if(closing&&H.x<A.h*1.18&&Math.abs(Y.x-A.y)<5){go1=true;rate();finish();return}if(run&&vis)kick();else{go1=true;rate()}}
+// Средняя частота кадров последних движений: видна в настройках
+let go1=true,gaps=[];const rate=()=>{if(gaps.length>30)send({cmd:"fps",v:Math.round(gaps.length*1000/gaps.reduce((a,b)=>a+b,0))});gaps=[]};
 const kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 function draw(){const o=sm(A.h*2,CH*.92,H.x),fl=Math.abs(Math.cos(RY.x)),lift=1+.07*Math.sin(cl(RY.x,0,Math.PI)),sp=cl(Math.hypot(DX.v,DY.v)/7000,0,.1),x=X.x+DX.x,y=Y.x+DY.x,rot=cl(DX.x*.0009,-.3,.3);
  const w=W.x*(1+sp)*lift*SQ.x,h=H.x*(1-sp*.6)*lift*(2-SQ.x),pk=PK.x*(closing?o:1),pull=cl(Math.hypot(DX.x,DY.x)/150);

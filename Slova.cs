@@ -287,6 +287,55 @@ static class Store
 }
 
 // Окно с прозрачностью по пикселям, которое не забирает фокус.
+// Такт монитора: кадр анимации на каждое обновление того экрана, где она идёт (таймеры Windows дают не больше 64 в секунду)
+class Pulse
+{
+    [StructLayout(LayoutKind.Sequential)] struct OPEN { public IntPtr dc; public uint adapter, luidLow; public int luidHigh; public uint source; }
+    [StructLayout(LayoutKind.Sequential)] struct WAIT { public uint adapter, device, source; }
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateDC(string driver, string dev, string port, IntPtr mode);
+    [DllImport("gdi32.dll")] static extern int D3DKMTOpenAdapterFromHdc(ref OPEN o);
+    [DllImport("gdi32.dll")] static extern int D3DKMTWaitForVerticalBlankEvent(ref WAIT w);
+    [DllImport("gdi32.dll")] static extern int D3DKMTCloseAdapter(ref uint a);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string dev, int mode, byte[] dm);
+    [DllImport("winmm.dll")] static extern int timeBeginPeriod(int ms);
+    [DllImport("winmm.dll")] static extern int timeEndPeriod(int ms);
+    public static double Fps, Cards; public static readonly bool Trace = Environment.GetEnvironmentVariable("SLOVA_FPS") != null;
+    public static int Hz(string dev)
+    { try { var b = new byte[220]; b[68] = 220; return EnumDisplaySettings(dev, -1, b) ? BitConverter.ToInt32(b, 184) : 0; } catch (Exception) { return 0; } }
+    volatile bool live = true; int pending; readonly Control ui; readonly Func<bool> tick; readonly string dev; readonly List<double> gaps = new List<double>(); double work; readonly Stopwatch sw = Stopwatch.StartNew(); double last = -1; string how = "";
+    public bool Live { get { return live; } }
+    public Pulse(Control c, Rectangle at, Func<bool> f)
+    { ui = c; tick = f; dev = Screen.FromRectangle(at).DeviceName; var h = c.Handle; new System.Threading.Thread(Loop) { IsBackground = true, Priority = System.Threading.ThreadPriority.AboveNormal }.Start(); }
+    public void Stop() { live = false; }
+    void Loop()
+    {
+        var o = new OPEN(); bool open = false; int hz = Hz(dev); if (hz < 30) hz = 60;
+        try { timeBeginPeriod(1); } catch (Exception) { }
+        try { o.dc = CreateDC(dev, dev, null, IntPtr.Zero); open = o.dc != IntPtr.Zero && D3DKMTOpenAdapterFromHdc(ref o) == 0; } catch (Exception) { }
+        how = open ? "vblank" : "sleep"; var t = Stopwatch.StartNew(); double due = 0; int quick = 0;
+        while (live)
+        {
+            double was = t.Elapsed.TotalMilliseconds;
+            if (open) { var w = new WAIT { adapter = o.adapter, source = o.source }; if (D3DKMTWaitForVerticalBlankEvent(ref w) != 0) open = false; else { quick = t.Elapsed.TotalMilliseconds - was < 0.3 ? quick + 1 : 0; if (quick > 4) open = false; } if (!open) how = "sleep"; }
+            if (!open) { due = Math.Max(due + 1000.0 / hz, was); while (live && t.Elapsed.TotalMilliseconds < due) System.Threading.Thread.Sleep(1); }
+            // Не успели нарисовать прошлый кадр: этот пропускаем, очередь не копим
+            if (!live || System.Threading.Interlocked.Exchange(ref pending, 1) == 1) continue;
+            try { ui.BeginInvoke((Action)Beat); } catch (InvalidOperationException) { live = false; }
+        }
+        try { if (o.adapter != 0) D3DKMTCloseAdapter(ref o.adapter); if (o.dc != IntPtr.Zero) Native.DeleteDC(o.dc); } catch (Exception) { }
+        try { timeEndPeriod(1); } catch (Exception) { }
+    }
+    void Beat()
+    {
+        System.Threading.Interlocked.Exchange(ref pending, 0); if (!live) return;
+        double n = sw.Elapsed.TotalMilliseconds; if (last >= 0) gaps.Add(n - last); last = n; bool more;
+        try { more = tick(); } catch { live = false; throw; }
+        work += sw.Elapsed.TotalMilliseconds - n; if (more) return; live = false; if (gaps.Count < 5) return;
+        double sum = gaps.Sum(); Fps = gaps.Count * 1000 / sum;
+        if (Trace) try { File.AppendAllText(Path.Combine(Store.Dir, "fps.log"), string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} {1} Hz: {2:0} fps, longest {3:0.0} ms, drawing {4:0.00} ms\r\n", how, Hz(dev), Fps, gaps.Max(), work / (gaps.Count + 1))); } catch (IOException) { }
+    }
+}
+
 class Layered : Form
 {
     public Action<MouseEventArgs> Clicked; public Action<int> Wheel; public Action<int, bool> Dragged; int downX = int.MinValue; bool moved;
@@ -324,7 +373,7 @@ class Layered : Form
         if (!Shown_) { Native.ShowWindow(Handle, 8); Shown_ = true; Raise(); }
     }
     public void Push(byte alpha) { if (bmp != null) PushAt(bmp, Box, alpha); }
-    Bitmap fore; System.Windows.Forms.Timer roll;
+    Bitmap fore; Pulse roll; Action rollEnd; void EndRoll() { if (roll == null) return; roll.Stop(); roll = null; rollEnd(); }
     static void Blend(Graphics g, Bitmap b, float x, float y, float a)
     {
         if (a <= 0.01f) return; using (var at = new System.Drawing.Imaging.ImageAttributes())
@@ -343,15 +392,14 @@ class Layered : Form
     }
     public void Roll(Bitmap back, Bitmap text, int x, int y, byte alpha, int dir)
     {
-        if (roll != null) { roll.Dispose(); roll = null; }
+        EndRoll();
         var all = new Bitmap(text.Width, text.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (var g = Graphics.FromImage(all)) { g.DrawImageUnscaled(back, 0, 0); g.DrawImageUnscaled(text, 0, 0); }
         var was = fore; var from = Box; fore = text;
         if (!Shown_ || dir == 0 || was == null || was.Height != text.Height) { if (was != null) was.Dispose(); back.Dispose(); Put(all, x, y, alpha); return; }
         if (bmp != null) bmp.Dispose(); bmp = all; Box = new Rectangle(x, y, all.Width, all.Height); var area = Rectangle.Union(from, Box); var to = Box; var sw = Stopwatch.StartNew();
         Action<double> step = t => { using (var f = Frame(back, was, text, from.X - area.X, to.X - area.X, area.Width, t, dir)) PushAt(f, new Rectangle(area.X, y, area.Width, to.Height), 255); };
-        step(0); roll = new Timer { Interval = 10 }; roll.Disposed += (s, e) => { was.Dispose(); back.Dispose(); };
-        roll.Tick += (s, e) => { double t = sw.Elapsed.TotalMilliseconds / 380; if (t < 1 && Shown_) { step(t); return; } roll.Dispose(); roll = null; if (Shown_) Push(255); };
-        roll.Start();
+        step(0); rollEnd = () => { was.Dispose(); back.Dispose(); };
+        sw.Restart(); roll = new Pulse(this, area, () => { double t = sw.Elapsed.TotalMilliseconds / 380; if (t < 1 && Shown_) { step(t); return true; } EndRoll(); if (Shown_) Push(255); return false; });
     }
     void PushAt(Bitmap bmp, Rectangle Box, byte alpha)
     {
@@ -364,7 +412,7 @@ class Layered : Form
     public void Raise() { Native.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x200); }
     // Сквозь подсказку можно щёлкать: мышь её не замечает
     public void Ghost() { Native.SetWindowLong(Handle, -20, Native.GetWindowLong(Handle, -20) | 0x20); }
-    public void Vanish() { if (roll != null) { roll.Dispose(); roll = null; } if (Shown_) { Native.ShowWindow(Handle, 0); Shown_ = false; } }
+    public void Vanish() { EndRoll(); if (Shown_) { Native.ShowWindow(Handle, 0); Shown_ = false; } }
 }
 
 // Снимок того, что под подсказкой, и стекло, которое его преломляет. Считается на процессоре: картинка маленькая.
@@ -421,6 +469,14 @@ class Backdrop
             {
                 float px_ = x + 0.5f - cx, py = y + 0.5f - cy, d = Sd(px_, py, hw, hh, rad), sh = d > 26 * S ? 0 : (float)Math.Exp(-Math.Max(Sd(px_, py - 6 * S, hw, hh, rad), 0) / (7 * S)) * (light ? 0.16f : 0.34f) * Sm(0, 9 * S, Math.Min(Math.Min(x, W - x), Math.Min(y, H - y)));
                 float a = Sm(0.7f, -0.7f, d); if (a <= 0) { o[y * W + x] = (int)(sh * 255) << 24; continue; }
+                if (d < -lw)
+                {
+                    for (int c = 0; c < 3; c++) col[c] = Soft(x + ox, y + oy, c) / 255;
+                    float g0 = col[0] * 0.3f + col[1] * 0.59f + col[2] * 0.11f, lim0 = light ? 1 : Math.Min(1, 0.30f / Math.Max(g0, 0.001f)), top0 = 0.045f * Sm(0.2f, -0.9f, py / hh); int v0 = 255 << 24;
+                    for (int c = 0; c < 3; c++)
+                    { float q = (g0 + (col[c] - g0) * 1.35f) * lim0, tint = c == 0 ? 0.08f : c == 1 ? 0.09f : 0.115f; q = light ? q + (0.985f - q) * 0.72f : q * 0.95f + (tint - q * 0.95f) * 0.46f + 0.03f; v0 |= (int)(Math.Max(0, Math.Min(1, q + top0)) * 255 + 0.5f) << (16 - 8 * c); }
+                    o[y * W + x] = v0; continue;
+                }
                 float nx = Sd(px_ + 1, py, hw, hh, rad) - Sd(px_ - 1, py, hw, hh, rad), ny = Sd(px_, py + 1, hw, hh, rad) - Sd(px_, py - 1, hw, hh, rad), nl = (float)Math.Sqrt(nx * nx + ny * ny) + 1e-4f; nx /= nl; ny /= nl;
                 float t = Math.Max(0, Math.Min(1, 1 + d / lw)), lens = (1 - (float)Math.Sqrt(Math.Max(0, 1 - t * t))) * lw * 2.2f, ca = t * t * 4 * S, mixS = Sm(0.1f, 0.75f, t) * 0.88f;
                 for (int c = 0; c < 3; c++) { float k = lens + (c - 1) * -ca, qx = x + ox - nx * k, qy = y + oy - ny * k; col[c] = (Soft(qx, qy, c) * (1 - mixS) + Hard(qx, qy, c) * mixS) / 255; }
@@ -443,7 +499,7 @@ class Backdrop
 class TipFx
 {
     public readonly Layered Win; public Backdrop Back; public bool Closing; public Rectangle Word; float S = 1; bool light;
-    readonly double[] x = new double[4], v = new double[4], to = new double[4]; double ta, tv, age; Bitmap text, prev; double mixT = 1; System.Windows.Forms.Timer timer; readonly Stopwatch sw = new Stopwatch();
+    readonly double[] x = new double[4], v = new double[4], to = new double[4]; double ta, tv, age; Bitmap text, prev; double mixT = 1; Pulse pulse; readonly Stopwatch sw = new Stopwatch();
     public TipFx(Layered w) { Win = w; }
     public bool Shown { get { return Win.Shown_; } }
     public void Open(Rectangle card, Bitmap t, Rectangle word, bool lightTheme, float scale)
@@ -454,13 +510,13 @@ class TipFx
         to[0] = card.Left; to[1] = card.Top; to[2] = card.Right; to[3] = card.Bottom; Run();
     }
     public void Close() { if (!Win.Shown_ || Closing) return; Closing = true; Win.Tag = null; to[0] = Word.Left; to[1] = Word.Top; to[2] = Word.Right; to[3] = Word.Bottom; Run(); }
-    public void Kill() { if (timer != null) timer.Stop(); Closing = false; Win.Tag = null; Win.Vanish(); }
-    void Run() { if (timer == null) { timer = new System.Windows.Forms.Timer { Interval = 8 }; timer.Tick += (s, e) => Tick(); } if (!timer.Enabled) { sw.Restart(); timer.Start(); } Tick(); }
-    void Tick()
+    public void Kill() { if (pulse != null) pulse.Stop(); Closing = false; Win.Tag = null; Win.Vanish(); }
+    void Run() { if (pulse != null && pulse.Live) return; sw.Restart(); if (!Tick()) return; pulse = new Pulse(Win, Word, Tick); }
+    bool Tick()
     {
-        double dt = Math.Min(0.034, Math.Max(0.004, sw.Elapsed.TotalSeconds)); sw.Restart(); bool busy = Step(dt);
-        if (Closing && !busy) { Kill(); return; }
-        Rectangle at; var b = Draw(out at); byte a = (byte)(255 * Alpha); Win.Put(b, at.X, at.Y, a); if (!busy) timer.Stop();
+        double dt = Math.Min(0.034, Math.Max(0.0005, sw.Elapsed.TotalSeconds)); sw.Restart(); bool busy = Step(dt);
+        if (Closing && !busy) { Kill(); return false; }
+        Rectangle at; var b = Draw(out at); byte a = (byte)(255 * Alpha); Win.Put(b, at.X, at.Y, a); return busy;
     }
     double Alpha { get { double far = Math.Max(Math.Abs(x[1] - Word.Top), Math.Abs(x[3] - Word.Bottom)); return Closing ? Math.Max(0, Math.Min(1, (far - 2 * S) / (16 * S))) : Math.Min(1, age / 0.07); } }
     // Верх тянется первым, низ отрывается чуть позже: отсюда ощущение жидкости. Назад всё идёт ровно, без отскока
@@ -1393,7 +1449,7 @@ class Study : Form
     public static Dictionary<string, object> Build(App app, Dictionary<string, object> moved)
     {
         Store.ReloadIfChanged(); object study; try { study = J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
-        return new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
+        return new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "hz", Mon.All().Select(m => Pulse.Hz(m.Dev)).ToArray() }, { "fps", new[] { Math.Round(Pulse.Fps), Pulse.Cards } }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
             { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "lvl", c.Level }, { "kind", c.Kind }, { "fam", c.Family }, { "note", c.Note }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } };
     }
     public static void Learned(Dictionary<string, object> m)
@@ -1553,6 +1609,7 @@ class Glass : Form
         {
             case "ready": ready = true; if (wait != null) { Post(wait); wait = null; } break;
             case "hide": if (Open) Gone(); break;
+            case "fps": Pulse.Cards = Convert.ToDouble(m["v"]); if (Pulse.Trace) try { File.AppendAllText(Path.Combine(Store.Dir, "fps.log"), "cards " + Pulse.Cards + "\r\n"); } catch (IOException) { } break;
             case "dpr": web.ZoomFactor *= scale / Convert.ToDouble(m["v"]); break;
             case "openwin": app.AskOpen(); break;
             case "wiki": Web.Wiki(m, this, Post); break;
