@@ -788,21 +788,13 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         string pos = Math.Abs(c - (q.X + q.Width / 2)) < 30 * S ? side : "F:" + side + ":" + Math.Max(0, Math.Min(1, (c - q.X) / (double)q.Width)).ToString("0.000", CultureInfo.InvariantCulture);
         Store.Set("pos:" + v.M.Id, pos); v.Pos = ""; v.Sig = ""; Layout_(); if (study != null) study.State(null);
     }
-    DateTime lastClick;
     // Один клик: следующее слово, два: стеклянные карточки
-    void WordClick(View v)
-    {
-        var now = DateTime.UtcNow; bool twice = (now - lastClick).TotalMilliseconds < Math.Max(120, Math.Min(260, SystemInformation.DoubleClickTime));
-        if (GlassOpen) { lastClick = DateTime.MinValue; glass.Shut(); return; }
-        if (twice) { lastClick = DateTime.MinValue; if (single != null) single.Stop(); OpenGlass(v); return; }
-        lastClick = now; if (due < now.AddSeconds(2)) due = now.AddSeconds(2);
-        if (single == null) single = new Timer(); single.Stop(); single.Dispose(); single = new Timer { Interval = Math.Max(120, Math.Min(260, SystemInformation.DoubleClickTime)) };
-        single.Tick += (s, e) => { single.Stop(); if (GlassOpen) return; note = ""; bool tip = v.Tip.Shown_; Go(true); if (!tip) hoverTicks = 0; if (coach == 1) Lead(2); }; single.Start(); // листаем, только если второго клика не было
-    }
-    Timer single;
+    // Левая кнопка: карточка этого слова. Правая и колёсико листают
+    void WordClick(View v) { if (GlassOpen) glass.Shut(); else OpenGlass(v); }
+    void Leaf(View v, bool fwd) { if (GlassOpen) { glass.Shut(); return; } note = ""; bool tip = v.Tip.Shown_; Go(fwd); if (!tip) hoverTicks = 0; if (coach == 2) Lead(3); }
     // ---- первые шаги: подсказки над словом ждут, пока действие сделают ----
     DateTime greet = DateTime.MaxValue, coachTill; int coach; View coachAt;
-    public bool Coach { get { return coach == 2; } }
+    public bool Coach { get { return coach == 1; } }
     void Lead(int n) { if (coach == 0 && n != 1) return; coach = n; coachTill = DateTime.UtcNow.AddSeconds(n == 4 ? 9 : 120); CoachOff(); }
     void CoachOff() { if (coachAt != null) { coachAt.Fx.Close(); coachAt = null; } }
     public void Tour() { coach = 1; Lead(1); if (study != null) study.Close(); }
@@ -814,10 +806,10 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         bool bar = light; light = Light;
         try
         {
-            if (coach == 1) Tip_(v, "Нажми на слово", "Придёт следующее. Крутить можно и колёсиком.", "1 из 3");
-            else if (coach == 2) Tip_(v, "Теперь нажми дважды", "Откроется карточка этого слова. Потяни её вправо, если знаешь, и влево, если нет.", "2 из 3");
+            if (coach == 1) Tip_(v, "Нажми на слово", "Откроется его карточка. Потяни её вправо, если знаешь, и влево, если нет.", "1 из 3");
+            else if (coach == 2) Tip_(v, "Теперь нажми правой кнопкой", "Придёт следующее слово. Листать можно и колёсиком, вперёд и назад.", "2 из 3");
             else if (coach == 3) Tip_(v, "Нажми на слово колёсиком", "Откроется большое окно: упражнения, список слов и настройки.", "3 из 3");
-            else Tip_(v, "Вот и всё", "Правая кнопка на слове: уже знаю его. Меню программы в значке у часов.", "");
+            else Tip_(v, "Вот и всё", "Меню программы в значке у часов. Удачи!", "");
         }
         finally { light = bar; }
     }
@@ -826,10 +818,10 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (GlassOpen) { glass.Shut(); return; }
         v.Fx.Kill(); hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
         if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
-        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card); if (coach == 1 || coach == 2) popped = true;
+        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card); if (coach == 1) popped = true;
     }
     bool popped;
-    public void GlassClosed() { if (popped) { popped = false; if (coach == 1 || coach == 2) Lead(3); } glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
+    public void GlassClosed() { if (popped) { popped = false; if (coach == 1) Lead(2); } glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
     public bool Idle { get { return hover == null && study == null && !GlassOpen; } }
     Study study; volatile bool wantOpen;
     public bool Light { get { var t = Store.Get("theme", "auto"); return t == "auto" ? light : t == "light"; } }
@@ -945,9 +937,9 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
             if (!views.TryGetValue(m.Id, out v))
             {
                 v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost();
-                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
+                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Leaf(v, true); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
                 v.Bar.Dragged = (dx, end) => Dragged(v, dx, end);
-                v.Bar.Wheel = d => { note = ""; Go(d < 0); if (coach == 1) Lead(2); };
+                v.Bar.Wheel = d => Leaf(v, d < 0);
             }
             v.M = m;
             bool gone = !Store.On("mon:" + m.Id, true) || m.Covered();
@@ -1058,12 +1050,6 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         return v.Mid - W / 2;
     }
 
-    void Known()
-    {
-        var c = card; Store.ToggleKnown(c); var n = c.De != "" ? c.De : c.En;
-        if (c.Known) { Go(true); note = n + ": знаю, буду показывать редко"; } else { note = n + ": снова учим"; if (hover != null) hover.Tip.Tag = null; }
-    }
-
     static Dictionary<string, string> forms;
     static string FormsOf(Card c)
     {
@@ -1083,8 +1069,8 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         var W1 = Paint_.Wrap(De, big, true, colMax); var W2 = Paint_.Wrap(En, big, true, colMax); if (De == "") W1.Clear(); if (En == "") W2.Clear();
         float w1 = W1.Count == 0 ? 0 : W1.Max(t => Paint_.Width(t, big, true)), w2 = W2.Count == 0 ? 0 : W2.Max(t => Paint_.Width(t, big, true)); bool both = w1 > 0 && w2 > 0;
         float head = w1 + w2 + (both ? 2 * sep + S : 0), headH = Math.Max(W1.Count, W2.Count) * big * 1.32f;
-        int seen; int.TryParse(Store.Get("hints", "0"), out seen); string last = note != "" ? note : card.Known ? "Уже знаю" : FormsOf(card);
-        if (title != null) last = foot; else if (note == "" && seen < 6) { last = "Два клика: карточки, правая кнопка: знаю"; if (!v.Tip.Shown_) Store.Set("hints", (seen + 1).ToString()); }
+        int seen; int.TryParse(Store.Get("hints2", "0"), out seen); string last = note != "" ? note : card.Known ? "Уже знаю" : FormsOf(card);
+        if (title != null) last = foot; else if (note == "" && seen < 6) { last = "Клик: карточка, правая кнопка: дальше"; if (!v.Tip.Shown_) Store.Set("hints2", (seen + 1).ToString()); }
         string ex = Store.Get("lang", "both") != "en" && card.ExDe != "" ? card.ExDe : card.ExEn; if (title != null) ex = "";
         float max = Math.Max(head, 330 * S);
         var rows = new List<Tuple<string, float, bool, Color, float>>();

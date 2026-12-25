@@ -28,6 +28,7 @@ jobs:
             [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e); }'
           function Click { [W]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(4,0,0,0,[IntPtr]::Zero) }
+          function RClick { [W]::mouse_event(8,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(16,0,0,0,[IntPtr]::Zero) }
           function Shot($n) { $b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\$n") }
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader'
           $env:SLOVA_FPS = '1'
@@ -36,9 +37,9 @@ jobs:
           # путь новичка: знакомство, потом подсказки над словом
           function Bar { $q = New-Object W+R; $k = [IntPtr]::Zero; $o = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60 -and $q.T -gt 900) { $o = @((($q.L + $q.Rt) / 2), (($q.T + $q.B) / 2)) } } }; if (-not $o) { throw 'No word' }; $o }
           1..4 | ForEach-Object { [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; if ($_ -lt 4) { Shot "hello$_.png" } }
-          Start-Sleep 3; Shot coach1.png; $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep 1; Click; Start-Sleep 3; Shot coach2.png
-          $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Click; Start-Sleep -Milliseconds 100; Click; Start-Sleep 5; Shot coach3.png
-          [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 300; Click; Start-Sleep 4; Shot coach4.png
+          Start-Sleep 3; Shot coach1.png; $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep 1; Click; Start-Sleep 5; Shot coach2.png
+          [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 300; Click; Start-Sleep 4; Shot coach3.png
+          $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); RClick; Start-Sleep 4; Shot coach4.png
           $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep 1; [W]::mouse_event(0x20,0,0,0,[IntPtr]::Zero); [W]::mouse_event(0x40,0,0,0,[IntPtr]::Zero); Start-Sleep 7; Shot coach5.png
           [Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 5; Shot coach6.png; Start-Sleep 9; Shot coach7.png
           Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
@@ -54,8 +55,8 @@ jobs:
           $lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | Select-Object -Expand Name; "desktop: $($lnk -join ', ')"; if ($lnk -notcontains ([string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)) + '.lnk')) { 'no shortcut' }
           function Word { $q = New-Object W+R; $k = [IntPtr]::Zero; $best = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60) { $best = @($q.L, $q.Rt, $q.T) } } }; $best }
           $wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
-          Click; Start-Sleep -Milliseconds 420; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # один клик: другое слово
-          Click; Start-Sleep -Milliseconds 120; Click; Start-Sleep 5; Shot screen5.png   # два клика: карточки
+          RClick; Start-Sleep -Milliseconds 170; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # правая кнопка: другое слово
+          Click; Start-Sleep 5; Shot screen5.png   # клик: карточка
           [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
           [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
           [void][W]::SetCursorPos($wx, $wy); Start-Sleep -Milliseconds 300; [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero)
