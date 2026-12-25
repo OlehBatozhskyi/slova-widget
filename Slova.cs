@@ -320,7 +320,92 @@ class Layered : Form
         Native.SelectObject(mdc, old); Native.DeleteObject(hb); Native.DeleteDC(mdc); Native.ReleaseDC(IntPtr.Zero, sdc);
     }
     public void Raise() { Native.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x200); }
+    System.Windows.Forms.Timer rise;
+    // Подсказка всплывает с лёгкой пружинкой
+    public void Rise(int y, int from)
+    {
+        if (rise != null) rise.Dispose(); var sw = Stopwatch.StartNew(); rise = new Timer { Interval = 10 };
+        rise.Tick += (s, e) =>
+        {
+            double t = sw.Elapsed.TotalSeconds; if (!Shown_) { rise.Stop(); return; }
+            double k = Math.Exp(-15 * t) * Math.Cos(13 * t); Box = new Rectangle(Box.X, y + (int)Math.Round(from * k), Box.Width, Box.Height);
+            bool end = t > 0.42; if (end) { Box = new Rectangle(Box.X, y, Box.Width, Box.Height); rise.Stop(); } Push((byte)(255 * Math.Min(1, t / 0.13)));
+        };
+        rise.Start();
+    }
     public void Vanish() { if (Shown_) { Native.ShowWindow(Handle, 0); Shown_ = false; } }
+}
+
+// Снимок того, что под подсказкой, и стекло, которое его преломляет. Считается на процессоре: картинка маленькая.
+class Backdrop
+{
+    public readonly Rectangle R; readonly int[] px; readonly int w, h, bw, bh; readonly float[] bl; const int K = 6;
+    public Backdrop(Rectangle r) : this(r, Shot(r)) { }
+    static Bitmap Shot(Rectangle r)
+    {
+        var b = new Bitmap(r.Width, r.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+        try { using (var g = Graphics.FromImage(b)) g.CopyFromScreen(r.Location, Point.Empty, r.Size); } catch (Exception) { }
+        return b;
+    }
+    public Backdrop(Rectangle r, Bitmap src)
+    {
+        R = r; w = r.Width; h = r.Height; px = new int[w * h];
+        var d = src.LockBits(new Rectangle(0, 0, w, h), System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppRgb); Marshal.Copy(d.Scan0, px, 0, px.Length); src.UnlockBits(d); src.Dispose();
+        bw = w / K + 1; bh = h / K + 1; bl = new float[bw * bh * 3]; var n = new int[bw * bh];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = y / K * bw + x / K, c = px[y * w + x]; bl[i * 3] += c >> 16 & 255; bl[i * 3 + 1] += c >> 8 & 255; bl[i * 3 + 2] += c & 255; n[i]++; }
+        for (int i = 0; i < n.Length; i++) if (n[i] > 0) for (int c = 0; c < 3; c++) bl[i * 3 + c] /= n[i];
+        for (int y = 0; y < bh; y++) for (int x = 0; x < bw; x++) if (n[y * bw + x] == 0) for (int c = 0; c < 3; c++) bl[(y * bw + x) * 3 + c] = bl[(Math.Min(y, bh - 2) * bw + Math.Min(x, bw - 2)) * 3 + c];
+        for (int p = 0; p < 3; p++) { Box(true); Box(false); }
+    }
+    void Box(bool hor)
+    {
+        var o = new float[bl.Length]; const int q = 2;
+        for (int y = 0; y < bh; y++) for (int x = 0; x < bw; x++) for (int c = 0; c < 3; c++)
+        { float s = 0; for (int k = -q; k <= q; k++) { int xx = hor ? Math.Max(0, Math.Min(bw - 1, x + k)) : x, yy = hor ? y : Math.Max(0, Math.Min(bh - 1, y + k)); s += bl[(yy * bw + xx) * 3 + c]; } o[(y * bw + x) * 3 + c] = s / (2 * q + 1); }
+        Array.Copy(o, bl, o.Length);
+    }
+    float Soft(float x, float y, int c)
+    {
+        x = Math.Max(0, Math.Min(bw - 1.001f, x / K - 0.5f)); y = Math.Max(0, Math.Min(bh - 1.001f, y / K - 0.5f)); int a = (int)x, b = (int)y; x -= a; y -= b; int i = (b * bw + a) * 3 + c, j = Math.Min(b + 1, bh - 1) * bw * 3 + a * 3 + c, e = a + 1 < bw ? 3 : 0;
+        return (bl[i] * (1 - x) + bl[i + e] * x) * (1 - y) + (bl[j] * (1 - x) + bl[j + e] * x) * y;
+    }
+    float Hard(float x, float y, int c)
+    {
+        x = Math.Max(0, Math.Min(w - 1.001f, x)); y = Math.Max(0, Math.Min(h - 1.001f, y)); int a = (int)x, b = (int)y, s = 16 - 8 * c; x -= a; y -= b; int i = b * w + a, e = a + 1 < w ? 1 : 0, f = b + 1 < h ? w : 0;
+        return ((px[i] >> s & 255) * (1 - x) + (px[i + e] >> s & 255) * x) * (1 - y) + ((px[i + f] >> s & 255) * (1 - x) + (px[i + f + e] >> s & 255) * x) * y;
+    }
+    static float Sd(float x, float y, float hw, float hh, float r)
+    {
+        float dx = Math.Abs(x) - hw + r, dy = Math.Abs(y) - hh + r, mx = Math.Max(dx, 0), my = Math.Max(dy, 0);
+        return Math.Min(Math.Max(dx, dy), 0) + (mx > 0 && my > 0 ? (float)Math.Pow(Math.Pow(mx, 2.4) + Math.Pow(my, 2.4), 1 / 2.4) : mx + my) - r;
+    }
+    static float Sm(float a, float b, float x) { x = Math.Max(0, Math.Min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+    public Bitmap Glass(Rectangle at, RectangleF box, float rad, bool light, float S)
+    {
+        int W = at.Width, H = at.Height, ox = at.X - R.X, oy = at.Y - R.Y; var o = new int[W * H]; float hw = box.Width / 2, hh = box.Height / 2, cx = box.X + hw, cy = box.Y + hh, lw = 26 * S;
+        System.Threading.Tasks.Parallel.For(0, H, y =>
+        {
+            var col = new float[3];
+            for (int x = 0; x < W; x++)
+            {
+                float px_ = x + 0.5f - cx, py = y + 0.5f - cy, d = Sd(px_, py, hw, hh, rad), sh = (float)Math.Exp(-Math.Max(Sd(px_, py - 6 * S, hw, hh, rad), 0) / (7 * S)) * (light ? 0.16f : 0.34f) * Sm(0, 9 * S, Math.Min(Math.Min(x, W - x), Math.Min(y, H - y)));
+                float a = Sm(0.7f, -0.7f, d); if (a <= 0) { o[y * W + x] = (int)(sh * 255) << 24; continue; }
+                float nx = Sd(px_ + 1, py, hw, hh, rad) - Sd(px_ - 1, py, hw, hh, rad), ny = Sd(px_, py + 1, hw, hh, rad) - Sd(px_, py - 1, hw, hh, rad), nl = (float)Math.Sqrt(nx * nx + ny * ny) + 1e-4f; nx /= nl; ny /= nl;
+                float t = Math.Max(0, Math.Min(1, 1 + d / lw)), lens = (1 - (float)Math.Sqrt(Math.Max(0, 1 - t * t))) * lw * 2.2f, ca = t * t * 4 * S, mixS = Sm(0.1f, 0.75f, t) * 0.88f;
+                for (int c = 0; c < 3; c++) { float k = lens + (c - 1) * -ca, qx = x + ox - nx * k, qy = y + oy - ny * k; col[c] = (Soft(qx, qy, c) * (1 - mixS) + Hard(qx, qy, c) * mixS) / 255; }
+                float g = col[0] * 0.3f + col[1] * 0.59f + col[2] * 0.11f, lim = light ? 1 : Math.Min(1, (0.30f + 0.32f * t * t) / Math.Max(g, 0.001f)), body = 1 - 0.7f * Sm(0, 1, t);
+                float nd = nx * -0.45f + ny * -0.9f, rim = Sm(1.9f * S, 0.2f * S, -d) * (0.16f + 0.8f * (float)Math.Pow(Math.Abs(nd), 2.4)) * (nd > 0 ? 0.85f : 0.55f), glow = (float)Math.Pow(t, 5) * (0.08f + 0.16f * Math.Max(nd, 0)), top = 0.045f * Sm(0.2f, -0.9f, py / hh);
+                int argb = 0; float A = a + sh * (1 - a);
+                for (int c = 0; c < 3; c++)
+                {
+                    float q = (g + (col[c] - g) * 1.35f) * lim, tint = c == 0 ? 0.08f : c == 1 ? 0.09f : 0.115f; q = light ? q + (0.985f - q) * (0.42f + 0.3f * body) : q * 0.95f + (tint - q * 0.95f) * 0.46f * body + 0.03f;
+                    q = Math.Max(0, Math.Min(1, q + rim + glow + top)) * a / A; argb |= (int)(q * 255 + 0.5f) << (16 - 8 * c);
+                }
+                o[y * W + x] = (int)(A * 255 + 0.5f) << 24 | argb;
+            }
+        });
+        var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb); var bd = bmp.LockBits(new Rectangle(0, 0, W, H), System.Drawing.Imaging.ImageLockMode.WriteOnly, bmp.PixelFormat); Marshal.Copy(o, 0, bd.Scan0, o.Length); bmp.UnlockBits(bd); return bmp;
+    }
 }
 
 struct Seg { public string T; public Color C; public bool B; public Seg(string t, Color c, bool b) { T = t; C = c; B = b; } }
@@ -484,7 +569,7 @@ static class Gaps
 class View
 {
     public Mon M; public Layered Bar = new Layered(), Tip = new Layered();
-    public bool Drag; public int DragX; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
+    public bool Drag; public int DragX; public Backdrop Back; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
 }
 
 class App : ApplicationContext
@@ -713,7 +798,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         {
             if (!own) g.Clear(Color.FromArgb(1, 0, 0, 0)); // почти невидимый фон, чтобы ловить мышь
             float m = own ? 0.5f : 4 * S;
-            if (own || hover == v) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), 8 * S))
+            if (own || hover == v) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), own ? 16 * S : Math.Min(22 * S, H - 2 * m - 2)))
                 using (var br = new SolidBrush(own ? (light ? Color.FromArgb(240, 243, 243, 243) : Color.FromArgb(240, 32, 32, 32)) : light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255)))
                 using (var pen = new Pen(Text(light ? 18 : 20))) { g.FillPath(br, p); g.DrawPath(pen, p); }
             float dy = Store.On("drift", false) && !own ? v.Dy * S * 0.7f : 0, x0 = pad + shift;
@@ -757,55 +842,52 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (c.Known) { Go(true); note = n + ": знаю, буду показывать редко"; } else { note = n + ": снова учим"; if (hover != null) hover.Tip.Tag = null; }
     }
 
-    // Карточка в стиле всплывающих панелей Windows 11: слева немецкий, справа английский, между ними линия
+    static Dictionary<string, string> forms;
+    static string FormsOf(Card c)
+    {
+        if (forms == null) forms = Web.Text("info.txt").Replace("\r", "").Split('\n').Select(l => l.Split('|')).Where(p => p.Length == 8).GroupBy(p => p[0]).ToDictionary(g => g.Key, g => g.First()[1]);
+        string f; return forms.TryGetValue(c.De, out f) ? f : "";
+    }
+
+    // Подсказка над словом: то же жидкое стекло, что у карточек
     void ShowTip(View v)
     {
         var sig = card.Key + note + light + card.Known; if (v.Tip.Shown_ && (string)v.Tip.Tag == sig) return; v.Tip.Tag = sig;
-        float S = v.M.S, pad = 16 * S, sh = 12 * S, colMax = 230 * S, gapc = 16 * S;
-        Func<string, string, string, List<Tuple<string, float, bool, Color, float>>> col = (cap, w, ex) =>
+        float S = v.M.S, pad = 22 * S, sh = 22 * S, sep = 16 * S, big = 21 * S, colMax = 250 * S;
+        var W1 = Paint_.Wrap(card.De, big, true, colMax); var W2 = Paint_.Wrap(card.En, big, true, colMax); if (card.De == "") W1.Clear(); if (card.En == "") W2.Clear();
+        float w1 = W1.Count == 0 ? 0 : W1.Max(t => Paint_.Width(t, big, true)), w2 = W2.Count == 0 ? 0 : W2.Max(t => Paint_.Width(t, big, true)); bool both = w1 > 0 && w2 > 0;
+        float head = w1 + w2 + (both ? 2 * sep + S : 0), headH = Math.Max(W1.Count, W2.Count) * big * 1.32f;
+        int seen; int.TryParse(Store.Get("hints", "0"), out seen); string last = note != "" ? note : card.Known ? "Уже знаю" : FormsOf(card);
+        if (note == "" && seen < 6) { last = "Два клика: карточки, правая кнопка: знаю"; if (!v.Tip.Shown_) Store.Set("hints", (seen + 1).ToString()); }
+        string ex = Store.Get("lang", "both") != "en" && card.ExDe != "" ? card.ExDe : card.ExEn;
+        float max = Math.Max(head, 330 * S);
+        var rows = new List<Tuple<string, float, bool, Color, float>>();
+        Action<string, float, bool, Color, float> add = (t, px, b, c, top) => { if (string.IsNullOrEmpty(t)) return; bool f = true; foreach (var q in Paint_.Wrap(t, px * S, b, max)) { rows.Add(Tuple.Create(q, px * S, b, c, f ? top * S : 0f)); f = false; } };
+        add(card.Ru, 16, false, C1, 3); int line = rows.Count; add(ex, 14, false, C1, 23); add(last, 12.5f, false, C2, 5);
+        float inner = Math.Max(head, rows.Count == 0 ? 0 : rows.Max(q => Paint_.Width(q.Item1, q.Item2, q.Item3)));
+        int cW = (int)(inner + 2 * pad) + 1, cH = (int)(headH + rows.Sum(q => q.Item2 * 1.36f + q.Item5) + 2 * pad * 0.86f), W = cW + (int)(2 * sh), H = cH + (int)(2 * sh);
+        var bx = v.Bar.Box; int x = Math.Max(v.M.R.X, Math.Min(bx.X + bx.Width / 2 - W / 2, v.M.R.Right - W)), y = bx.Y - H + (int)(12 * S); if (y < v.M.R.Y) y = bx.Bottom;
+        if (!v.Tip.Shown_ || v.Back == null || !v.Back.R.Contains(new Rectangle(x, y, W, H)))
         {
-            var o = new List<Tuple<string, float, bool, Color, float>>(); if (w == "") return o;
-            o.Add(Tuple.Create(cap, 12 * S, false, C3, 0f));
-            Action<string, float, bool, Color, float> add = (t, px, b, c, tp) => { if (t == "") return; bool f = true; foreach (var q in Paint_.Wrap(t, px * S, b, colMax)) { o.Add(Tuple.Create(q, px * S, b, c, f ? tp * S : 0f)); f = false; } };
-            add(w, 20, true, C1, 2); add(ex, 13, false, C2, 6); return o;
-        };
-        var cols = new[] { col("Немецкий", card.De, card.ExDe), col("Английский", card.En, card.ExEn) }.Where(q => q.Count > 0).ToList();
-        var cw = cols.Select(q => q.Max(r => Paint_.Width(r.Item1, r.Item2, r.Item3))).ToList();
-        Func<List<Tuple<string, float, bool, Color, float>>, float> ht = q => q.Sum(r => r.Item2 * 1.36f + r.Item5);
-        string[] hint = note != "" ? new[] { note } : new[] { card.Known ? "Уже знаю. Правая кнопка: снова учить" : "Клик: дальше     Два клика: карточки     Правая: знаю" };
-        float inner = Math.Max(cw.Sum() + (cols.Count - 1) * (2 * gapc + S), Paint_.Width(hint[0], 12 * S, false));
-        inner = Math.Max(inner, Math.Min(Paint_.Width(card.Ru, 16 * S, true), 320 * S));
-        var ru = Paint_.Wrap(card.Ru, 16 * S, true, inner + 1); float top = cols.Count == 0 ? 0 : cols.Max(ht), foot = 36 * S;
-        float ruH = card.Ru == "" ? 0 : 12 * S + S + 10 * S + ru.Count * 16 * S * 1.36f;
-        int cW = (int)(inner + 2 * pad) + 1, cH = (int)(pad + top + ruH + 14 * S + foot), W = cW + (int)(2 * sh), H = cH + (int)(2 * sh);
-        var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            if (v.Tip.Shown_) { v.Tip.Vanish(); Native.DwmFlush(); }
+            int aw = Math.Max(W, (int)(620 * S)), ah = Math.Max(H, (int)(340 * S)); var area = Rectangle.Intersect(new Rectangle(x + W / 2 - aw / 2, y + H - ah, aw, ah), v.M.R); v.Back = new Backdrop(Rectangle.Union(area, new Rectangle(x, y, W, H)));
+        }
+        var bmp = v.Back.Glass(new Rectangle(x, y, W, H), new RectangleF(sh, sh, cW, cH), 24 * S, light, S);
         using (var g = Paint_.On(bmp))
         {
-            for (int i = 10; i > 0; i--) using (var p = Paint_.Round(new RectangleF(sh - i * S, sh - i * S + 3 * S, cW + 2 * i * S - 1, cH + 2 * i * S - 3 * S), (16 + 2 * i) * S)) using (var br = new SolidBrush(Color.FromArgb(light ? 3 : 7, 0, 0, 0))) g.FillPath(br, p);
-            using (var p = Paint_.Round(new RectangleF(sh + 0.5f, sh + 0.5f, cW - 1, cH - 1), 16 * S))
+            float x0 = sh + pad, yy = sh + pad * 0.86f, yh = yy;
+            foreach (var t in W1) { Paint_.Draw(g, new List<Seg> { new Seg(t, C1, true) }, x0, yh, big); yh += big * 1.32f; }
+            if (both) using (var br = new SolidBrush(Rule)) g.FillRectangle(br, (int)(x0 + w1 + sep), (int)(yy + 4 * S), Math.Max(1, (int)Math.Round(S)), (int)(headH - 6 * S));
+            yh = yy; foreach (var t in W2) { Paint_.Draw(g, new List<Seg> { new Seg(t, C1, true) }, x0 + (both ? w1 + 2 * sep + S : 0), yh, big); yh += big * 1.32f; }
+            yy += headH;
+            for (int k = 0; k < rows.Count; k++)
             {
-                using (var br = new SolidBrush(light ? Color.FromArgb(255, 249, 249, 249) : Color.FromArgb(255, 44, 44, 44))) g.FillPath(br, p);
-                g.SetClip(p); using (var br = new SolidBrush(light ? Color.FromArgb(255, 238, 238, 238) : Color.FromArgb(255, 32, 32, 32))) g.FillRectangle(br, sh, sh + cH - foot, cW, foot + 1); g.ResetClip();
-                using (var pen = new Pen(Text(light ? 28 : 34))) g.DrawPath(pen, p);
+                var q = rows[k]; if (k == line && k > 0) using (var br = new SolidBrush(Text(light ? 26 : 40))) g.FillRectangle(br, x0, (int)(yy + 12 * S), inner, Math.Max(1, (int)Math.Round(S)));
+                yy += q.Item5; Paint_.Draw(g, new List<Seg> { new Seg(q.Item1, q.Item4, q.Item3) }, x0, yy, q.Item2); yy += q.Item2 * 1.36f;
             }
-            float x0 = sh + pad, y0 = sh + pad;
-            for (int i = 0; i < cols.Count; i++)
-            {
-                if (i > 0) { using (var br = new SolidBrush(Rule)) g.FillRectangle(br, (int)(x0 + gapc), (int)(y0 + 3 * S), Math.Max(1, (int)Math.Round(S)), (int)(top - 4 * S)); x0 += 2 * gapc + S; }
-                float y = y0; foreach (var r in cols[i]) { y += r.Item5; Paint_.Draw(g, new List<Seg> { new Seg(r.Item1, r.Item4, r.Item3) }, x0, y, r.Item2); y += r.Item2 * 1.36f; }
-                x0 += cw[i];
-            }
-            if (card.Ru != "")
-            {
-                float y = y0 + top + 12 * S; using (var br = new SolidBrush(Text(light ? 24 : 30))) g.FillRectangle(br, sh + pad, (int)y, inner, Math.Max(1, (int)Math.Round(S)));
-                y += 11 * S; foreach (var q in ru) { Paint_.Draw(g, new List<Seg> { new Seg(q, C1, true) }, sh + pad, y, 16 * S); y += 16 * S * 1.36f; }
-            }
-            Paint_.Draw(g, new List<Seg> { new Seg(hint[0], C2, false) }, sh + pad, sh + cH - foot + (foot - 12 * S * 1.36f) / 2, 12 * S);
         }
-        var bx = v.Bar.Box; int x = bx.X + bx.Width / 2 - W / 2;
-        x = Math.Max(v.M.R.X, Math.Min(x, v.M.R.Right - W));
-        int yy = bx.Y - H; if (yy < v.M.R.Y) yy = bx.Bottom;
-        v.Tip.Put(bmp, x, yy, 255);
+        if (v.Tip.Shown_) { v.Tip.Put(bmp, x, y, 255); return; }
+        v.Tip.Put(bmp, x, y + (int)(14 * S), 0); v.Tip.Rise(y, (int)(14 * S));
     }
 
     // ---- меню ----
