@@ -1,0 +1,265 @@
+Wenn du die Frist verpasst, musst du den Antrag noch einmal stellen. = If you miss the deadline, you have to submit the application again. = Если пропустишь срок, придётся подавать заявление ещё раз.
+Die Behörde verlangt eine Bescheinigung und deine Unterschrift. = The authority demands a certificate and your signature. = Ведомство требует справку и твою подпись.
+Der Kunde hat das Angebot abgelehnt, weil der Aufwand zu groß war. = The customer declined the offer because the effort was too great. = Клиент отклонил предложение, потому что затраты были слишком велики.
+Bitte überprüfen Sie die Rechnung und den Vertrag. = Please check the invoice and the contract. = Пожалуйста, проверьте счёт и договор.
+Eine schriftliche Vereinbarung verhindert Missverständnisse. = A written agreement prevents misunderstandings. = Письменная договорённость предотвращает недоразумения.
+Für die Baustelle fehlt noch die Genehmigung der Behörde. = The construction site still lacks the permit from the authority. = Для стройки ещё нет разрешения ведомства.
+Der Entwurf berücksichtigt die Vorschriften und die Umgebung. = The draft takes the regulations and the surroundings into account. = Проект учитывает предписания и окружение.
+Der Grundriss ist im falschen Maßstab gezeichnet, das war ein gravierender Fehler. = The floor plan is drawn at the wrong scale, that was a serious mistake. = План начерчен не в том масштабе, это была серьёзная ошибка.
+Ohne gute Dämmung steigen die Ausgaben erheblich. = Without good insulation, the expenses rise considerably. = Без хорошего утепления расходы существенно растут.
+Der Balken ist beschädigt, deshalb müssen wir ihn ersetzen. = The beam is damaged, that is why we have to replace it. = Балка повреждена, поэтому её нужно заменить.
+Das Fundament hat einen Mangel, dessen Ursache noch unklar ist. = The foundation has a defect whose cause is still unclear. = У фундамента дефект, причина которого ещё неясна.
+Die Versicherung zahlt den Schaden nur unter bestimmten Umständen. = The insurance only pays for the damage under certain circumstances. = Страховка оплачивает ущерб только при определённых обстоятельствах.
+Er hat ein Gewerbe angemeldet und vergleicht jetzt seine Einnahmen und Ausgaben. = He registered a business and is now comparing his income and expenses. = Он зарегистрировал своё дело и теперь сравнивает доходы и расходы.
+Die Steuer hängt von den Einnahmen ab. = The tax depends on the income. = Налог зависит от доходов.
+Sie hat viel Erfahrung und trägt eine große Verantwortung. = She has a lot of experience and carries great responsibility. = У неё большой опыт и большая ответственность.
+In der Bewerbung solltest du deine Fähigkeiten beschreiben. = In the application you should describe your skills. = В заявлении о приёме на работу стоит описать свои умения.
+Beim Vorstellungsgespräch zählt der erste Eindruck. = At a job interview, the first impression counts. = На собеседовании важно первое впечатление.
+Sein Lebenslauf und seine Erfahrung haben uns überzeugt. = His CV and his experience convinced us. = Его резюме и опыт нас убедили.
+Nach der Zusage kam plötzlich die Kündigung. = After the acceptance, the dismissal suddenly came. = После положительного ответа вдруг пришло увольнение.
+Bei der Besprechung kam ein sinnvoller Vorschlag. = A sensible suggestion came up at the meeting. = На совещании прозвучало разумное предложение.
+Ihre Meinung hat meine Entscheidung stark beeinflusst. = Her opinion strongly influenced my decision. = Её мнение сильно повлияло на моё решение.
+Jede Lösung hat einen Vorteil und einen Nachteil. = Every solution has an advantage and a disadvantage. = У каждого решения есть преимущество и недостаток.
+Der Unterschied ist kaum zu sehen, trotzdem ist er wichtig. = The difference is hardly visible; nevertheless, it is important. = Разницу почти не видно, но она всё равно важна.
+Das Ergebnis hat unsere Erwartungen nicht enttäuscht. = The result did not disappoint our expectations. = Результат не разочаровал наших ожиданий.
+Ohne Geduld gibt es keinen Fortschritt. = Without patience there is no progress. = Без терпения нет прогресса.
+Eine Gewohnheit aufzugeben ist eine echte Herausforderung. = Giving up a habit is a real challenge. = Отказаться от привычки – настоящее испытание.
+Vertrauen ist in jeder Beziehung notwendig. = Trust is necessary in every relationship. = Доверие необходимо в любых отношениях.
+Nach dem Streit hatte er nicht den Mut, sich zu entschuldigen. = After the argument he did not have the courage to apologise. = После ссоры ему не хватило смелости извиниться.
+Aus Rücksicht auf die Nachbarn hörte er auf zu spielen. = Out of consideration for the neighbours he stopped playing. = Из уважения к соседям он перестал играть.
+Sein Verhalten hat bei mir einen seltsamen Eindruck hinterlassen. = His behaviour left a strange impression on me. = Его поведение оставило у меня странное впечатление.
+Das Gerät hat einen großen Bildschirm und viele Einstellungen. = The device has a big screen and many settings. = У устройства большой экран и много настроек.
+Der Zweck dieser Einstellung ist nicht eindeutig. = The purpose of this setting is not clear. = Назначение этой настройки неоднозначно.
+Mit Aufmerksamkeit kann man viele Unfälle vermeiden. = With attention, many accidents can be avoided. = Внимательность помогает избежать многих аварий.
+Die Sicherheit auf der Baustelle ist unerlässlich. = Safety on the construction site is essential. = Безопасность на стройке совершенно необходима.
+Wir suchen ein Gebäude mit einer Fläche von mindestens hundert Quadratmetern. = We are looking for a building with an area of at least one hundred square metres. = Мы ищем здание площадью не менее ста квадратных метров.
+Im Treppenhaus dieses Gebäudes ist es immer dunkel. = It is always dark in the staircase of this building. = На лестнице в этом здании всегда темно.
+Leg das Werkzeug weg und sei vorsichtig, das ist gefährlich! = Put the tool away and be careful, that is dangerous! = Убери инструмент и будь осторожен, это опасно!
+Wir müssen etwas gegen die Verschmutzung der Umwelt unternehmen, sonst leidet die Gesundheit. = We must do something about the pollution of the environment, otherwise our health suffers. = Надо что-то делать с загрязнением окружающей среды, иначе пострадает здоровье.
+Ich möchte ein Visum beantragen und einen Termin vereinbaren. = I want to apply for a visa and arrange an appointment. = Я хочу подать на визу и договориться о встрече.
+Die Besprechung wurde verschoben, anscheinend wegen Krankheit. = The meeting was postponed, apparently because of illness. = Совещание перенесли, видимо, из-за болезни.
+Der Chef hat dem Vorschlag allerdings nicht zugestimmt. = The boss, however, did not agree to the suggestion. = Правда, начальник не согласился с предложением.
+Die neue Methode verursacht mehr Kosten, verbessert aber das Ergebnis. = The new method causes more costs but improves the result. = Новый метод вызывает больше расходов, но улучшает результат.
+Wir entwickeln zunächst einen Entwurf und setzen ihn dann um. = First we develop a draft and then put it into practice. = Сначала мы разрабатываем эскиз, а потом воплощаем его.
+Sie gestaltet Webseiten und erstellt für jeden Kunden einen Entwurf. = She designs websites and creates a draft for every customer. = Она оформляет сайты и создаёт эскиз для каждого клиента.
+Laut Umfrage empfehlen die meisten Kunden das Produkt. = According to the survey, most customers recommend the product. = Согласно опросу, большинство клиентов рекомендует этот товар.
+Wir haben eine Umfrage durchgeführt und große Unterschiede festgestellt. = We carried out a survey and noticed big differences. = Мы провели опрос и обнаружили большие различия.
+Er behauptet, die Rechnung rechtzeitig bezahlt zu haben. = He claims to have paid the bill in time. = Он утверждает, что оплатил счёт вовремя.
+Kannst du mir den Zusammenhang ausführlich erklären? = Can you explain the connection to me in detail? = Можешь подробно объяснить мне эту связь?
+Ich erinnere mich kaum an die Prüfung. = I hardly remember the exam. = Я почти не помню экзамен.
+Man gewöhnt sich an den Lärm, trotzdem ist er anstrengend. = You get used to the noise, but it is still exhausting. = К шуму привыкаешь, но он всё равно утомляет.
+Sie hat versprochen, sich um das Gepäck zu kümmern. = She promised to take care of the luggage. = Она обещала позаботиться о багаже.
+Auf ihn kann man sich verlassen, er ist sehr zuverlässig. = You can rely on him, he is very reliable. = На него можно положиться, он очень надёжный.
+Im Urlaub verzichte ich auf den Bildschirm. = On holiday I do without a screen. = В отпуске я обхожусь без экрана.
+Das Geld reicht für die Reise nicht aus. = The money is not enough for the trip. = Денег на поездку не хватает.
+Wir haben ein gemeinsames Ziel erreicht und feiern jetzt. = We have reached a common goal and are celebrating now. = Мы достигли общей цели и теперь празднуем.
+Gib nicht auf, du machst Fortschritte! = Do not give up, you are making progress! = Не сдавайся, у тебя есть прогресс!
+Ich möchte dieses Gerät ausprobieren, sobald es verfügbar ist. = I want to try out this device as soon as it is available. = Я хочу испробовать это устройство, как только оно появится.
+Er arbeitet selbstständig und verdient gut. = He is self-employed and earns good money. = Он работает на себя и хорошо зарабатывает.
+Für den Antrag ist ein gültiger Ausweis erforderlich. = A valid ID is required for the application. = Для заявления необходимо действующее удостоверение.
+Ihre Meinungen sind ähnlich, die Gründe sind unterschiedlich. = Their opinions are similar, the reasons are different. = Их мнения похожи, а причины разные.
+Es ist hier üblich, pünktlich und höflich zu sein. = It is usual here to be on time and polite. = Здесь принято быть пунктуальным и вежливым.
+Das Kind ist neugierig und hat keine Angst. = The child is curious and has no fear. = Ребёнок любопытный и ничего не боится.
+Nach einem anstrengenden Tag ist es zu Hause gemütlich. = After an exhausting day it is cosy at home. = После утомительного дня дома уютно.
+Obwohl der Zug Verspätung hatte, kamen wir rechtzeitig an. = Although the train had a delay, we arrived in time. = Хотя поезд опоздал, мы приехали вовремя.
+Die Wohnung ist teuer, außerdem ist die Straße laut. = The flat is expensive, and besides, the street is noisy. = Квартира дорогая, к тому же улица шумная.
+Inzwischen hat sie die Prüfung bestanden und eine Ausbildung begonnen. = In the meantime she has passed the exam and started training. = Тем временем она сдала экзамен и начала учиться профессии.
+Er hat den Termin offensichtlich vergessen. = He obviously forgot the appointment. = Он, очевидно, забыл о встрече.
+Wahrscheinlich dauert die Reise ungefähr drei Stunden. = The journey will probably take about three hours. = Поездка, вероятно, займёт примерно три часа.
+Mein Bruder sucht den Schlüssel für die Wohnung. = My brother is looking for the key to the flat. = Мой брат ищет ключ от квартиры.
+Meine Schwester kauft Brot für das Frühstück. = My sister buys bread for breakfast. = Моя сестра покупает хлеб на завтрак.
+Bei schönem Wetter trinken wir Kaffee vor dem Haus. = In beautiful weather we drink coffee in front of the house. = В хорошую погоду мы пьём кофе перед домом.
+Ich bin müde, aber ich kann nicht schlafen. = I am tired, but I cannot sleep. = Я устал, но не могу уснуть.
+Mein Freund holt mich vom Bahnhof ab. = My friend is picking me up from the railway station. = Друг заберёт меня с вокзала.
+Wir finden den Bahnhof nicht, die Straße ist gesperrt. = We cannot find the railway station, the street is closed. = Мы не можем найти вокзал, улица перекрыта.
+Nach der Arbeit bin ich immer müde. = I am always tired after work. = После работы я всегда устаю.
+Manchmal vergesse ich, etwas zu essen. = Sometimes I forget to eat something. = Иногда я забываю поесть.
+Sprich nicht so schnell, bitte! = Do not speak so fast, please! = Не говори так быстро, пожалуйста!
+Sie hat ihr Geld in der Wohnung vergessen. = She forgot her money in the flat. = Она забыла деньги в квартире.
+Der Nachbar hat uns zum Frühstück eingeladen. = The neighbour invited us to breakfast. = Сосед пригласил нас на завтрак.
+Wir ziehen um, die neue Wohnung ist nicht so teuer. = We are moving, the new flat is not so expensive. = Мы переезжаем, новая квартира не такая дорогая.
+Beeil dich, sonst kommen wir nicht pünktlich an! = Hurry, otherwise we will not arrive on time! = Поторопись, иначе не приедем вовремя!
+Kannst du das alte Gerät reparieren? Es ist schwierig. = Can you repair the old device? It is difficult. = Можешь починить старый прибор? Это трудно.
+Ich habe eine Nachricht von meiner Schwester bekommen. = I got a message from my sister. = Я получил сообщение от сестры.
+Der Unfall war gefährlich, aber alle sind gesund. = The accident was dangerous, but everyone is well. = Авария была опасной, но все здоровы.
+Im Urlaub vergisst man den Alltag schnell. = On holiday you forget everyday life fast. = В отпуске быстро забываешь о буднях.
+Die Kundin beschwerte sich über die Verspätung. = The customer complained about the delay. = Клиентка пожаловалась на задержку.
+Auf unsere Beschwerde kam keine vernünftige Antwort. = There was no reasonable answer to our complaint. = На нашу жалобу не пришло разумного ответа.
+Meine Eltern haben mich großzügig unterstützt. = My parents supported me generously. = Родители щедро меня поддержали.
+Seine Entscheidung hat alle überrascht, sogar seinen Bruder. = His decision surprised everyone, even his brother. = Его решение удивило всех, даже брата.
+Sie war verzweifelt und wusste nicht, wie sie sich entscheiden sollte. = She was desperate and did not know how to decide. = Она была в отчаянии и не знала, как решить.
+Die Auseinandersetzung begann mit einem voreiligen Vorwurf. = The dispute began with a hasty accusation. = Конфликт начался с поспешного упрёка.
+Der Verdacht war ein reines Missverständnis. = The suspicion was a pure misunderstanding. = Подозрение было чистым недоразумением.
+Diese Maßnahme verursacht einen beträchtlichen Aufwand. = This measure causes considerable effort. = Эта мера требует значительных затрат.
+Die Nachfrage steigt, folglich steigt auch der Preis erheblich. = Demand is rising; consequently, the price is rising considerably too. = Спрос растёт, следовательно, существенно растёт и цена.
+Wer die Frist verpasst, verliert den Anspruch auf das Geld. = Anyone who misses the deadline loses the claim to the money. = Кто пропустит срок, потеряет право на деньги.
+Er war sich der Tragweite seiner Entscheidung nicht bewusst. = He was not aware of the scope of his decision. = Он не осознавал всей серьёзности своего решения.
+Jede Abweichung vom Vertrag muss man nachweisen können. = You must be able to prove every deviation from the contract. = Любое отклонение от договора нужно уметь доказать.
+Ihre Bereitschaft zu helfen hat zum Erfolg beigetragen. = Her willingness to help contributed to the success. = Её готовность помочь способствовала успеху.
+Stress wirkt sich erheblich auf das Verhalten aus. = Stress considerably affects behaviour. = Стресс существенно сказывается на поведении.
+Es stellte sich heraus, dass der Verdacht falsch war. = It turned out that the suspicion was wrong. = Оказалось, что подозрение было ложным.
+Ich muss Sie auf eine wichtige Vorschrift hinweisen. = I have to point out an important regulation to you. = Я должен обратить ваше внимание на важное предписание.
+Wir erwägen, den Auftrag abzulehnen. = We are considering rejecting the order. = Мы подумываем отклонить заказ.
+Die Ursache ist auf ein Missverständnis zurückzuführen. = The cause can be attributed to a misunderstanding. = Причина кроется в недоразумении.
+Diese Lösung ist nachhaltig, hingegen sehr aufwendig. = This solution is sustainable but, by contrast, very elaborate. = Это решение экологичное, но очень трудоёмкое.
+Der Preis ist angemessen, sofern die Qualität einwandfrei ist. = The price is appropriate, provided that the quality is flawless. = Цена соразмерна, если качество безупречно.
+Das Ergebnis ist vorläufig, die endgültige Entscheidung kommt später. = The result is provisional, the final decision will come later. = Результат предварительный, окончательное решение будет позже.
+Diese umstrittene Maßnahme hat das Ergebnis maßgeblich beeinflusst. = This controversial measure decisively influenced the result. = Эта спорная мера решающим образом повлияла на результат.
+Die Krise zu bewältigen, setzt gegenseitiges Vertrauen voraus. = Coping with the crisis presupposes mutual trust. = Чтобы преодолеть кризис, нужно взаимное доверие.
+Unter diesen Gegebenheiten ist eine Abweichung vom Plan unvermeidlich. = Under these conditions, a deviation from the plan is unavoidable. = В таких условиях отклонение от плана неизбежно.
+Zwischen seinen Worten und seinem Verhalten gibt es eine eklatante Diskrepanz. = There is a blatant discrepancy between his words and his behaviour. = Между его словами и поведением вопиющее несоответствие.
+Die Beeinträchtigung durch den Lärm ist gravierend. = The impairment caused by the noise is serious. = Помехи из-за шума очень серьёзные.
+Der Gutachter erläuterte den Sachverhalt ausführlich. = The expert explained the facts of the matter in detail. = Эксперт подробно пояснил обстоятельства дела.
+Aus dieser Erkenntnis zog er eine plausible Schlussfolgerung. = From this insight he drew a plausible conclusion. = Из этого понимания он сделал убедительный вывод.
+Trotz der Rückschläge zeichnet sich ein Aufschwung ab. = Despite the setbacks, an upturn is becoming apparent. = Несмотря на неудачи, намечается подъём.
+Sie begegnete der Herausforderung mit Zuversicht und Gelassenheit. = She met the challenge with confidence and composure. = Она встретила испытание с уверенностью и спокойствием.
+Seine Vorgehensweise ist fragwürdig, aber schlüssig. = His approach is dubious but coherent. = Его подход сомнителен, но логичен.
+Rücksicht hat in dieser Familie einen hohen Stellenwert. = Consideration is of great significance in this family. = Внимание к другим в этой семье очень ценят.
+Nach der Bestandsaufnahme mussten wir die Kosten hinterfragen. = After the stocktaking we had to question the costs. = После оценки положения нам пришлось пересмотреть расходы.
+Für das Bauvorhaben ist ein Kostenvoranschlag erforderlich. = A cost estimate is required for the building project. = Для строительного проекта нужна смета.
+Die Prüfer bemängelten die Statik des Gebäudes. = The inspectors criticised the structural analysis of the building. = Проверяющие нашли недостатки в расчёте прочности здания.
+Die Beschaffenheit des Bodens beeinträchtigt das Fundament. = The condition of the soil impairs the foundation. = Свойства грунта ухудшают состояние фундамента.
+Bei der Ausschreibung war der Preis ausschlaggebend. = In the call for tenders, the price was decisive. = В тендере решающей была цена.
+Für diesen Schaden übernimmt die Firma weder Haftung noch Gewährleistung. = The company accepts neither liability nor warranty for this damage. = За этот ущерб фирма не даёт ни ответственности, ни гарантии.
+Er stimmte zu, allerdings unter Vorbehalt. = He agreed, however with reservations. = Он согласился, правда с оговоркой.
+Mein Anliegen wurde abgelehnt, das ist eine Zumutung! = My request was rejected, that is an outrage! = Мою просьбу отклонили, это просто наглость!
+Es gibt keinen Anhaltspunkt dafür, dass er die Vorschrift kannte. = There is no indication that he knew the regulation. = Нет никаких признаков того, что он знал это правило.
+Ohne die nötige Befugnis kann ich nichts veranlassen. = Without the necessary authority I cannot arrange anything. = Без нужных полномочий я ничего не могу распорядиться.
+Die Unterstellung hat unsere Beziehung beschädigt. = The insinuation damaged our relationship. = Этот домысел испортил наши отношения.
+Im Zwiespalt zwischen Angst und Neugier traf sie eine Entscheidung. = Torn between fear and curiosity, she made a decision. = Разрываясь между страхом и любопытством, она приняла решение.
+Wir müssen gewährleisten, dass die Vorschriften eingehalten werden. = We must ensure that the regulations are observed. = Мы должны обеспечить соблюдение предписаний.
+Ich möchte hervorheben, wie zuverlässig sie arbeitet. = I would like to emphasise how reliably she works. = Хочу подчеркнуть, как надёжно она работает.
+Er räumte ein, dass sein Vorwurf voreilig war. = He conceded that his accusation was hasty. = Он признал, что его упрёк был поспешным.
+Trotz allem gelang es ihr, die Beziehung aufrechtzuerhalten. = Despite everything, she managed to maintain the relationship. = Несмотря ни на что, ей удалось сохранить отношения.
+Der Aufwand schlägt sich im Kostenvoranschlag nieder. = The effort is reflected in the cost estimate. = Затраты отражаются в смете.
+Diese Fähigkeit kann man sich mit Geduld aneignen. = You can acquire this skill with patience. = Это умение можно освоить, если есть терпение.
+Der Plan scheiterte an der Haftung. = The plan failed because of the liability. = План сорвался из-за вопроса об ответственности.
+Man darf die Auswirkungen nicht verharmlosen. = You must not play down the effects. = Нельзя преуменьшать последствия.
+Seine Behauptung lässt sich leicht widerlegen, trotzdem bleibt der Verdacht. = His claim is easy to refute; nevertheless, the suspicion remains. = Его утверждение легко опровергнуть, но подозрение остаётся.
+Der Kunde beanstandete die Rechnung und verlangte eine Erklärung. = The customer objected to the invoice and demanded an explanation. = Клиент оспорил счёт и потребовал объяснений.
+Wir müssen Vorteile und Risiken gegeneinander abwägen. = We have to weigh up the advantages and the risks. = Мы должны взвесить преимущества и риски.
+Die Behörde will solche Bauvorhaben unterbinden. = The authority wants to stop such building projects. = Ведомство хочет пресечь такие стройки.
+Sie konnte sich trotz der Vorwürfe behaupten. = She was able to hold her own despite the accusations. = Она смогла отстоять себя, несмотря на упрёки.
+Wir haben alle Möglichkeiten ausgeschöpft. = We have exhausted every possibility. = Мы исчерпали все возможности.
+Damit ist die Vereinbarung hinfällig. = That makes the agreement void. = Тем самым договорённость теряет силу.
+Mangelndes Vertrauen führt zwangsläufig zu Streit. = A lack of trust inevitably leads to arguments. = Недостаток доверия неизбежно ведёт к ссорам.
+Er hat eine ausgeprägte Fähigkeit, Menschen zu überzeugen. = He has a pronounced ability to convince people. = У него ярко выраженное умение убеждать людей.
+Die Ursachen sind vielschichtig, die Auswirkungen beträchtlich. = The causes are complex, the effects considerable. = Причины многослойны, последствия значительны.
+Sie prüfte akribisch jede Abweichung. = She meticulously checked every deviation. = Она скрупулёзно проверила каждое отклонение.
+Der Aufwand ist überschaubar, das Ergebnis dementsprechend einfach. = The effort is manageable, and the result is accordingly simple. = Затраты небольшие, и результат соответственно простой.
+Einschlägige Erfahrung ist für diese Stelle unabdingbar. = Relevant experience is indispensable for this job. = Профильный опыт для этой должности обязателен.
+Das Missverständnis ist weitgehend geklärt. = The misunderstanding is largely cleared up. = Недоразумение в основном прояснили.
+Der Auftrag war riskant, nichtsdestotrotz haben wir zugestimmt. = The order was risky; nonetheless, we agreed. = Заказ был рискованным, но мы всё же согласились.
+Gegebenenfalls müssen wir den Termin verschieben. = If necessary, we have to postpone the appointment. = При необходимости нам придётся перенести встречу.
+Hinsichtlich der Haftung ist der Vertrag eindeutig. = With regard to liability, the contract is clear. = Относительно ответственности договор однозначен.
+Angesichts der Nachfrage ist der Preis angemessen. = In view of the demand, the price is appropriate. = Ввиду спроса цена соразмерна.
+Er erläuterte den Zusammenhang anhand eines Entwurfs. = He explained the connection by means of a draft. = Он пояснил связь на примере эскиза.
+Sie verzichtete zugunsten ihrer Schwester auf den Urlaub. = She gave up the holiday in favour of her sister. = Она отказалась от отпуска в пользу сестры.
+Die Quintessenz der Besprechung war eindeutig. = The essence of the meeting was clear. = Суть совещания была однозначной.
+Die Ambivalenz in ihrem Verhalten weckte seinen Argwohn. = The ambivalence in her behaviour aroused his suspicion. = Двойственность её поведения вызвала у него подозрение.
+Der Duktus des Briefes ist süffisant und prätentiös. = The style of the letter is smug and pretentious. = Манера письма самодовольная и претенциозная.
+Die Koryphäe analysierte den Fall mit großer Akribie. = The leading authority analysed the case with great meticulousness. = Светило проанализировало случай с большой скрупулёзностью.
+Mit Finesse und Chuzpe brachte er den Kunden zum Zustimmen. = With finesse and nerve he got the customer to agree. = С ловкостью и дерзостью он добился согласия клиента.
+Hinter diesem Affront steckte eiskaltes Kalkül. = Behind this affront there was ice-cold calculation. = За этим оскорблением стоял холодный расчёт.
+Seine Hybris verhinderte jede Einsicht. = His hubris prevented any insight. = Его гордыня мешала любому пониманию.
+Die Crux ist, dass die Ursache niemand eruieren konnte. = The crux is that nobody could find out the cause. = Загвоздка в том, что причину никто не смог выяснить.
+Dieses Wagnis verlangt Mut und Gelassenheit. = This venture demands courage and composure. = Это рискованное дело требует смелости и спокойствия.
+Die Zäsur in der Politik zeichnete sich längst ab. = The turning point in politics had long been becoming apparent. = Перелом в политике давно намечался.
+Im Alltag fehlt uns oft die Muße. = In everyday life we often lack leisure. = В будни нам часто не хватает спокойного времени.
+Nach dem Streit brachte ihn sein Bruder zur Räson. = After the argument his brother brought him to reason. = После ссоры брат его образумил.
+Diese Erkenntnis gab dem Projekt einen neuen Impetus. = This insight gave the project new impetus. = Это открытие придало проекту новый импульс.
+Sein Verhalten konterkariert alle Maßnahmen. = His behaviour thwarts all the measures. = Его поведение сводит на нет все меры.
+Der Duft evoziert Erinnerungen an den letzten Urlaub. = The scent evokes memories of the last holiday. = Запах вызывает воспоминания о последнем отпуске.
+Er echauffierte sich über die Unterstellung. = He got worked up over the insinuation. = Он возмутился этим домыслом.
+Wer Rückschläge antizipiert, bewältigt sie leichter. = Those who anticipate setbacks cope with them more easily. = Кто предвидит неудачи, тому легче с ними справиться.
+Sie insinuierte, der Vertrag sei nicht gültig. = She insinuated that the contract was not valid. = Она намекнула, что договор недействителен.
+Er geriert sich als Koryphäe, hat aber kaum Erfahrung. = He poses as a leading authority but has hardly any experience. = Он строит из себя светило, но опыта у него почти нет.
+Man wollte uns diese Vorgehensweise oktroyieren. = They wanted to impose this approach on us. = Нам хотели навязать этот подход.
+Die Nachfrage fluktuiert, die Ausgaben hingegen bleiben gleich. = Demand fluctuates; the expenses, by contrast, stay the same. = Спрос колеблется, а расходы остаются прежними.
+Beide Schäden lassen sich unter einer Ursache subsumieren. = Both cases of damage can be subsumed under one cause. = Оба повреждения можно свести к одной причине.
+Die Vorschrift ist obsolet, gleichwohl gilt sie noch. = The regulation is obsolete; nevertheless, it still applies. = Правило устарело, но всё ещё действует.
+Seine lapidare Antwort war ein Affront. = His terse answer was an affront. = Его сухой ответ был оскорблением.
+Ihre Schlussfolgerung ist stringent und kaum zu widerlegen. = Her conclusion is stringent and can hardly be refuted. = Её вывод строго логичен, его трудно опровергнуть.
+Die Verhandlungen über die Haftung sind diffizil. = The negotiations about liability are tricky. = Переговоры об ответственности непростые.
+Das opulente Frühstück im Hotel hat uns überrascht. = The opulent breakfast in the hotel surprised us. = Роскошный завтрак в отеле нас удивил.
+Der letzte Punkt ist redundant, ich habe ihn schon ausführlich erklärt. = The last point is redundant, I have already explained it in detail. = Последний пункт лишний, я его уже подробно объяснил.
+Dieser Vorwurf ist hanebüchen! = This accusation is outrageous! = Этот упрёк просто нелеп!
+Sie räumte unumwunden ein, die Frist vergessen zu haben. = She frankly conceded that she had forgotten the deadline. = Она прямо признала, что забыла о сроке.
+Er überhörte geflissentlich jeden Vorschlag. = He deliberately ignored every suggestion. = Он нарочно пропускал мимо ушей все предложения.
+Der Sachverhalt ist hinlänglich bekannt. = The facts of the matter are sufficiently well known. = Обстоятельства дела достаточно известны.
+Die Lösung ist mitnichten endgültig. = The solution is by no means final. = Решение отнюдь не окончательное.
+Nolens volens nahm er den Auftrag an, obwohl er müde war. = Willy-nilly he took the order, although he was tired. = Волей-неволей он взял заказ, хотя устал.
+Die Verflechtung der beiden Firmen ist offensichtlich. = The interconnection of the two companies is obvious. = Взаимосвязь обеих фирм очевидна.
+Preise haben die Tendenz zu steigen, wenn die Nachfrage wächst. = Prices have a tendency to rise when demand grows. = Цены склонны расти, когда растёт спрос.
+Das Grundstück erstreckt sich über eine große Fläche. = The property extends over a large area. = Участок простирается на большую площадь.
+Wir loten aus, welche Möglichkeiten es noch gibt. = We are exploring which possibilities there still are. = Мы выясняем, какие ещё есть возможности.
+Vorsichtig zu sein, beugt Unfällen vor. = Being careful prevents accidents. = Осторожность предупреждает аварии.
+Der Unfall ereignete sich plötzlich vor unserem Haus. = The accident suddenly occurred in front of our house. = Авария внезапно произошла перед нашим домом.
+Sag mir Bescheid, wenn du eine Lösung gefunden hast. = Let me know when you have found a solution. = Дай знать, когда найдёшь решение.
+Es tut mir leid, das war ein Missverständnis. = I am sorry, that was a misunderstanding. = Извини, это было недоразумение.
+Hast du Lust auf eine Reise mit meinem Bruder? = Do you feel like a trip with my brother? = Хочешь поехать в путешествие с моим братом?
+Bei der Prüfung hatte ich wirklich Schwein. = I was really lucky in the exam. = На экзамене мне правда повезло.
+Ich habe die Nase voll von diesem Streit. = I am fed up with this argument. = Я сыт по горло этой ссорой.
+Den Vorwurf sollten wir unter vier Augen besprechen. = We should discuss the accusation in private. = Этот упрёк нам стоит обсудить с глазу на глаз.
+Sein Verhalten geht mir auf die Nerven. = His behaviour is getting on my nerves. = Его поведение действует мне на нервы.
+Bei der Besprechung verlor er plötzlich den Faden. = At the meeting he suddenly lost the thread. = На совещании он вдруг потерял нить.
+Mit diesem Vorschlag hast du ins Schwarze getroffen. = You hit the bullseye with this suggestion. = Этим предложением ты попал в точку.
+Seine Schlussfolgerung trifft den Nagel auf den Kopf. = His conclusion hits the nail on the head. = Его вывод попал в самую точку.
+Rede nicht um den heißen Brei herum, wo liegt die Ursache? = Do not beat about the bush, what is the cause? = Не ходи вокруг да около, в чём причина?
+Schieb die Steuer nicht auf die lange Bank, die Frist läuft bald ab. = Do not put the tax off, the deadline is about to expire. = Не откладывай налоги в долгий ящик, срок скоро выйдет.
+In der Auseinandersetzung zog der Kunde den Kürzeren. = The customer came off worst in the dispute. = В этом споре клиент остался в проигрыше.
+Beim Vorstellungsgespräch fühlten sie ihm auf den Zahn. = They sounded him out at the job interview. = На собеседовании его прощупывали.
+Ohne Vertrag kaufst du die Katze im Sack. = Without a contract you are buying a pig in a poke. = Без договора ты покупаешь кота в мешке.
+Als die Kündigung kam, fiel sie aus allen Wolken. = She was flabbergasted when the dismissal came. = Когда пришло увольнение, она обалдела.
+Die Behörde wird bei der Frist kein Auge zudrücken. = The authority will not turn a blind eye to the deadline. = Насчёт срока ведомство глаза не закроет.
+Den Urlaub kannst du dir aus dem Kopf schlagen, das Geld reicht nicht aus. = You can put the holiday out of your mind, the money is not enough. = Отпуск выбрось из головы, денег не хватает.
+Halt mich auf dem Laufenden, falls sich das Ergebnis ändert. = Keep me up to date if the result changes. = Держи меня в курсе, если результат изменится.
+Im Großen und Ganzen entspricht das Ergebnis den Erwartungen. = By and large the result meets expectations. = В общем и целом результат соответствует ожиданиям.
+Für den niedrigen Preis nehme ich die Verspätung in Kauf. = For the low price I will put up with the delay. = Ради низкой цены я смирюсь с опозданием.
+Welche Möglichkeiten stehen uns zur Verfügung? = Which possibilities are available to us? = Какие возможности есть в нашем распоряжении?
+Dieses Angebot kommt für uns nicht in Frage. = This offer is not an option for us. = Это предложение нам не подходит.
+Vor der Entscheidung halte ich Rücksprache mit dem Kunden. = Before the decision I will consult the customer. = Перед решением я посоветуюсь с клиентом.
+Bei dieser Besprechung kam niemand zu Wort. = Nobody got a chance to speak at this meeting. = На этом совещании никому не дали слова.
+Eine ausführliche Antwort würde den Rahmen sprengen. = A detailed answer would go beyond the scope. = Подробный ответ вышел бы за рамки.
+Wir sollten auch die Nachteile in Betracht ziehen. = We should take the disadvantages into consideration too. = Нам стоит принять во внимание и недостатки.
+Sie brachte ihre Zuversicht zum Ausdruck. = She expressed her confidence. = Она выразила свою уверенность.
+Nach der Auseinandersetzung zogen sie einen Schlussstrich. = After the dispute they drew a line under it. = После конфликта они подвели черту.
+Der Vorteil dieser Lösung liegt auf der Hand. = The advantage of this solution is obvious. = Преимущество этого решения очевидно.
+Dein Entwurf hat Hand und Fuß, ich stimme zu. = Your draft is well thought out, I agree. = Твой эскиз хорошо продуман, я согласен.
+Schenk dem Kunden reinen Wein ein, bevor er den Vertrag unterschreibt. = Come clean with the customer before he signs the contract. = Скажи клиенту всю правду, прежде чем он подпишет договор.
+Ohne Genehmigung zu bauen heißt, das Pferd von hinten aufzuzäumen. = Building without a permit means putting the cart before the horse. = Строить без разрешения – значит начинать не с того конца.
+Wer das Vertrauen der Kunden verliert, schneidet sich ins eigene Fleisch. = Anyone who loses the customers' trust shoots himself in the foot. = Кто теряет доверие клиентов, вредит самому себе.
+Mal nicht den Teufel an die Wand, die Prüfung war nicht so schwierig. = Do not imagine the worst, the exam was not that difficult. = Не нагоняй страху, экзамен был не таким уж трудным.
+Reisen helfen dabei, über den Tellerrand zu schauen, und sie machen neugierig. = Travelling helps you think outside the box, and it makes you curious. = Путешествия помогают смотреть шире и будят любопытство.
+In einer Beziehung sollte man mit offenen Karten spielen. = In a relationship you should put your cards on the table. = В отношениях стоит играть в открытую.
+Nach dem Unfall bewahrte sie einen kühlen Kopf. = She kept a cool head after the accident. = После аварии она сохранила хладнокровие.
+Der Auftrag steht auf Messers Schneide, der Kunde erwägt eine Kündigung. = The order hangs in the balance, the customer is considering giving notice. = Заказ висит на волоске, клиент подумывает расторгнуть договор.
+Bei der nächsten Besprechung reden wir Tacheles. = At the next meeting we will talk straight. = На следующем совещании поговорим начистоту.
+Verspätungen sind hier gang und gäbe. = Delays are common practice here. = Опоздания здесь обычное дело.
+Er setzt das Vertrauen seiner Schwester aufs Spiel. = He is putting his sister's trust at risk. = Он рискует доверием своей сестры.
+Wir bissen in den sauren Apfel und bezahlten den Schaden. = We bit the bullet and paid for the damage. = Мы скрепя сердце оплатили ущерб.
+Der Nachbar legte uns beim Bauvorhaben Steine in den Weg. = The neighbour put obstacles in our way with the building project. = Сосед вставлял нам палки в колёса со стройкой.
+Der Kunde nahm von dem Auftrag Abstand. = The customer withdrew from the order. = Клиент отказался от заказа.
+Einer Koryphäe das zu erklären, hieße Eulen nach Athen tragen. = Explaining that to a leading authority would be carrying coals to Newcastle. = Объяснять это светилу – ехать в Тулу со своим самоваром.
+Die sinkende Nachfrage machte dem Laden den Garaus. = The falling demand finished off the shop. = Падающий спрос погубил магазин.
+In der Bewerbung solltest du dein Licht nicht unter den Scheffel stellen. = In your application you should not hide your light under a bushel. = В заявлении о приёме на работу не стоит скромничать.
+Der Verdacht steht auf tönernen Füßen, es gibt keinen Anhaltspunkt. = The suspicion is built on sand, there is no indication. = Подозрение стоит на глиняных ногах, зацепок нет.
+Was Geduld angeht, kann ihr niemand das Wasser reichen. = As far as patience is concerned, no one can hold a candle to her. = Что касается терпения, ей никто в подмётки не годится.
+Ihm deine Meinung zu erklären, heißt Perlen vor die Säue zu werfen. = Explaining your opinion to him is casting pearls before swine. = Объяснять ему своё мнение – метать бисер перед свиньями.
+Der Vorwurf ist an den Haaren herbeigezogen und leicht zu widerlegen. = The accusation is far-fetched and easy to refute. = Упрёк притянут за уши, его легко опровергнуть.
+Der Vorschlag ist sinnvoll, aber nicht der Weisheit letzter Schluss. = The suggestion is sensible, but not the be-all and end-all. = Предложение разумное, но не истина в последней инстанции.
+Man kann mit Fug und Recht behaupten, dass sie Fortschritte macht. = You can claim with every right that she is making progress. = С полным правом можно утверждать, что у неё есть прогресс.
+Ohne Anhaltspunkt fischen wir im Trüben. = Without a clue we are fishing in troubled waters. = Без зацепки мы действуем вслепую.
+Du hast eine schwierige Prüfung? Ich drücke dir die Daumen! = You have a difficult exam? I will keep my fingers crossed for you! = У тебя трудный экзамен? Держу за тебя кулачки!
+Der Aufwand ist mir Wurst, das Ergebnis zählt. = I do not care about the effort, the result counts. = Затраты мне безразличны, важен результат.
+Nach der Reise ist mit dem Gepäck alles in Ordnung. = After the journey everything is fine with the luggage. = После поездки с багажом всё в порядке.
+Er sucht verzweifelt nach einer vernünftigen Erklärung. = He is desperately looking for a reasonable explanation. = Он отчаянно ищет разумное объяснение.
+Ihr Mut hat mich überrascht, ihre Geduld noch mehr. = Her courage surprised me, her patience even more. = Её смелость меня удивила, а терпение ещё больше.
+Die Krankheit wirkt sich auf seinen Alltag aus. = The illness affects his everyday life. = Болезнь сказывается на его повседневной жизни.
+Aller Voraussicht nach ist das Gerät morgen wieder verfügbar. = In all likelihood the device will be available again tomorrow. = По всей вероятности, прибор завтра снова будет в наличии.
+Verspätete Bewerbungen können leider nicht berücksichtigt werden. = Unfortunately, late applications cannot be considered. = К сожалению, поздние заявления не могут быть приняты во внимание.
+Eine Voraussetzung für die Ausbildung ist ein gutes Vorstellungsgespräch. = A good job interview is a requirement for the training. = Условие для обучения профессии – хорошее собеседование.
+Sie bewirbt sich um eine Stelle mit mehr Verantwortung. = She is applying for a job with more responsibility. = Она претендует на должность с большей ответственностью.
+Das Haus gehört meiner Schwester, die Wohnung meinem Bruder. = The house belongs to my sister, the flat to my brother. = Дом принадлежит моей сестре, а квартира брату.
+Hör auf, dich zu beschweren, das Essen ist schön warm. = Stop complaining, the food is nice and warm. = Хватит жаловаться, еда приятно тёплая.
+Eine einfache Lösung ist oft sinnvoller, folglich sollten wir den Entwurf ersetzen. = A simple solution is often more sensible; consequently, we should replace the draft. = Простое решение часто разумнее, поэтому эскиз стоит заменить.

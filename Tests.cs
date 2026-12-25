@@ -33,6 +33,9 @@ static class Tests {
   if(a.Length>0&&a[0]=="imp"){ Store.Init(); Application.Run(new ImportForm(Anki.Read(a[1]))); return true; }
   if(a.Length>0&&a[0]=="unit"){
     Store.Dir=Path.Combine(Path.GetTempPath(),"sl"+DateTime.Now.Ticks); Store.Init(); Store.Set("levels","A1,A2,B1,B2,C1,C2");
+    { var hf=Store.Cards.First(c=>c.De=="die Haftung"); Ok(Smart.Pick(hf,"de",hf.ExDe)==hf.ExDe,"smart example: nothing forgotten, own example");
+      Store.WriteStudy("{\"rec\":{\"der aufwand|effort, expense|#de\":{\"i\":0,\"e\":2.5,\"s\":0,\"r\":1,\"l\":0,\"d\":1}}}"); string p1=Smart.Pick(hf,"de",hf.ExDe); Ok(p1.Contains("Aufwand")&&p1.Contains("Haftung"),"smart example uses the forgotten word: "+p1);
+      Ok(Store.Cards.All(c=>Smart.Pick(c,"de",c.ExDe)!=null&&Smart.Pick(c,"en",c.ExEn)!=null),"smart example for every card"); File.Delete(Store.StudyFile); }
     Ok(Store.Cards.Count==459&&Store.Cards.All(c=>c.Level!=""),"459 cards: "+Store.Cards.Count);
     var seen=new Dictionary<string,int>(); string last=""; bool rep=false; for(int i=0;i<200;i++){var c=Store.Next(); if(c.Key==last)rep=true; last=c.Key; int n; seen.TryGetValue(c.Key,out n); seen[c.Key]=n+1;}
     Ok(seen.Count<=22&&!rep,"pool stays small, no direct repeats: "+seen.Count);

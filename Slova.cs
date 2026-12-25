@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.6.2.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -818,7 +818,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (GlassOpen) { glass.Shut(); return; }
         v.Fx.Kill(); hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
         if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
-        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card); if (coach == 1) popped = true;
+        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card, Store.Get("lang", "both") != "en" && exD != "" ? exD : exE); if (coach == 1) popped = true;
     }
     bool popped;
     public void GlassClosed() { if (popped) { popped = false; if (coach == 1) Lead(2); } glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
@@ -864,9 +864,10 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     int Interval { get { int n; return int.TryParse(Store.Get("interval", "60"), out n) && n >= 5 ? n : 60; } }
     bool Both { get { return Store.Get("lang", "both") == "both"; } }
 
+    string exD = "", exE = "";
     void Go(bool fwd)
     {
-        var c = fwd ? Store.Next() : Store.Prev(); card = c; exEn = Store.Get("lang", "both") == "en" || (Both && rnd.Next(2) == 0);
+        var c = fwd ? Store.Next() : Store.Prev(); card = c; exD = Smart.Pick(c, "de", c.ExDe); exE = Smart.Pick(c, "en", c.ExEn); exEn = Store.Get("lang", "both") == "en" || (Both && rnd.Next(2) == 0);
         due = DateTime.UtcNow.AddSeconds(Interval);
         foreach (var v in views.Values) { v.Sig = ""; v.Fade = 255; v.Dir = fwd ? 1 : -1; if (hover == null) { v.Off = rnd.NextDouble(); v.Dy = rnd.Next(-2, 3); } }
         if (hover != null) hoverTicks = 100;
@@ -975,12 +976,12 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         float big = 14.5f * S, small = 12 * S; var l = new List<Block>(); bool ex = style != "words" && Store.On("example", true);
         if (style == "two" && de != "" && en != "")
         {
-            bool g = ex && card.ExDe != "";
-            l.Add(Blk(de, C1, big, true, g ? card.ExDe : ru, C2, small, exCap * S));
+            bool g = ex && exD != "";
+            l.Add(Blk(de, C1, big, true, g ? exD : ru, C2, small, exCap * S));
             l.Add(Blk(en, C1, big, true, g ? ru : "", C2, small, 230 * S)); return l;
         }
-        if (de != "") l.Add(Blk(de, C1, big, true, ex ? card.ExDe : "", C2, small, 230 * S));
-        if (en != "") l.Add(Blk(en, C1, big, true, ex ? card.ExEn : "", C2, small, 230 * S));
+        if (de != "") l.Add(Blk(de, C1, big, true, ex ? exD : "", C2, small, 230 * S));
+        if (en != "") l.Add(Blk(en, C1, big, true, ex ? exE : "", C2, small, 230 * S));
         if (ru != "") l.Add(Blk(ru, C2, 14 * S, false, "", C2, small, 0));
         return l;
     }
@@ -1071,7 +1072,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         float head = w1 + w2 + (both ? 2 * sep + S : 0), headH = Math.Max(W1.Count, W2.Count) * big * 1.32f;
         int seen; int.TryParse(Store.Get("hints2", "0"), out seen); string last = note != "" ? note : card.Known ? "Уже знаю" : FormsOf(card);
         if (title != null) last = foot; else if (note == "" && seen < 6) { last = "Клик: карточка, правая кнопка: дальше"; if (!v.Tip.Shown_) Store.Set("hints2", (seen + 1).ToString()); }
-        string ex = Store.Get("lang", "both") != "en" && card.ExDe != "" ? card.ExDe : card.ExEn; if (title != null) ex = "";
+        string ex = Store.Get("lang", "both") != "en" && exD != "" ? exD : exE; if (title != null) ex = "";
         float max = Math.Max(head, 330 * S);
         var rows = new List<Tuple<string, float, bool, Color, float>>();
         Action<string, float, bool, Color, float> add = (t, px, b, c, top) => { if (string.IsNullOrEmpty(t)) return; bool f = true; foreach (var q in Paint_.Wrap(t, px * S, b, max)) { rows.Add(Tuple.Create(q, px * S, b, c, f ? top * S : 0f)); f = false; } };
@@ -1626,11 +1627,47 @@ static class Web
             try { c.BeginInvoke((Action)(() => post(o))); } catch (InvalidOperationException) { }
         });
     }
-    public static string Page() { return Text("index.html").Replace("/*INFO*/\"\"", Study.J.Serialize(Text("info.txt").Replace("\r", ""))).Replace("/*EXA*/\"\"", Study.J.Serialize(Text("ex.txt").Replace("\r", ""))); }
+    public static string Page() { return Text("index.html").Replace("/*INFO*/\"\"", Study.J.Serialize(Text("info.txt").Replace("\r", ""))).Replace("/*SENT*/\"\"", Study.J.Serialize(Text("sent.txt").Replace("\r", ""))).Replace("/*EXA*/\"\"", Study.J.Serialize(Text("ex.txt").Replace("\r", ""))); }
     // Страница стеклянных карточек берёт правила повторения из большого окна, чтобы они были одни и те же
     public static string GlassPage()
     {
         var h = Page(); int a = h.IndexOf("/*CORE*/") + 8, b = h.IndexOf("/*END*/"); return Text("glass.html").Replace("/*SHARED*/", h.Substring(a, b - a));
+    }
+}
+
+// Пример для слова на панели: по возможности с другим словом, которое уже попадалось и помнится плохо. Те же правила, что на странице
+static class Smart
+{
+    class S { public string T; public int[] W; }
+    static Dictionary<string, List<S>> by; static string[] keys; static Dictionary<string, object> rec; static DateTime stamp; static readonly Dictionary<string, int> seen = new Dictionary<string, int>(); static int tick;
+    static void Load()
+    {
+        by = new Dictionary<string, List<S>>(); var L = Web.Text("sent.txt").Replace("\r", "").Split('\n'); keys = L[0].Split('\t');
+        foreach (var l in L.Skip(1)) { var p = l.Split('|'); if (p.Length != 4) continue; var s = new S { T = p[1], W = p[3].Split(';').Select(x => int.Parse(x.Split(':')[0])).ToArray() }; foreach (var i in s.W) { List<S> q; string k = p[0] + keys[i]; if (!by.TryGetValue(k, out q)) by[k] = q = new List<S>(); q.Add(s); } }
+    }
+    static void Study_()
+    {
+        var f = new FileInfo(Store.StudyFile); if (!f.Exists) { rec = null; return; } if (rec != null && f.LastWriteTimeUtc == stamp) return; stamp = f.LastWriteTimeUtc;
+        var d = Study.J.DeserializeObject(Store.ReadStudy()) as Dictionary<string, object>; object r; rec = d != null && d.TryGetValue("rec", out r) ? r as Dictionary<string, object> : null;
+    }
+    public static double Weak(Dictionary<string, object> r)
+    {
+        Func<string, double> n = k => { object v; return r.TryGetValue(k, out v) && v != null ? Convert.ToDouble(v, CultureInfo.InvariantCulture) : 0; };
+        if (n("r") == 0 || n("i") >= 21 && n("s") >= 0) return 0; double w = n("s") == 0 ? 2.5 : n("s") < 0 ? 3 : n("s") == 1 ? 1.2 : 0; w += Math.Min(n("l"), 4) * 0.7; if (n("e") < 2.35) w += 0.6; if (n("i") >= 8) w *= 0.5; return w >= 0.7 ? w : 0;
+    }
+    public static string Pick(Card c, string lang, string own)
+    {
+        try
+        {
+            if (by == null) Load(); Study_(); List<S> q; if (rec == null || !by.TryGetValue(lang + c.Key, out q)) return own; string best = own; double top = 0; tick++;
+            foreach (var s in q)
+            {
+                if (s.T.Length > 64) continue; double v = 0; foreach (var i in s.W) { object r; if (keys[i] != c.Key && rec.TryGetValue(keys[i] + "#" + lang, out r) && r is Dictionary<string, object>) v += Weak((Dictionary<string, object>)r); }
+                int t; if (v > 0 && seen.TryGetValue(s.T, out t)) v -= 1.6 / (1 + (tick - t) / 12.0); if (v > top) { top = v; best = s.T; }
+            }
+            if (top > 0) seen[best] = tick; return best;
+        }
+        catch (Exception) { return own; }
     }
 }
 
@@ -1664,7 +1701,7 @@ class Glass : Form
         }
         catch (Exception) { dead = true; if (Open) { Open = false; Hide(); app.OpenStudy(); } }
     }
-    public void Pop(Mon m, Rectangle word, Card card)
+    public void Pop(Mon m, Rectangle word, Card card, string ex)
     {
         if (dead) { app.OpenStudy(); return; }
         float S = m.S; scale = S; int w = (int)(560 * S), h = (int)(740 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
@@ -1678,7 +1715,7 @@ class Glass : Form
         catch (Exception) { }
         Native.SetWindowPos(Handle, (IntPtr)(-1), x, y, w, h, 0x10); if (!Visible) Show();
         Open = true; born = DateTime.UtcNow; Activate(); Native.SetForegroundWindow(Handle); web.Focus();
-        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key; o["coach"] = app.Coach;
+        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key; o["ex"] = ex; o["coach"] = app.Coach;
         if (ready) Post(o); else wait = o;
     }
     // Снимок под стеклом: область от окна до слова
