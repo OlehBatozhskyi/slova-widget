@@ -85,6 +85,7 @@ jobs:
           ./build.ps1
           New-Item -ItemType Directory old | Out-Null; Move-Item Slova.exe old/Slova.exe
           "before: $((Get-Item old/Slova.exe).VersionInfo.FileVersion)"
+          if ($env:GITHUB_REF -like 'refs/tags/*') { Start-Sleep 90 }   # GitHub не сразу показывает новый файл выпуска
           Start-Process (Resolve-Path old/Slova.exe); Start-Sleep 50
           $got = (Get-Item old/Slova.exe).VersionInfo.FileVersion; $run = @(Get-Process Slova -ErrorAction SilentlyContinue).Count
           Get-Content "$env:APPDATA\SlovaWidget\update.log" -ErrorAction SilentlyContinue -Encoding utf8

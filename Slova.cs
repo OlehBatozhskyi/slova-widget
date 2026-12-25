@@ -673,7 +673,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     {
         if (upd != 0)
         {
-            int u = upd; upd = 0; checking = false;
+            int u = upd; upd = 0; checking = false; if (u == 3) nextCheck = DateTime.UtcNow.AddMinutes(10); // сеть или GitHub подвели: пробуем снова скоро
             if (u == 1) { restart = true; if (study != null) Notice("Обновление готово. Оно включится, когда закроешь это окно."); }
             else if (updLoud) Notice(u == 2 ? "У тебя последняя версия." : "Не удалось обновиться: " + updErr);
             updLoud = false;
