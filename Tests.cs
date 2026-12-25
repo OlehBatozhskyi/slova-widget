@@ -31,18 +31,21 @@ static class Tests {
   if(a.Length>0&&a[0]=="draw"){ Sheet(); return true; }
   if(a.Length>0&&a[0]=="add"){ Store.Init(); Application.Run(new AddForm()); return true; }
   if(a.Length>0&&a[0]=="imp"){ Store.Init(); Application.Run(new ImportForm(Anki.Read(a[1]))); return true; }
+  if(a.Length>0&&a[0]=="neten"){ foreach(var w in a.Skip(1)) try{ Console.WriteLine("en "+w+" => "+Dict.EnglishInfo(w).Replace("\n"," ## ")); }catch(Exception e){ Console.WriteLine("en "+w+" => "+e.Message); } return true; }
   if(a.Length>0&&a[0]=="net"){ foreach(var w in a.Skip(1)){ var sw=System.Diagnostics.Stopwatch.StartNew(); try{ var r=Dict.Find(w); foreach(var x in r) Console.WriteLine("dict "+w+" => "+x["de"]+" | "+x["en"]+" | "+x["ru"]+" | "+x["exDe"]+" ["+x["src"]+" "+x["from"]+"] "+sw.ElapsedMilliseconds+" ms"); if(r.Count==0) Console.WriteLine("dict "+w+" => nothing, similar: "+string.Join(",",Dict.Similar(w))); }catch(Exception e){ Console.WriteLine("dict "+w+" => "+e.GetType().Name+" "+e.Message); } } return true; }
   if(a.Length>0&&a[0]=="unit"){
     Store.Dir=Path.Combine(Path.GetTempPath(),"sl"+DateTime.Now.Ticks); Store.Init(); Store.Set("levels","A1,A2,B1,B2,C1,C2");
     { var hf=Store.Cards.First(c=>c.De=="die Haftung"); Ok(Smart.Pick(hf,"de",hf.ExDe)==hf.ExDe,"smart example: nothing forgotten, own example");
       Store.WriteStudy("{\"rec\":{\"der aufwand|effort, expense|#de\":{\"i\":0,\"e\":2.5,\"s\":0,\"r\":1,\"l\":0,\"d\":1}}}"); string p1=Smart.Pick(hf,"de",hf.ExDe); Ok(p1.Contains("Aufwand")&&p1.Contains("Haftung"),"smart example uses the forgotten word: "+p1);
       Ok(Store.Cards.All(c=>Smart.Pick(c,"de",c.ExDe)!=null&&Smart.Pick(c,"en",c.ExEn)!=null),"smart example for every card"); File.Delete(Store.StudyFile); }
-    Ok(Store.Cards.Count==756&&Store.Cards.All(c=>c.Level!=""),"756 cards: "+Store.Cards.Count);
+    Ok(Store.Cards.Count==1016&&Store.Cards.All(c=>c.Level!=""),"1016 cards: "+Store.Cards.Count);
     var seen=new Dictionary<string,int>(); string last=""; bool rep=false; for(int i=0;i<200;i++){var c=Store.Next(); if(c.Key==last)rep=true; last=c.Key; int n; seen.TryGetValue(c.Key,out n); seen[c.Key]=n+1;}
     Ok(seen.Count<=22&&!rep,"pool stays small, no direct repeats: "+seen.Count);
     var k=Store.Next(); Store.ToggleKnown(k); int kn=0; for(int i=0;i<300;i++) if(Store.Next()==k)kn++; Ok(k.Known,"known; shown again "+kn+"/300");
-    for(int i=0;i<50000;i++)Store.Next(); Ok(Store.Cards.All(c=>c.Known),"all get learned eventually");
-    Ok(Store.AddOwn(new[]{new Card{De="der Test|x",En="test",Ru="тест"}})==1&&Store.Cards.Any(c=>c.Own&&c.De=="der Test/x"),"add own"); Ok(Store.Cards.Count(c=>c.Known)==756,"progress survives reload");
+    for(int i=0;i<70000;i++)Store.Next(); Ok(Store.Cards.All(c=>c.Known),"all get learned eventually");
+    { var pe=Dict.ParseEnglish("===Pronunciation===\n* {{IPA|en|/ɪmˈpɹuːv/|a=UK}}\n* {{IPA|en|/ɪmˈpruv/|a=GA}}\n===Noun===\n{{trans-top|thing}}\n* Russian: {{t+|ru|вещь|f}}\n{{trans-bottom}}\n===Verb===\n{{en-verb}}\n# {{lb|en|transitive}} To make [[good|better]].\n#: {{syn|en|better|enhance|Thesaurus:x|q=a}}\n{{trans-top|to make something [[better]]}}\n* Russian: {{t+|ru|улучша́ть|impf}}, {{t+|ru|улу́чшить|pf}}\n* German: {{t+|de|verbessern}}\n{{trans-bottom}}",true); Ok(pe=="ipa\tбрит.\t/ɪmˈpɹuːv/\nipa\tамер.\t/ɪmˈpruv/\nru\tVerb\tto make something better\tулучшать, улучшить\nsyn\tbetter\nsyn\tenhance","english article: "+pe); }
+    { var cn=Store.Cards.First(c=>c.En=="if necessary"); Ok(cn.Level=="C1"&&cn.LevelEn=="B1","own english level"); Store.Set("lang","en"); Store.Set("levelsEn","A2"); var seenL=Enumerable.Range(0,60).Select(i=>Store.Next()).ToList(); Ok(seenL.All(c=>(c.LevelEn!=""?c.LevelEn:c.Level)=="A2"&&c.En!=""),"english by its level"); Store.Set("lang","both"); Store.Set("levelsEn","A2,B1"); }
+    Ok(Store.AddOwn(new[]{new Card{De="der Test|x",En="test",Ru="тест"}})==1&&Store.Cards.Any(c=>c.Own&&c.De=="der Test/x"),"add own"); Ok(Store.Cards.Count(c=>c.Known)==1016,"progress survives reload");
     var t=Path.Combine(Store.Dir,"a.txt"); File.WriteAllText(t,"#separator:tab\n#html:true\n#deck column:1\n#tags column:5\nMeine\tdie <b>Tür</b>[sound:x.mp3]\tдверь\t\"Die T&uuml;r ist\nnicht \"\"offen\"\" und klemmt.\"\ttag1\nMeine\tder Tisch\tстол\t\tt\n");
     var r=Anki.Read(t); var g=Anki.Guess(r); Ok(r.Count==2&&string.Join(",",g)=="1,3,4","anki guess "+string.Join(",",g)); var m=Anki.Make(r,g); Ok(m[0].De=="die Tür"&&m[0].ExDe=="Die Tür ist nicht \"offen\" und klemmt.","anki clean: "+m[0].ToLine());
     File.WriteAllText(t,"apple;яблоко\nto go;идти\n"); r=Anki.Read(t); Ok(string.Join(",",Anki.Guess(r))=="2,3","anki english deck");
@@ -52,7 +55,7 @@ static class Tests {
     var rl=Updater.Parse(js); Ok(rl.V==new Version(9,2,0,0)&&rl.V>Updater.Current&&rl.Sha=="ab","release parse"); th=false; try{Updater.Parse(js.Replace("sha256:AB","x"));}catch{th=true;} Ok(th,"no checksum, no update");
     var ex=Path.Combine(Store.Dir,"q.exe"); File.WriteAllText(ex,"old"); Updater.Swap(ex,new byte[]{65}); Ok(File.ReadAllText(ex)=="A"&&File.ReadAllText(ex+".old")=="old","swap");
     File.AppendAllText(Store.BaseFile,"die Probe | rehearsal | репетиция\r\n"); Store.Init(); Ok(Store.Cards.Any(c=>c.De=="die Probe"),"edited list is kept");
-    File.WriteAllText(Store.BaseFile,"x | y | z"); Store.Set("baseHash",Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z"))); Store.Init(); Ok(Store.Cards.Count(c=>!c.Own)==756,"untouched list is refreshed");
+    File.WriteAllText(Store.BaseFile,"x | y | z"); Store.Set("baseHash",Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z"))); Store.Init(); Ok(Store.Cards.Count(c=>!c.Own)==1016,"untouched list is refreshed");
     Store.Set("levels","C2"); bool only=true; for(int q=0;q<120;q++) only&=Store.Next().Level=="C2"; Ok(only||Store.Cards.Any(c=>c.Own),"level filter"); Store.Set("levels","A1,A2,B1,B2,C1,C2");
     var bl=File.ReadAllLines(Store.BaseFile).Where(l=>!l.StartsWith("der Mut ")&&!l.StartsWith("die Chuzpe ")).ToArray(); File.WriteAllLines(Store.BaseFile,bl); Store.Init(); Ok(Store.Cards.All(c=>c.De!="der Mut"&&c.De!="die Chuzpe"),"deleted words stay deleted");
     File.Delete(Path.Combine(Store.Dir,"base-keys.txt")); File.WriteAllText(Store.BaseFile,"der Kunde | customer | клиент\r\n"); Store.Init(); Ok(Store.Cards.Any(c=>c.De=="die Chuzpe")&&Store.Cards.All(c=>c.De!="der Mut")&&Store.Cards.First(c=>c.De=="der Kunde").Level=="A2","edited old list gets the new words and levels"); File.Delete(Store.BaseFile); Store.Init();

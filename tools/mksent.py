@@ -15,8 +15,10 @@ for i,x in enumerate(X):
     add('de',x[1],x[3],i); add('en',x[2],x[3],i)
     for src in (inf[x[0]][6] if x[0] in inf else '',x[4]):
         for p in src.split(' / '):
-            if ' = ' in p: a,b=p.split(' = ',1); add('de',a,b,i)
-for q in [*open('dense.txt'),*open('dense2.txt')]:
+            q=p.split(' = ')
+            if len(q)==2: add('de',q[0],q[1],i)
+            if len(q)==3: add('de',q[0],q[2],i); add('en',q[1],q[2],i)
+for q in [*open('dense.txt'),*open('dense2.txt'),*open('dense5.txt')]:
     d,e,r=q.rstrip('\n').split(' = '); add('de',d,r); add('en',e,r)
 for q in [*open('dense3.txt'),*open('dense4.txt')]:
     d,r=q.rstrip('\n').split(' = '); add('de',d,r)
@@ -34,6 +36,8 @@ for (l,t),(ru,m) in S.items():
     for i,js in aff.items():
         for j in js:
             if j in m and i not in m: m[i]=set(m[j])
+en=collections.defaultdict(set); [en[b].update(m) for (l,t),(r,m) in S.items() if l=='en' for b in m]
+A=[i for i,c in enumerate(W) if (c[9] or c[5]) in('A1','A2','B1') and c[6]!='f']; print('EN basic',len(A),'median neighbours',sorted(len(en[i]) for i in A)[len(A)//2],'few',[W[i][1] for i in A if len(en[i])<3][:40])
 keys=[(c[0]+'|'+c[1]+'|'+('' if c[0] or c[1] else c[2])).lower() for c in W]
 with open('sent.txt','w') as f:
     f.write('\t'.join(keys)+'\n')

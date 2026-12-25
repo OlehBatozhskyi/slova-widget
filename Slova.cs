@@ -85,20 +85,20 @@ static class Native
 
 class Card
 {
-    public string De = "", En = "", Ru = "", ExDe = "", ExEn = "", Level = "", Kind = "", Family = "", Note = "";
+    public string De = "", En = "", Ru = "", ExDe = "", ExEn = "", Level = "", Kind = "", Family = "", Note = "", LevelEn = "";
     public bool Own, Known, Active;
     public int Shows;
     public string Key { get { return (De + "|" + En + "|" + (De == "" && En == "" ? Ru : "")).ToLowerInvariant(); } }
     static string C(string s) { return (s ?? "").Replace("|", "/").Replace("\r", " ").Replace("\n", " ").Trim(); }
-    public string ToLine() { var a = string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn)); return Level == "" ? a : string.Join(" | ", a, C(Level), C(Kind), C(Family), C(Note)); }
-    public void Tags(Card c) { Level = c.Level; Kind = c.Kind; Family = c.Family; Note = c.Note; }
+    public string ToLine() { var a = string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn)); return Level == "" ? a : string.Join(" | ", a, C(Level), C(Kind), C(Family), C(Note), C(LevelEn)); }
+    public void Tags(Card c) { Level = c.Level; Kind = c.Kind; Family = c.Family; Note = c.Note; LevelEn = c.LevelEn; }
     public static Card Parse(string line)
     {
         line = line.Trim().TrimStart('\uFEFF');
         if (line == "" || line[0] == '#') return null;
         var p = line.Split('|').Select(x => x.Trim()).ToArray();
         Func<int, string> g = i => i < p.Length ? p[i] : "";
-        var c = new Card { De = g(0), En = g(1), Ru = g(2), ExDe = g(3), ExEn = g(4), Level = g(5), Kind = g(6), Family = g(7), Note = g(8) };
+        var c = new Card { De = g(0), En = g(1), Ru = g(2), ExDe = g(3), ExEn = g(4), Level = g(5), Kind = g(6), Family = g(7), Note = g(8), LevelEn = g(9) };
         return c.De == "" && c.En == "" ? null : c;
     }
 }
@@ -204,8 +204,9 @@ static class Store
             .Select(c => c.Key + "\t" + c.Shows + "\t" + (c.Known ? 1 : 0) + "\t" + (c.Active ? 1 : 0)).ToArray(), Utf));
     }
 
-    static bool Fits(Card c) { return c.Level == "" || (("," + Get("levels", "B2,C1,C2") + ",").Contains("," + c.Level + ",") && ("," + Get("kinds", "w,e,f") + ",").Contains("," + (c.Kind == "" ? "w" : c.Kind) + ",")); }
-    static bool Usable(Card c) { if (!Fits(c)) return false; var l = Get("lang", "both"); return l == "de" ? c.De != "" : l == "en" ? c.En != "" : true; }
+    // У немецкого и английского свои уровни
+    static bool Fits(Card c, bool en) { return c.Level == "" || (("," + (en ? Get("levelsEn", "A2,B1") : Get("levels", "B2,C1,C2")) + ",").Contains("," + (en && c.LevelEn != "" ? c.LevelEn : c.Level) + ",") && ("," + Get("kinds", "w,e,f") + ",").Contains("," + (c.Kind == "" ? "w" : c.Kind) + ",")); }
+    static bool Usable(Card c) { var l = Get("lang", "both"); return l != "en" && c.De != "" && Fits(c, false) || l != "de" && c.En != "" && Fits(c, true) || c.Level == "" && l == "both"; }
 
     // В работе держим 20 слов: так они успевают повториться. Знакомые уходят, на их место приходят новые.
     public static Card Next()
@@ -761,7 +762,7 @@ class App : ApplicationContext
     public App()
     {
         Store.Init(); Gaps.Start(); Backdrop.Tone(Store.Get("tint", "none"));
-        if (Store.Fresh) { Store.Set("hello", "0"); Store.Set("levels", "A1,A2"); greet = DateTime.UtcNow.AddSeconds(2.5); }
+        if (Store.Fresh) { Store.Set("hello", "0"); Store.Set("levels", "A1,A2"); Store.Set("levelsEn", "A1,A2"); greet = DateTime.UtcNow.AddSeconds(2.5); }
         tray.Icon = MakeIcon(); tray.Text = "Слова на панели задач"; tray.Visible = true;
         tray.ContextMenuStrip = new ContextMenuStrip(); tray.ContextMenuStrip.Opening += (s, e) => { BuildMenu(); e.Cancel = false; };
         tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) OpenStudy(); };
@@ -848,12 +849,12 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     public void SetOpt(string key, string val)
     {
         if (key == "autostart") { Autostart = val == "1"; return; }
-        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|levels|kinds|theme|tint)$")) return;
-        if (key == "levels" && !Regex.IsMatch(val, "^[ABC][12](,[ABC][12])*$") || key == "kinds" && !Regex.IsMatch(val, "^[wef](,[wef])*$")) return;
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|levels|levelsEn|kinds|theme|tint)$")) return;
+        if ((key == "levels" || key == "levelsEn") && !Regex.IsMatch(val, "^[ABC][12](,[ABC][12])*$") || key == "kinds" && !Regex.IsMatch(val, "^[wef](,[wef])*$")) return;
         if (key == "theme" && !Regex.IsMatch(val, "^(auto|dark|light)$") || key == "tint" && !Regex.IsMatch(val, "^(none|sky|violet|rose|amber|mint|graphite)$")) return;
         if (key == "theme" || key == "tint") { Store.Set(key, val); Backdrop.Tone(Store.Get("tint", "none")); if (study != null) study.Theme(); return; }
         if (key.StartsWith("pos:") && val != "L" && val != "R") return;
-        Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang" || key == "levels" || key == "kinds") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
+        Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang" || key == "levels" || key == "levelsEn" || key == "kinds") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
     }
     public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) }, { "pos", Store.Get("pos:" + m.Id, "R").Substring(0, 1) } }).ToArray(); }
     public bool AutoRun { get { return Autostart; } }
@@ -1358,6 +1359,34 @@ static class Dict
         string ru = Join(all("ru").Select(x => x.Groups[1].Value), 3); bool verb = asVerb || Regex.IsMatch(s, "^===+Verb===+", RegexOptions.Multiline) && !Regex.IsMatch(s.Substring(0, Math.Max(0, s.IndexOf("===Verb"))), "^===+(Noun|Adjective)===+", RegexOptions.Multiline);
         if (ru == "" && d == "") return null; if (ru == "") { ru = Machine(q, "en", "ru"); kind = "mix"; } if (d == "") d = Machine(q, "en", "de"); if (ru == "" && d == "") return null; return R(d, (verb ? "to " : "") + q, ru, "", kind, deep > 0 ? "form" : "");
     }
+    // Английское слово целиком: произношение, значения с русскими переводами, синонимы. Строки вида «вид, табуляция, данные»
+    public static string EnglishInfo(string w)
+    {
+        bool verb = w.StartsWith("to "); string q = Regex.Replace(w, "^(to|the|an?)\\s+", ""), s = Section(Page("en", q), "^==English==\\s*$");
+        if (s == "" && q.Contains(" ")) { q = q.StartsWith("be ") ? q.Substring(3) : verb ? q.Split(' ')[0] : q; s = Section(Page("en", q), "^==English==\\s*$"); if (q == "be") return ""; }
+        if (s == "") return ""; if (Regex.IsMatch(s, "translation subpage|see translation")) try { s += "\n" + Section(Page("en", q + "/translations"), "^==English==\\s*$"); } catch (WebException) { }
+        return ParseEnglish(s, verb);
+    }
+    public static string ParseEnglish(string s, bool verb)
+    {
+        var o = new List<string>(); var ipa = new List<string[]>();
+        foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US)\\b") ? "амер." : a == "" ? "" : "?", t }); }
+        var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "") ?? ipa.FirstOrDefault();
+        if (uk != null && us != null && uk[1] == us[1] || uk == null && us == null) { if (any != null) o.Add("ipa\t\t" + (uk ?? any)[1]); } else { if (uk != null) o.Add("ipa\tбрит.\t" + uk[1]); if (us != null) o.Add("ipa\tамер.\t" + us[1]); }
+        string pos = "", gloss = null; var ru = new List<string[]>(); var syn = new List<string>(); var def = new List<string>();
+        foreach (var l in s.Split('\n'))
+        {
+            var hd = Regex.Match(l, "^(===+)\\s*([^=]+?)\\s*===+\\s*$"); if (hd.Success) { if (Regex.IsMatch(hd.Groups[2].Value, "^(Noun|Verb|Adjective|Adverb|Preposition|Conjunction|Pronoun|Interjection|Phrase|Prepositional phrase|Determiner|Particle)$")) pos = hd.Groups[2].Value; gloss = null; continue; }
+            var tt = Regex.Match(l, "^\\{\\{(?:trans-top|trans-top-also)\\|(.*)\\}\\}\\s*$"); if (tt.Success) { gloss = Clean(Regex.Replace(tt.Groups[1].Value, "\\{\\{[a-z]+\\|en\\|([^{}|]*)[^{}]*\\}\\}", "$1").Split('|').FirstOrDefault(x => !Regex.IsMatch(x, "^[a-z0-9]+=")) ?? ""); continue; }
+            if (l.StartsWith("{{trans-bottom")) { gloss = null; continue; }
+            if (gloss != null && Regex.IsMatch(l, "^\\*\\s*Russian:")) { var t = Join(Regex.Matches(l, "\\{\\{tt?\\+?\\|ru\\|([^|}]+)").Cast<Match>().Select(x => x.Groups[1].Value), 3); if (t != "" && !ru.Any(x => x[0] == pos && x[2] == t)) ru.Add(new[] { pos, gloss.Length > 90 ? gloss.Substring(0, 88) + "…" : gloss, t }); continue; }
+            var sy = Regex.Match(l, "\\{\\{syn(?:onyms)?\\|en\\|([^{}]*)\\}\\}"); if (sy.Success && (!verb || pos == "Verb")) syn.AddRange(sy.Groups[1].Value.Split('|').Where(x => x != "" && !x.Contains("=") && !x.Contains(":")).Select(Clean).Where(x => x.Length > 1 && x.Length < 30));
+            if (Regex.IsMatch(l, "^#\\s") && (!verb || pos == "Verb")) { var t = Clean(l.Substring(1)); if (t.Length > 8 && t.Length < 160) def.Add(t); }
+        }
+        // У глаголов сначала глагольные значения, и только если их нет, остальные
+        var r = verb ? ru.Where(x => x[0] == "Verb").ToList() : ru.Where(x => x[0] != "Verb").ToList(); if (r.Count == 0) r = ru; foreach (var x in r.Take(8)) o.Add("ru\t" + string.Join("\t", x)); if (r.Count == 0) o.AddRange(def.Take(5).Select(x => "def\t" + x)); o.AddRange(syn.Distinct().Take(8).Select(x => "syn\t" + x));
+        return string.Join("\n", o);
+    }
     public static Dictionary<string, object> Russian(string w)
     {
         w = w.ToLowerInvariant(); string s = Page("ru", w); var b = Regex.Match(s, "(?:база|основа)\\s*=\\s*([а-яё-]+)"); if (b.Success && !s.Contains("перев-блок")) { w = b.Groups[1].Value; s = Page("ru", w); }
@@ -1622,7 +1651,7 @@ class Study : Form
     {
         Store.ReloadIfChanged(); object study; try { study = J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
         return new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "hz", Mon.All().Select(m => Pulse.Hz(m.Dev)).ToArray() }, { "fps", new[] { Math.Round(Pulse.Fps), Pulse.Cards } }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
-            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "lvl", c.Level }, { "kind", c.Kind }, { "fam", c.Family }, { "note", c.Note }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } };
+            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "lvl", c.Level }, { "lvlEn", c.LevelEn }, { "kind", c.Kind }, { "fam", c.Family }, { "note", c.Note }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } };
     }
     public static void Learned(Dictionary<string, object> m)
     {
@@ -1717,7 +1746,7 @@ static class Web
         var w = m["word"] as string; if (string.IsNullOrEmpty(w) || w.Length > 80) return;
         ThreadPool.QueueUserWorkItem(_ =>
         {
-            var o = new Dictionary<string, object> { { "t", "wiki" }, { "word", w } }; try { var t = Net.Wiki(w); if (t == "") o["err"] = "none"; else o["text"] = t; } catch (Exception) { o["err"] = "net"; }
+            var o = new Dictionary<string, object> { { "t", "wiki" }, { "word", w } }; try { var t = w.StartsWith("en:") ? Dict.EnglishInfo(w.Substring(3)) : Net.Wiki(w); if (t == "") o["err"] = "none"; else o["text"] = t; } catch (Exception) { o["err"] = "net"; }
             try { c.BeginInvoke((Action)(() => post(o))); } catch (InvalidOperationException) { }
         });
     }

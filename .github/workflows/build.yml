@@ -25,6 +25,7 @@ jobs:
         run: |
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           ./test.exe net gemächlich Haus ging Anträge gift "to forgive" went happiness Schmetterling подозрение счастье книги "Guten Morgen, wie geht es dir" "how much does it cost" "мне нужна помощь" Vereinbarng "sich freuen" beschweren water house run beautiful "to water" Umgebungstemperatur schlau любить быстро красивый "как тебя зовут" "Ich habe keine Ahnung" зеркалоо
+          ./test.exe neten "to improve" "to look forward to" "to get" "to be wrong" advice "to wait for" delay thorough "to advise against" embarrassing "to calm down" remedy "to be about"
       - name: Run on a real desktop
         shell: powershell
         run: |
