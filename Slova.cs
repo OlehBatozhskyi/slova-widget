@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -55,6 +55,10 @@ static class Native
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [StructLayout(LayoutKind.Sequential)] public struct BLUR { public int flags, on; public IntPtr rgn; public int trans; }
+    [DllImport("dwmapi.dll")] public static extern int DwmEnableBlurBehindWindow(IntPtr h, ref BLUR b);
+    [DllImport("dwmapi.dll")] public static extern int DwmFlush();
+    [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int l, int t, int r, int b);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out PT p);
@@ -454,7 +458,7 @@ static class Gaps
 class View
 {
     public Mon M; public Layered Bar = new Layered(), Tip = new Layered();
-    public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy;
+    public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
 }
 
 class App : ApplicationContext
@@ -476,13 +480,24 @@ class App : ApplicationContext
         if (Autostart) Autostart = true; // путь мог поменяться
         Go(true);
         timer.Tick += (s, e) => Tick(); timer.Start();
-if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true; }
+if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift", "0"); } // слово теперь стоит посередине
     }
 
+    Glass glass; DateTime glassUsed; bool GlassOpen { get { return glass != null && glass.Open; } }
+    void MakeGlass() { if (glass == null || glass.IsDisposed) { glass = new Glass(this); glass.Prepare(); } }
+    async void OpenGlass(View v)
+    {
+        if (GlassOpen) { glass.Shut(); return; }
+        v.Tip.Vanish(); v.Tip.Tag = null; hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
+        if (study != null) { study.Close(); await System.Threading.Tasks.Task.Delay(350); }
+        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card);
+    }
+    public void GlassClosed() { glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
+    public bool Idle { get { return hover == null && study == null && !GlassOpen; } }
     Study study; volatile bool wantOpen;
     public bool Light { get { return light; } }
     public void AskOpen() { wantOpen = true; }
-    void OpenStudy()
+    public void OpenStudy()
     {
         if (study == null || study.IsDisposed) { study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => study = null; study.Show(); }
         if (study.WindowState == FormWindowState.Minimized) study.WindowState = FormWindowState.Normal;
@@ -492,7 +507,7 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
     public void SetOpt(string key, string val)
     {
         if (key == "autostart") { Autostart = val == "1"; return; }
-        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|autoupdate|mon:.+)$")) return;
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+)$")) return;
         Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
     }
     public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) } }).ToArray(); }
@@ -529,22 +544,28 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
             updLoud = false;
         }
         if (wantOpen) { wantOpen = false; OpenStudy(); }
-        if (restart && !modal && hover == null && study == null) { Relaunch = true; Quit(); return; }
+        if (restart && !modal && Idle) { Relaunch = true; Quit(); return; }
         if (!restart && DateTime.UtcNow >= nextCheck) { nextCheck = DateTime.UtcNow.AddHours(6); if (Store.On("autoupdate", true)) CheckUpdate(false); }
     }
-    void Quit() { if (study != null) study.Close(); timer.Stop(); tray.Visible = false; ExitThread(); }
+    void Quit() { if (study != null) study.Close(); if (glass != null) glass.Dispose(); timer.Stop(); tray.Visible = false; ExitThread(); }
 
     void Tick()
     {
         tick++; UpdateTick(); if (Relaunch) return;
         foreach (var v in views.Values) if (v.Fade < 255 && v.Bar.Shown_) { v.Fade = Math.Min(255, v.Fade + 40); v.Bar.Push((byte)v.Fade); }
-        if (hover == null && !modal && DateTime.UtcNow >= due) { note = ""; Go(true); }
+        if (hover == null && !modal && !GlassOpen && DateTime.UtcNow >= due) { note = ""; Go(true); }
         if (tick % 5 == 0) Layout_();
         foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
         Native.PT p; Native.GetCursorPos(out p);
         var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
         if (h != hover) { if (hover != null) { hover.Tip.Vanish(); hover.Tip.Tag = null; note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
-        if (hover != null && ++hoverTicks > 3) ShowTip(hover);
+        if (hover != null)
+        {
+            if (++hoverTicks == 2 && glass == null) MakeGlass(); // готовим карточки заранее, чтобы по клику открылись сразу
+            glassUsed = DateTime.UtcNow;
+            if (hoverTicks > 8 && Store.On("tip", true) && !GlassOpen) ShowTip(hover);
+        }
+        if (glass != null) { glass.Watch(); if (!glass.Open && DateTime.UtcNow - glassUsed > TimeSpan.FromMinutes(10)) { glass.Dispose(); glass = null; } }
     }
 
     static bool Under(IntPtr me, IntPtr bar)
@@ -571,7 +592,7 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
             if (!views.TryGetValue(m.Id, out v))
             {
                 v = views[m.Id] = new View();
-                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) { note = ""; Go(true); } else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
+                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) OpenGlass(v); else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
                 v.Bar.Wheel = d => { note = ""; Go(d < 0); };
             }
             v.M = m;
@@ -640,7 +661,7 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
             if (own || hover == v) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), 8 * S))
                 using (var br = new SolidBrush(own ? (light ? Color.FromArgb(240, 243, 243, 243) : Color.FromArgb(240, 32, 32, 32)) : light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255)))
                 using (var pen = new Pen(Text(light ? 18 : 20))) { g.FillPath(br, p); g.DrawPath(pen, p); }
-            float dy = Store.On("drift", true) && !own ? v.Dy * S * 0.7f : 0, x0 = pad;
+            float dy = Store.On("drift", false) && !own ? v.Dy * S * 0.7f : 0, x0 = pad;
             for (int i = 0; i < bl.Count; i++)
             {
                 var k = bl[i];
@@ -654,10 +675,10 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
             }
         }
         int slack = Math.Max(0, gap.Width - (int)(8 * S) - W);
-        int x = own ? gap.Right - W - (Store.On("drift", true) ? (int)(v.Off * 30 * S) : 0) : gap.X + (int)(4 * S) + (Store.On("drift", true) ? (int)(slack * v.Off) : slack / 2);
+        int x = own ? gap.Right - W - (Store.On("drift", false) ? (int)(v.Off * 30 * S) : 0) : gap.X + (int)(4 * S) + (Store.On("drift", false) ? (int)(slack * v.Off) : Middle(v, gap, W, S) - gap.X - (int)(4 * S));
         var gk = gap.ToString(); bool same = v.Key == card.Key && v.GapKey == gk && v.Bar.Shown_;
         if (same) x = v.Bar.Box.X + (v.Bar.Box.Width - W) / 2; // та же карточка: надпись не прыгает
-        else if (hover == v && v.Bar.Shown_)
+        else if (hover == v && v.Bar.Shown_ && Store.On("drift", false))
         { // пока листаешь мышью, надпись остаётся под курсором
             Native.PT p; Native.GetCursorPos(out p); x = v.Bar.Box.X; if (p.X < x + 4 || p.X > x + W - 4) x = p.X - W / 2;
         }
@@ -666,6 +687,12 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
         v.Bar.Put(bmp, x, gap.Y, (byte)v.Fade);
     }
     public const string DefStyle = "two";
+    // Середина свободного места. Мелкие изменения (мигнул значок, сменился язык) надпись не двигают.
+    static int Middle(View v, Rectangle gap, int W, float S)
+    {
+        int c = gap.X + gap.Width / 2; if (v.Mid == 0 || Math.Abs(c - v.Mid) > 24 * S || v.Mid - W / 2 < gap.X || v.Mid - W / 2 + W > gap.Right) v.Mid = c;
+        return v.Mid - W / 2;
+    }
 
     void Known()
     {
@@ -688,7 +715,7 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
         var cols = new[] { col("Немецкий", card.De, card.ExDe), col("Английский", card.En, card.ExEn) }.Where(q => q.Count > 0).ToList();
         var cw = cols.Select(q => q.Max(r => Paint_.Width(r.Item1, r.Item2, r.Item3))).ToList();
         Func<List<Tuple<string, float, bool, Color, float>>, float> ht = q => q.Sum(r => r.Item2 * 1.36f + r.Item5);
-        string[] hint = note != "" ? new[] { note } : new[] { card.Known ? "Уже знаю. Правая кнопка: снова учить" : "Клик: дальше     Правая: знаю     Колёсико: открыть окно" };
+        string[] hint = note != "" ? new[] { note } : new[] { card.Known ? "Уже знаю. Правая кнопка: снова учить" : "Клик: карточки     Колёсико: дальше     Правая: знаю" };
         float inner = Math.Max(cw.Sum() + (cols.Count - 1) * (2 * gapc + S), Paint_.Width(hint[0], 12 * S, false));
         inner = Math.Max(inner, Math.Min(Paint_.Width(card.Ru, 16 * S, true), 320 * S));
         var ru = Paint_.Wrap(card.Ru, 16 * S, true, inner + 1); float top = cols.Count == 0 ? 0 : cols.Max(ht), foot = 36 * S;
@@ -740,7 +767,8 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
         it.Add(Radio("Языки", "lang", "both", "both", "Немецкий и английский", "de", "Только немецкий", "en", "Только английский"));
         it.Add(Radio("Менять слово каждые", "interval", "60", "15", "15 секунд", "30", "30 секунд", "60", "1 минуту", "120", "2 минуты", "300", "5 минут"));
         it.Add(Check("Показывать пример", "example"));
-        it.Add(Check("Сдвигать надпись (защита OLED)", "drift"));
+        it.Add(Check("Карточка при наведении", "tip"));
+        it.Add(Check("Сдвигать надпись (защита OLED)", "drift", false));
         var ms = new ToolStripMenuItem("Экраны"); int n = 1;
         foreach (var m in Mon.All()) ms.DropDownItems.Add(Check("Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : ""), "mon:" + m.Id));
         it.Add(ms);
@@ -753,8 +781,8 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
         it.Add("Выход", null, (s, e) => Quit());
         MenuLook.Apply(tray.ContextMenuStrip, light, Mon.ScaleAtCursor());
     }
-    ToolStripMenuItem Check(string text, string key)
-    { var i = new ToolStripMenuItem(text) { Checked = Store.On(key, true) }; i.Click += (s, e) => { Store.Set(key, Store.On(key, true) ? "0" : "1"); Redo(); }; return i; }
+    ToolStripMenuItem Check(string text, string key, bool def = true)
+    { var i = new ToolStripMenuItem(text) { Checked = Store.On(key, def) }; i.Click += (s, e) => { Store.Set(key, Store.On(key, def) ? "0" : "1"); Redo(); }; return i; }
     ToolStripMenuItem Radio(string text, string key, string def, params string[] o)
     {
         var r = new ToolStripMenuItem(text);
@@ -1010,7 +1038,7 @@ class ImportForm : Dlg
 class Study : Form
 {
     readonly App app; readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2(); bool ready;
-    static readonly System.Web.Script.Serialization.JavaScriptSerializer J = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+    public static readonly System.Web.Script.Serialization.JavaScriptSerializer J = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
     public Study(App a)
     {
         app = a; Text = "Слова"; AutoScaleMode = AutoScaleMode.None; float k = Mon.ScaleAtCursor(); var wa = Screen.FromPoint(Cursor.Position).WorkingArea;
@@ -1042,13 +1070,10 @@ class Study : Form
     {
         try
         {
-            Libs.Loader();
-            var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web"));
-            await web.EnsureCoreWebView2Async(env); var c = web.CoreWebView2;
-            c.Settings.AreDefaultContextMenusEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.IsStatusBarEnabled = false; c.Settings.IsZoomControlEnabled = true; c.Settings.IsGeneralAutofillEnabled = false; c.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            bool first = true; c.NavigationStarting += (s, e) => { if (!first) e.Cancel = true; first = false; }; c.NewWindowRequested += (s, e) => e.Handled = true;
+            await web.EnsureCoreWebView2Async(await Web.Env()); var c = web.CoreWebView2;
+            Web.Lock(c);
             c.WebMessageReceived += (s, e) => { try { Got((Dictionary<string, object>)J.DeserializeObject(e.WebMessageAsJson)); } catch (Exception x) { Toast("Ошибка: " + x.Message); } };
-            using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html")) using (var r = new StreamReader(st, Encoding.UTF8)) c.NavigateToString(r.ReadToEnd());
+            c.NavigateToString(Web.Text("index.html"));
         }
         catch (Exception x)
         {
@@ -1070,22 +1095,30 @@ class Study : Form
         }
         catch (Exception) { return light ? "#005fb8" : "#60cdff"; }
     }
-    public void State(Dictionary<string, object> moved)
+    public void State(Dictionary<string, object> moved) { Post(Build(app, moved)); }
+    public static Dictionary<string, object> Build(App app, Dictionary<string, object> moved)
     {
         Store.ReloadIfChanged(); object study; try { study = J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
-        Post(new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
-            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } });
+        return new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
+            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } };
+    }
+    public static void Learned(Dictionary<string, object> m)
+    {
+        var k = m.ContainsKey("key") ? m["key"] as string : null; var card = Store.Cards.FirstOrDefault(c => c.Key == k);
+        switch ((string)m["cmd"])
+        {
+            case "study": Store.WriteStudy((string)m["data"]); break;
+            case "active": if (card != null && !card.Known) { card.Active = true; Store.SaveProgress(); } break;
+            case "known": if (card != null && card.Known != (bool)m["on"]) Store.ToggleKnown(card); break;
+        }
     }
     void Got(Dictionary<string, object> m)
     {
         Func<string, string> S = k => { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }; Func<string, bool> B = k => { object v; return m.TryGetValue(k, out v) && v is bool && (bool)v; };
-        var card = Store.Cards.FirstOrDefault(c => c.Key == S("key"));
         switch (S("cmd"))
         {
             case "ready": ready = true; State(null); break;
-            case "study": Store.WriteStudy(S("data")); break;
-            case "active": if (card != null && !card.Known) { card.Active = true; Store.SaveProgress(); } break;
-            case "known": if (card != null && card.Known != B("on")) Store.ToggleKnown(card); break;
+            case "study": case "active": case "known": Learned(m); break;
             case "set": app.SetOpt(S("key"), S("val")); break;
             case "reset": Store.ResetKnown(); app.Refresh_(); State(null); break;
             case "import": BeginInvoke((Action)app.Import); break;
@@ -1104,6 +1137,95 @@ class Study : Form
                     var o = new Dictionary<string, object> { { "t", "tr" } }; try { foreach (var n in need) o[n] = Net.Translate(w, from, n); } catch (Exception x) { o["err"] = x.Message; }
                     try { BeginInvoke((Action)(() => Post(o))); } catch (InvalidOperationException) { }
                 }); break;
+        }
+    }
+}
+
+static class Web
+{
+    static System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> env;
+    public static System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> Env()
+    {
+        if (env == null || env.IsFaulted) { Libs.Loader(); env = Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web")); }
+        return env;
+    }
+    public static void Lock(Microsoft.Web.WebView2.Core.CoreWebView2 c)
+    {
+        c.Settings.AreDefaultContextMenusEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.IsStatusBarEnabled = false; c.Settings.IsGeneralAutofillEnabled = false; c.Settings.AreBrowserAcceleratorKeysEnabled = false;
+        bool first = true; c.NavigationStarting += (s, e) => { if (!first) e.Cancel = true; first = false; }; c.NewWindowRequested += (s, e) => e.Handled = true;
+    }
+    public static string Text(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) using (var r = new StreamReader(s, Encoding.UTF8)) return r.ReadToEnd(); }
+    // Страница стеклянных карточек берёт правила повторения из большого окна, чтобы они были одни и те же
+    public static string GlassPage()
+    {
+        var h = Text("index.html"); int a = h.IndexOf("/*CORE*/") + 8, b = h.IndexOf("/*END*/"); return Text("glass.html").Replace("/*SHARED*/", h.Substring(a, b - a));
+    }
+}
+
+// Стеклянные карточки над панелью задач. Окно прозрачное, стекло рисует страница glass.html по снимку того, что под ним.
+class Glass : Form
+{
+    readonly App app; readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2(); bool ready, dead; Dictionary<string, object> wait; DateTime born;
+    public bool Open;
+    public Glass(App a)
+    {
+        app = a; Text = "Карточки"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; TopMost = true;
+        BackColor = Color.Black; Bounds = new Rectangle(-32000, -32000, 480, 640); web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = Color.Transparent; Controls.Add(web);
+    }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams { get { var p = base.CreateParams; p.ExStyle |= 0x80; return p; } }
+    protected override void WndProc(ref Message m) { if (m.Msg == 0x2E0) { m.Result = IntPtr.Zero; return; } base.WndProc(ref m); }
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e); var r = Native.CreateRectRgn(0, 0, -1, -1); var b = new Native.BLUR { flags = 3, on = 1, rgn = r }; Native.DwmEnableBlurBehindWindow(Handle, ref b); Native.DeleteObject(r);
+        int off = 1; Native.DwmSetWindowAttribute(Handle, 33, ref off, 4); // без скругления и рамки от Windows
+    }
+    protected override void OnPaintBackground(PaintEventArgs e) { e.Graphics.Clear(Color.Black); }
+    public async void Prepare()
+    {
+        Show();
+        try
+        {
+            await web.EnsureCoreWebView2Async(await Web.Env()); if (IsDisposed) return; var c = web.CoreWebView2; Web.Lock(c); c.Settings.IsZoomControlEnabled = false;
+            c.WebMessageReceived += (s, e) => { try { Got((Dictionary<string, object>)Study.J.DeserializeObject(e.WebMessageAsJson)); } catch (Exception) { } };
+            c.NavigateToString(Web.GlassPage());
+        }
+        catch (Exception) { dead = true; if (Open) { Open = false; Hide(); app.OpenStudy(); } }
+    }
+    public void Pop(Mon m, Rectangle word, Card card)
+    {
+        if (dead) { app.OpenStudy(); return; }
+        float S = m.S; int w = (int)(480 * S), h = (int)(610 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
+        x = Math.Max(m.R.X, Math.Min(x, m.R.Right - w)); if (y < m.R.Y) { y = m.R.Y; h = word.Bottom - y; }
+        string shot = null;
+        try
+        {
+            Native.DwmFlush(); Native.DwmFlush(); // подсказка успевает исчезнуть до снимка
+            using (var b = new Bitmap(w, h)) { using (var g = Graphics.FromImage(b)) g.CopyFromScreen(x, y, 0, 0, b.Size); using (var ms = new MemoryStream()) { b.Save(ms, System.Drawing.Imaging.ImageFormat.Jpeg); shot = "data:image/jpeg;base64," + Convert.ToBase64String(ms.ToArray()); } }
+        }
+        catch (Exception) { }
+        Native.SetWindowPos(Handle, (IntPtr)(-1), x, y, w, h, 0x10); if (!Visible) Show();
+        Open = true; born = DateTime.UtcNow; Activate(); Native.SetForegroundWindow(Handle); web.Focus();
+        var o = Study.Build(app, null); o["t"] = "open"; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key;
+        if (ready) Post(o); else wait = o;
+    }
+    void Post(object o) { if (!IsDisposed) web.CoreWebView2.PostWebMessageAsJson(Study.J.Serialize(o)); }
+    public void Shut() { wait = null; if (ready) Post(new Dictionary<string, object> { { "t", "close" } }); else Gone(); }
+    void Gone() { Open = false; Location = new Point(-32000, -32000); app.GlassClosed(); }
+    // Щёлкнули мимо: сворачиваемся
+    public void Watch()
+    {
+        if (!Open || DateTime.UtcNow - born < TimeSpan.FromMilliseconds(900)) return;
+        if (Native.GetForegroundWindow() != Handle) { born = DateTime.UtcNow.AddSeconds(1); Shut(); }
+    }
+    void Got(Dictionary<string, object> m)
+    {
+        switch ((string)m["cmd"])
+        {
+            case "ready": ready = true; if (wait != null) { Post(wait); wait = null; } break;
+            case "hide": if (Open) Gone(); break;
+            case "openwin": app.AskOpen(); break;
+            default: Study.Learned(m); break;
         }
     }
 }

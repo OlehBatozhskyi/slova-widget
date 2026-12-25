@@ -59,6 +59,7 @@ const P={home:'<path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-3.5v-5h-5v5H4a1 1 0 
 const ic=n=>`<svg viewBox="0 0 20 20" aria-hidden="true">${P[n]}</svg>`;
 let S={cards:[],set:{},mons:[],study:{}},st,page="home",onKey=null,timer=0;
 const LN={de:"Немецкий",en:"Английский"};
+/*CORE*/
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const day=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+" "+(m==1&&h!=11?a:m>1&&m<5&&(h<12||h>14)?b:c)};
@@ -84,11 +85,12 @@ const span=ms=>ms<36e5?Math.round(ms/MIN)+" мин":ms<30*DAY?plural(Math.round(
 const learning=r=>r.i<1||r.s<0;
 function counts(){const now=Date.now();let due=0,nw=0,kn=0;for(const it of items()){const r=st.rec[it.id];if(!r)nw++;else{if(learning(r)||r.d<=now)due++;if(r.i>=21)kn++}}return{due,nw:Math.min(nw,Math.max(0,st.o.limit-today().n)),kn}}
 let lastId="";
-function nextItem(){const now=Date.now(),a=items(),R=i=>st.rec[i.id];const pick=l=>l.length>1?l.find(x=>x.id!=lastId):l[0];
+function nextItem(skip){const now=Date.now(),a=skip?items().filter(i=>!skip.has(i.id)):items(),R=i=>st.rec[i.id];const pick=l=>l.length>1?l.find(x=>x.id!=lastId):l[0];
  const old=a.filter(i=>R(i)).sort((x,y)=>R(x).d-R(y).d);const d=old.filter(i=>R(i).d<=now);if(d.length)return pick(d);
  if(today().n<st.o.limit){const f=a.filter(i=>!R(i));const act=f.filter(i=>i.c.active),own=f.filter(i=>i.c.own);const p=act.length?act:own.length&&Math.random()<.5?own:f;if(p.length)return p[Math.random()*p.length|0]}
  return pick(old.filter(i=>learning(R(i))))}
 
+/*END*/
 // ---- страницы ----
 const NAV=[["home","Главная","home"],["cards","Карточки","cards"],["ex","Упражнения","ex"],["words","Слова","list"],["set","Настройки","set"]];
 function go(p,...a){page=p;onKey=null;clearTimeout(timer);const root=p.split(":")[0];$("#nav").innerHTML=NAV.map(([k,t,i],n)=>(n==4?'<div class="sp"></div>':"")+`<button data-go="${k}" class="${k==root?"on":""}" title="${t}">${ic(i)}<span>${t}</span></button>`).join("");
@@ -127,7 +129,7 @@ words(el){let q="",f="all",lim=100;el.innerHTML=`<div class="row"><h1 class="gro
   const m=$("#mr");if(m)m.onclick=()=>{lim+=200;draw()};$$("[data-a]",el).forEach(b=>b.onclick=()=>{const c=S.cards.find(x=>x.key==b.closest(".w").dataset.k);b.dataset.a=="e"?edit(c):del(c)})};
  $("#q").oninput=e=>{q=e.target.value.trim().toLowerCase();lim=100;draw()};$("#f").onchange=e=>{f=e.target.value;lim=100;draw()};$("#add").onclick=()=>edit();$("#imp").onclick=()=>{flush();send({cmd:"import"})};PAGES.words.draw=draw;draw()},
 set(el){const g=(k,d)=>S.set[k]??d,sw=(t,d,k,on)=>`<label class="panel set"><div>${t}<div class="sm mut">${d}</div></div><input type="checkbox" role="switch" class="tg" data-sw="${esc(k)}" ${on?"checked":""}></label>`,sl=(t,d,k,v,o)=>`<label class="panel set"><div>${t}<div class="sm mut">${d}</div></div><select data-sl="${k}">${o.map(([a,b])=>`<option value="${a}" ${a==v?"selected":""}>${b}</option>`).join("")}</select></label>`;
- el.innerHTML=`<h1>Настройки</h1><h2 style="margin-top:0">Слова на панели задач</h2>`+sl("Вид","Как слова стоят на панели","style",g("style","two"),[["two","Слово, под ним перевод"],["full","С примером под каждым словом"],["words","Только слова в одну строку"]])+sl("Перевод","Когда показывать русский","mode",g("mode","now"),[["now","Сразу"],["hover","При наведении мыши"]])+sl("Языки","","lang",g("lang","both"),[["both","Немецкий и английский"],["de","Только немецкий"],["en","Только английский"]])+sl("Менять слово","","interval",g("interval","60"),[["15","Каждые 15 секунд"],["30","Каждые 30 секунд"],["60","Каждую минуту"],["120","Каждые 2 минуты"],["300","Каждые 5 минут"]])+sw("Показывать пример","","example",g("example","1")=="1")+sw("Сдвигать надпись","Бережёт OLED от выгорания","drift",g("drift","1")=="1")+S.mons.map(m=>sw(esc(m.name),"Показывать слова на этом экране","mon:"+m.id,m.on)).join("")
+ el.innerHTML=`<h1>Настройки</h1><h2 style="margin-top:0">Слова на панели задач</h2>`+sl("Вид","Как слова стоят на панели","style",g("style","two"),[["two","Слово, под ним перевод"],["full","С примером под каждым словом"],["words","Только слова в одну строку"]])+sl("Перевод","Когда показывать русский","mode",g("mode","now"),[["now","Сразу"],["hover","При наведении мыши"]])+sl("Языки","","lang",g("lang","both"),[["both","Немецкий и английский"],["de","Только немецкий"],["en","Только английский"]])+sl("Менять слово","","interval",g("interval","60"),[["15","Каждые 15 секунд"],["30","Каждые 30 секунд"],["60","Каждую минуту"],["120","Каждые 2 минуты"],["300","Каждые 5 минут"]])+sw("Показывать пример","","example",g("example","1")=="1")+sw("Карточка при наведении","Перевод и примеры, если задержать мышь на слове","tip",g("tip","1")=="1")+sw("Сдвигать надпись","Бережёт OLED: слово меняет место, а не стоит посередине","drift",g("drift","0")=="1")+S.mons.map(m=>sw(esc(m.name),"Показывать слова на этом экране","mon:"+m.id,m.on)).join("")
  +`<h2>Карточки</h2>`+sl("Новых слов в день","","*limit",st.o.limit,[5,10,15,20,30,50].map(x=>[x,x]))+sw("Произносить слово","Голосами, которые установлены в Windows","*say",st.o.say)
  +`<h2>Программа</h2>`+sw("Запускать вместе с Windows","","autostart",S.autostart)+sw("Обновляться автоматически","Версия "+esc(S.version),"autoupdate",g("autoupdate","1")=="1")+`<div class="row" style="margin-top:12px"><button class="b" id="up">Проверить обновления</button><button class="b" id="fo">Папка с данными</button><button class="b" id="rs">Начать всё заново</button></div>`;
  $$("[data-sw],[data-sl]",el).forEach(i=>i.onchange=()=>{const k=i.dataset.sw||i.dataset.sl,v=i.type=="checkbox"?(i.checked?"1":"0"):i.value;if(k[0]=="*"){setOpt(k.slice(1),i.type=="checkbox"?i.checked:+v);return}S.set[k]=v;if(k=="autostart")S.autostart=i.checked;const m=S.mons.find(m=>"mon:"+m.id==k);if(m)m.on=i.checked;send({cmd:"set",key:k,val:v})});
@@ -184,7 +186,8 @@ function edit(c){const D=$("#dlg"),F=[["de","Немецкий (с артикле
 
 document.addEventListener("keydown",e=>{if($("#dlg").open)return;if(e.target.matches("input[type=search],select"))return;if((e.key=="Enter"||e.key==" ")&&e.target.closest&&e.target.closest("nav,.seg"))return;if(onKey)onKey(e)});
 function recv(m){
- if(m.t=="state"){const first=!st;S=m;if(first){st=m.study||{};st.rec=st.rec||{};st.log=st.log||{};st.o=Object.assign({lang:"both",dir:"word",limit:15,say:true},st.o)}
+ if(m.t=="reload")st=undefined;
+ else if(m.t=="state"){const first=!st;S=m;if(first){st=m.study||{};st.rec=st.rec||{};st.log=st.log||{};st.o=Object.assign({lang:"both",dir:"word",limit:15,say:true},st.o)}
   document.documentElement.classList.toggle("light",m.light);if(m.accent){document.documentElement.style.setProperty("--ac",m.accent)}
   if(m.moved&&m.moved.from!=m.moved.to){for(const l of["de","en"]){const a=m.moved.from+"#"+l,b=m.moved.to+"#"+l;if(st.rec[a]){st.rec[b]=st.rec[a];delete st.rec[a]}}save()}
   if(first)go("home");else if(page=="words"&&PAGES.words.draw)PAGES.words.draw();else if(page=="set"||page=="home")go(page)}
