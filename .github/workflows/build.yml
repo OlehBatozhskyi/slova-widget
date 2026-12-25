@@ -67,17 +67,22 @@ jobs:
             roll.png
             sheet.png
             Slova.exe
+      # Новый номер версии в Slova.cs на main = новый выпуск
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $v = (Get-Item Slova.exe).VersionInfo.FileVersion
-          if ("v$v" -ne "$env:GITHUB_REF_NAME.0") { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
-          gh release view $env:GITHUB_REF_NAME 2>$null | Out-Null
-          if ($LASTEXITCODE) { gh release create $env:GITHUB_REF_NAME Slova.exe --title "$env:GITHUB_REF_NAME" --generate-notes } else { gh release upload $env:GITHUB_REF_NAME Slova.exe --clobber }
-          exit $LASTEXITCODE
+          $v = [version](Get-Item Slova.exe).VersionInfo.FileVersion; $tag = "v$($v.ToString(3))"
+          if ($env:GITHUB_REF -like 'refs/tags/*' -and $tag -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
+          $have = @(gh release list --limit 100 --json tagName --jq '.[].tagName'); if ($LASTEXITCODE) { throw 'Cannot list releases' }
+          if ($have -contains $tag) {
+            if ($env:GITHUB_REF -like 'refs/tags/*') { gh release upload $tag Slova.exe --clobber; if ($LASTEXITCODE) { exit 1 } } else { "$tag is already released" }
+          } else {
+            gh release create $tag Slova.exe --target $env:GITHUB_SHA --title $tag.TrimStart('v') --notes-file NOTES.md --latest
+            if ($LASTEXITCODE) { exit 1 }
+            "released $tag"; 'NEW_RELEASE=1' >> $env:GITHUB_ENV
+          }
       - name: Old version updates itself
         shell: pwsh
         run: |
@@ -88,7 +93,7 @@ jobs:
           ./build.ps1
           New-Item -ItemType Directory old | Out-Null; Move-Item Slova.exe old/Slova.exe
           "before: $((Get-Item old/Slova.exe).VersionInfo.FileVersion)"
-          if ($env:GITHUB_REF -like 'refs/tags/*') { Start-Sleep 90 }   # GitHub не сразу показывает новый файл выпуска
+          if ($env:NEW_RELEASE -or $env:GITHUB_REF -like 'refs/tags/*') { Start-Sleep 90 }   # GitHub не сразу показывает новый файл выпуска
           Start-Process (Resolve-Path old/Slova.exe); Start-Sleep 50
           $got = (Get-Item old/Slova.exe).VersionInfo.FileVersion; $run = @(Get-Process Slova -ErrorAction SilentlyContinue).Count
           Get-Content "$env:APPDATA\SlovaWidget\update.log" -ErrorAction SilentlyContinue -Encoding utf8
