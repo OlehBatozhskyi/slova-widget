@@ -31,6 +31,7 @@ static class Tests {
   if(a.Length>0&&a[0]=="draw"){ Sheet(); return true; }
   if(a.Length>0&&a[0]=="add"){ Store.Init(); Application.Run(new AddForm()); return true; }
   if(a.Length>0&&a[0]=="imp"){ Store.Init(); Application.Run(new ImportForm(Anki.Read(a[1]))); return true; }
+  if(a.Length>0&&a[0]=="net"){ foreach(var w in a.Skip(1)){ var sw=System.Diagnostics.Stopwatch.StartNew(); try{ var r=Dict.Find(w); foreach(var x in r) Console.WriteLine("dict "+w+" => "+x["de"]+" | "+x["en"]+" | "+x["ru"]+" | "+x["exDe"]+" ["+x["src"]+" "+x["from"]+"] "+sw.ElapsedMilliseconds+" ms"); if(r.Count==0) Console.WriteLine("dict "+w+" => nothing, similar: "+string.Join(",",Dict.Similar(w))); }catch(Exception e){ Console.WriteLine("dict "+w+" => "+e.GetType().Name+" "+e.Message); } } return true; }
   if(a.Length>0&&a[0]=="unit"){
     Store.Dir=Path.Combine(Path.GetTempPath(),"sl"+DateTime.Now.Ticks); Store.Init(); Store.Set("levels","A1,A2,B1,B2,C1,C2");
     { var hf=Store.Cards.First(c=>c.De=="die Haftung"); Ok(Smart.Pick(hf,"de",hf.ExDe)==hf.ExDe,"smart example: nothing forgotten, own example");

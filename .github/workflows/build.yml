@@ -19,6 +19,12 @@ jobs:
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           ./test.exe unit; if ($LASTEXITCODE) { exit 1 }
           ./test.exe draw; if ($LASTEXITCODE) { exit 1 }
+      - name: Dictionary lookup
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          ./test.exe net gemächlich Haus ging Anträge gift "to forgive" went happiness Schmetterling подозрение счастье книги "Guten Morgen, wie geht es dir" "how much does it cost" "мне нужна помощь" Vereinbarng "sich freuen" beschweren water
       - name: Run on a real desktop
         shell: powershell
         run: |
