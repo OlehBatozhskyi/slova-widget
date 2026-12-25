@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -299,13 +299,13 @@ class Pulse
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string dev, int mode, byte[] dm);
     [DllImport("winmm.dll")] static extern int timeBeginPeriod(int ms);
     [DllImport("winmm.dll")] static extern int timeEndPeriod(int ms);
-    public static double Fps, Cards; public static readonly bool Trace = Environment.GetEnvironmentVariable("SLOVA_FPS") != null;
+    public static double Fps, Cards; static int running; public static int Running { get { return running; } } public static readonly bool Trace = Environment.GetEnvironmentVariable("SLOVA_FPS") != null;
     public static int Hz(string dev)
     { try { var b = new byte[220]; b[68] = 220; return EnumDisplaySettings(dev, -1, b) ? BitConverter.ToInt32(b, 184) : 0; } catch (Exception) { return 0; } }
     volatile bool live = true; int pending; readonly Control ui; readonly Func<bool> tick; readonly string dev; readonly List<double> gaps = new List<double>(); double work; readonly Stopwatch sw = Stopwatch.StartNew(); double last = -1; string how = "";
     public bool Live { get { return live; } }
     public Pulse(Control c, Rectangle at, Func<bool> f)
-    { ui = c; tick = f; dev = Screen.FromRectangle(at).DeviceName; var h = c.Handle; new System.Threading.Thread(Loop) { IsBackground = true, Priority = System.Threading.ThreadPriority.AboveNormal }.Start(); }
+    { ui = c; tick = f; System.Threading.Interlocked.Increment(ref running); dev = Screen.FromRectangle(at).DeviceName; var h = c.Handle; new System.Threading.Thread(Loop) { IsBackground = true, Priority = System.Threading.ThreadPriority.AboveNormal }.Start(); }
     public void Stop() { live = false; }
     void Loop()
     {
@@ -324,6 +324,7 @@ class Pulse
         }
         try { if (o.adapter != 0) D3DKMTCloseAdapter(ref o.adapter); if (o.dc != IntPtr.Zero) Native.DeleteDC(o.dc); } catch (Exception) { }
         try { timeEndPeriod(1); } catch (Exception) { }
+        System.Threading.Interlocked.Decrement(ref running);
     }
     void Beat()
     {
@@ -854,14 +855,14 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         tick++; UpdateTick(); if (Relaunch) return;
         foreach (var v in views.Values) if (v.Fade < 255 && v.Bar.Shown_) { v.Fade = Math.Min(255, v.Fade + 40); v.Bar.Push((byte)v.Fade); }
         if (hover == null && !modal && !GlassOpen && DateTime.UtcNow >= due) { note = ""; Go(true); }
-        if (tick % 5 == 0) Layout_();
+        if (tick % 5 == 0 && Pulse.Running == 0) Layout_();
         foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
         Native.PT p; Native.GetCursorPos(out p);
         var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
         if (h != hover) { if (hover != null) { hover.Fx.Close(); note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
         if (hover != null)
         {
-            if (++hoverTicks == 2 && glass == null) MakeGlass(); // готовим карточки заранее, чтобы по клику открылись сразу
+            if (++hoverTicks > 14 && glass == null && Pulse.Running == 0) MakeGlass(); // готовим карточки заранее, но не посреди анимации подсказки
             glassUsed = DateTime.UtcNow;
             if (hoverTicks > 3 && Store.On("tip", true) && !GlassOpen) ShowTip(hover);
         }
