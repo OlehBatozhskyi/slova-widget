@@ -1233,7 +1233,7 @@ class Study : Form
         try
         {
             await web.EnsureCoreWebView2Async(await Web.Env()); var c = web.CoreWebView2;
-            Web.Lock(c); c.Settings.IsNonClientRegionSupportEnabled = true;
+            Web.Lock(c); c.Settings.IsNonClientRegionSupportEnabled = true; c.Settings.IsZoomControlEnabled = false;
             c.WebMessageReceived += (s, e) => { try { Got((Dictionary<string, object>)J.DeserializeObject(e.WebMessageAsJson)); } catch (Exception x) { Toast("Ошибка: " + x.Message); } };
             c.NavigateToString(Web.Page());
         }
@@ -1276,7 +1276,7 @@ class Study : Form
     }
     Dictionary<string, object> Place()
     {
-        var o = PointToScreen(Point.Empty); return new Dictionary<string, object> { { "t", "pos" }, { "x", o.X - seen.X }, { "y", o.Y - seen.Y }, { "w", seen.Width }, { "h", seen.Height }, { "cw", ClientSize.Width } };
+        var o = PointToScreen(Point.Empty); return new Dictionary<string, object> { { "t", "pos" }, { "x", o.X - seen.X }, { "y", o.Y - seen.Y }, { "w", seen.Width }, { "h", seen.Height }, { "cw", ClientSize.Width }, { "s", Native.GetDpiForWindow(Handle) / 96.0 } };
     }
     void SendLook() { if (!ready || shot == null) return; var o = Place(); o["t"] = "wall"; o["src"] = shot; Post(o); }
     protected override void OnActivated(EventArgs e) { base.OnActivated(e); if ((DateTime.UtcNow - shotAt).TotalSeconds > 1.5) Look(true); }
@@ -1318,6 +1318,7 @@ class Study : Form
         switch (S("cmd"))
         {
             case "ready": ready = true; State(null); SendLook(); break;
+            case "dpr": web.ZoomFactor *= Native.GetDpiForWindow(Handle) / 96.0 / Convert.ToDouble(m["v"]); break;
             case "min": WindowState = FormWindowState.Minimized; break;
             case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
             case "close": BeginInvoke((Action)Close); break;
@@ -1381,7 +1382,7 @@ static class Web
 class Glass : Form
 {
     readonly App app; readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2(); bool ready, dead; Dictionary<string, object> wait; DateTime born;
-    public bool Open;
+    public bool Open; double scale = 1;
     public Glass(App a)
     {
         app = a; Text = "Карточки"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; TopMost = true;
@@ -1410,7 +1411,7 @@ class Glass : Form
     public void Pop(Mon m, Rectangle word, Card card)
     {
         if (dead) { app.OpenStudy(); return; }
-        float S = m.S; int w = (int)(480 * S), h = (int)(780 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
+        float S = m.S; scale = S; int w = (int)(520 * S), h = (int)(780 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
         x = Math.Max(m.R.X, Math.Min(x, m.R.Right - w)); if (y < m.R.Y) { y = m.R.Y; h = word.Bottom - y; }
         string shot = null;
         try
@@ -1421,7 +1422,7 @@ class Glass : Form
         catch (Exception) { }
         Native.SetWindowPos(Handle, (IntPtr)(-1), x, y, w, h, 0x10); if (!Visible) Show();
         Open = true; born = DateTime.UtcNow; Activate(); Native.SetForegroundWindow(Handle); web.Focus();
-        var o = Study.Build(app, null); o["t"] = "open"; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key;
+        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key;
         if (ready) Post(o); else wait = o;
     }
     void Post(object o) { if (!IsDisposed) web.CoreWebView2.PostWebMessageAsJson(Study.J.Serialize(o)); }
@@ -1439,6 +1440,7 @@ class Glass : Form
         {
             case "ready": ready = true; if (wait != null) { Post(wait); wait = null; } break;
             case "hide": if (Open) Gone(); break;
+            case "dpr": web.ZoomFactor *= scale / Convert.ToDouble(m["v"]); break;
             case "openwin": app.AskOpen(); break;
             case "wiki": Web.Wiki(m, this, Post); break;
             default: Study.Learned(m); break;
