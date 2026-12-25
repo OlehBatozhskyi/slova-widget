@@ -1464,7 +1464,7 @@ static class Web
     static System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> env;
     public static System.Threading.Tasks.Task<Microsoft.Web.WebView2.Core.CoreWebView2Environment> Env()
     {
-        if (env == null || env.IsFaulted) { Libs.Loader(); env = Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web")); }
+        if (env == null || env.IsFaulted) { Libs.Loader(); env = Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web"), new Microsoft.Web.WebView2.Core.CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required")); }
         return env;
     }
     public static void Lock(Microsoft.Web.WebView2.Core.CoreWebView2 c)
