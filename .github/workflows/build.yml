@@ -39,10 +39,11 @@ jobs:
           $h = [IntPtr]::Zero; $r = New-Object W+R; $found = $false
           while (($h = [W]::FindWindowEx([IntPtr]::Zero, $h, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($h)) { [void][W]::GetWindowRect($h, [ref]$r); $found = $true; "word at $($r.L),$($r.T) - $($r.Rt),$($r.B)" } }
           if (-not $found) { throw 'No word on the taskbar' }
-          [void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep 3; Shot screen3.png
+          [void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep -Milliseconds 420; Shot tip1.png; Start-Sleep 3; Shot screen3.png
+          $lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | Select-Object -Expand Name; "desktop: $($lnk -join ', ')"; if ($lnk -notcontains ([string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)) + '.lnk')) { 'no shortcut' }
           function Word { $q = New-Object W+R; $k = [IntPtr]::Zero; $best = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60) { $best = @($q.L, $q.Rt, $q.T) } } }; $best }
           $wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
-          Click; Start-Sleep 2; Shot screen4.png                                   # один клик: другое слово
+          Click; Start-Sleep -Milliseconds 150; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # один клик: другое слово
           Click; Start-Sleep -Milliseconds 120; Click; Start-Sleep 5; Shot screen5.png   # два клика: карточки
           [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
           [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
@@ -62,6 +63,8 @@ jobs:
           name: check
           path: |
             screen*.png
+            tip1.png
+            roll.png
             sheet.png
             Slova.exe
       - name: Release

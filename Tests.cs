@@ -16,7 +16,13 @@ static class Tests {
    int x=10; var wall=File.Exists("/tmp/bg.png")?new Bitmap("/tmp/bg.png"):null; Store.Set("hints","9");
    foreach(var k in new[]{"die Erwartung","die Rücksicht","sich gewöhnen an"}){ SetF(app,"light",k=="die Rücksicht"); SetF(app,"card",Store.Cards.First(c=>c.De==k)); float SS=k=="die Erwartung"?1.5f:1; var v=new View{M=new Mon{S=SS,R=new Rectangle(0,0,1300,1500)}}; v.Bar.Box=new Rectangle(300,1000,200,48); v.Tip.Shown_=true;
      var bk=new Bitmap(1300,1500,System.Drawing.Imaging.PixelFormat.Format32bppRgb); using(var q=Graphics.FromImage(bk)){ q.Clear(Color.SteelBlue); if(wall!=null) for(int yy=-200;yy<1500;yy+=wall.Height) for(int xx=0;xx<1300;xx+=wall.Width) q.DrawImage(wall,xx,yy,wall.Width,wall.Height); for(int l=0;l<1300;l+=26) q.DrawLine(Pens.Orange,l,700,l+90,1000); }
-     v.Back=new Backdrop(new Rectangle(0,0,1300,1500),(Bitmap)bk.Clone()); var sw=System.Diagnostics.Stopwatch.StartNew(); Call(app,"ShowTip",v); Console.WriteLine("tip ms "+sw.ElapsedMilliseconds); var b=(Bitmap)Fld(v.Tip,"bmp"); var bb=v.Tip.Box; g.DrawImage(bk,new Rectangle(x,y,bb.Width,bb.Height),bb,GraphicsUnit.Pixel); g.DrawImageUnscaled(b,x,y); if(x+bb.Width>700){x=10;y+=bb.Height+10;}else x+=bb.Width+10; }
+     v.Tip.Shown_=false; v.Fx=new TipFx(v.Tip); v.Bar.Box=new Rectangle(380,600,330,(int)(48*SS)); Call(app,"ShowTip",v); v.Fx.Back=new Backdrop(new Rectangle(0,0,1300,1500),(Bitmap)bk.Clone());
+     var sw=System.Diagnostics.Stopwatch.StartNew(); int nf=0; bool strip=k=="die Rücksicht"; Rectangle at=Rectangle.Empty; Bitmap b=null; int sx=10;
+     for(int q=0;q<60;q++){ bool go=v.Fx.Step(0.0167); b=v.Fx.Draw(out at); nf++; if(strip&&(q<9&&q%2==0||q==14)){ g.DrawImage(bk,new Rectangle(sx,1130,210,170),new Rectangle(330,430,420,340),GraphicsUnit.Pixel); g.DrawImage(b,new RectangleF(sx+(at.X-330)/2f,1130+(at.Y-430)/2f,at.Width/2f,at.Height/2f)); sx+=214; } if(!go)break; }
+     Console.WriteLine("frames "+nf+", ms per frame "+sw.ElapsedMilliseconds/nf); g.DrawImage(bk,new Rectangle(x,y,at.Width,at.Height),at,GraphicsUnit.Pixel); g.DrawImageUnscaled(b,x,y); if(x+at.Width>700){x=10;y+=at.Height+10;}else x+=at.Width+10;
+     if(strip){ v.Fx.Closing=true; typeof(TipFx).GetField("to",(System.Reflection.BindingFlags)36).SetValue(v.Fx,typeof(TipFx).GetField("to",(System.Reflection.BindingFlags)36).GetValue(v.Fx)); var to=(double[])Fld(v.Fx,"to"); to[0]=v.Fx.Word.Left;to[1]=v.Fx.Word.Top;to[2]=v.Fx.Word.Right;to[3]=v.Fx.Word.Bottom; sx=10; for(int q=0;q<12;q++){ v.Fx.Step(0.0167); b=v.Fx.Draw(out at); if(q%2==0){ g.DrawImage(bk,new Rectangle(sx,1305,210,170),new Rectangle(330,430,420,340),GraphicsUnit.Pixel); g.DrawImage(b,new RectangleF(sx+(at.X-330)/2f,1305+(at.Y-430)/2f,at.Width/2f,at.Height/2f)); sx+=214; } } } }
+   var fr=new List<Bitmap>(); foreach(var k in new[]{"die Baustelle","die Zuversicht"}){ SetF(app,"light",false); SetF(app,"card",Store.Cards.First(c=>c.De==k)); var v=new View{M=new Mon{S=1,R=new Rectangle(0,0,1300,1500)}}; Call(app,"Render",v,new Rectangle(0,0,640,48),false); fr.Add((Bitmap)Fld(v.Bar,"fore")); }
+   y=740; for(int q=0;q<=6;q++){ g.FillRectangle(new SolidBrush(Color.FromArgb(44,44,44)),700,y,560,48); using(var f=Layered.Frame(null,fr[0],fr[1],20,20,560,q/6.0,1)) g.DrawImageUnscaled(f,700,y); y+=54; }
    } sheet.Save("sheet.png"); foreach(var c in Store.Cards) { SetF(app,"card",c); foreach(var w in new[]{130,300,680}){ var v=new View{M=new Mon{S=1}}; Call(app,"Render",v,new Rectangle(0,0,w,48),false); if(v.Bar.Box.Right>w) Ok(false,"overflow "+c.De+" "+w);} } Ok(true,"all cards rendered"); }
  static void Ok(bool b,string n){ if(!b)Environment.ExitCode=1; Console.WriteLine((b?"ok   ":"FAIL ")+n); }
  public static bool Run(string[] a){
@@ -26,13 +32,13 @@ static class Tests {
   if(a.Length>0&&a[0]=="add"){ Store.Init(); Application.Run(new AddForm()); return true; }
   if(a.Length>0&&a[0]=="imp"){ Store.Init(); Application.Run(new ImportForm(Anki.Read(a[1]))); return true; }
   if(a.Length>0&&a[0]=="unit"){
-    Store.Dir=Path.Combine(Path.GetTempPath(),"sl"+DateTime.Now.Ticks); Store.Init();
-    Ok(Store.Cards.Count==140,"140 cards: "+Store.Cards.Count);
+    Store.Dir=Path.Combine(Path.GetTempPath(),"sl"+DateTime.Now.Ticks); Store.Init(); Store.Set("levels","A1,A2,B1,B2,C1,C2");
+    Ok(Store.Cards.Count==459&&Store.Cards.All(c=>c.Level!=""),"459 cards: "+Store.Cards.Count);
     var seen=new Dictionary<string,int>(); string last=""; bool rep=false; for(int i=0;i<200;i++){var c=Store.Next(); if(c.Key==last)rep=true; last=c.Key; int n; seen.TryGetValue(c.Key,out n); seen[c.Key]=n+1;}
     Ok(seen.Count<=22&&!rep,"pool stays small, no direct repeats: "+seen.Count);
     var k=Store.Next(); Store.ToggleKnown(k); int kn=0; for(int i=0;i<300;i++) if(Store.Next()==k)kn++; Ok(k.Known,"known; shown again "+kn+"/300");
-    for(int i=0;i<8000;i++)Store.Next(); Ok(Store.Cards.All(c=>c.Known),"all get learned eventually");
-    Ok(Store.AddOwn(new[]{new Card{De="der Test|x",En="test",Ru="тест"}})==1&&Store.Cards.Any(c=>c.Own&&c.De=="der Test/x"),"add own"); Ok(Store.Cards.Count(c=>c.Known)==140,"progress survives reload");
+    for(int i=0;i<26000;i++)Store.Next(); Ok(Store.Cards.All(c=>c.Known),"all get learned eventually");
+    Ok(Store.AddOwn(new[]{new Card{De="der Test|x",En="test",Ru="тест"}})==1&&Store.Cards.Any(c=>c.Own&&c.De=="der Test/x"),"add own"); Ok(Store.Cards.Count(c=>c.Known)==459,"progress survives reload");
     var t=Path.Combine(Store.Dir,"a.txt"); File.WriteAllText(t,"#separator:tab\n#html:true\n#deck column:1\n#tags column:5\nMeine\tdie <b>Tür</b>[sound:x.mp3]\tдверь\t\"Die T&uuml;r ist\nnicht \"\"offen\"\" und klemmt.\"\ttag1\nMeine\tder Tisch\tстол\t\tt\n");
     var r=Anki.Read(t); var g=Anki.Guess(r); Ok(r.Count==2&&string.Join(",",g)=="1,3,4","anki guess "+string.Join(",",g)); var m=Anki.Make(r,g); Ok(m[0].De=="die Tür"&&m[0].ExDe=="Die Tür ist nicht \"offen\" und klemmt.","anki clean: "+m[0].ToLine());
     File.WriteAllText(t,"apple;яблоко\nto go;идти\n"); r=Anki.Read(t); Ok(string.Join(",",Anki.Guess(r))=="2,3","anki english deck");
@@ -42,7 +48,10 @@ static class Tests {
     var rl=Updater.Parse(js); Ok(rl.V==new Version(9,2,0,0)&&rl.V>Updater.Current&&rl.Sha=="ab","release parse"); th=false; try{Updater.Parse(js.Replace("sha256:AB","x"));}catch{th=true;} Ok(th,"no checksum, no update");
     var ex=Path.Combine(Store.Dir,"q.exe"); File.WriteAllText(ex,"old"); Updater.Swap(ex,new byte[]{65}); Ok(File.ReadAllText(ex)=="A"&&File.ReadAllText(ex+".old")=="old","swap");
     File.AppendAllText(Store.BaseFile,"die Probe | rehearsal | репетиция\r\n"); Store.Init(); Ok(Store.Cards.Any(c=>c.De=="die Probe"),"edited list is kept");
-    File.WriteAllText(Store.BaseFile,"x | y | z"); Store.Set("baseHash",Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z"))); Store.Init(); Ok(Store.Cards.Count(c=>!c.Own)==140,"untouched list is refreshed");
+    File.WriteAllText(Store.BaseFile,"x | y | z"); Store.Set("baseHash",Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z"))); Store.Init(); Ok(Store.Cards.Count(c=>!c.Own)==459,"untouched list is refreshed");
+    Store.Set("levels","C2"); bool only=true; for(int q=0;q<120;q++) only&=Store.Next().Level=="C2"; Ok(only||Store.Cards.Any(c=>c.Own),"level filter"); Store.Set("levels","A1,A2,B1,B2,C1,C2");
+    var bl=File.ReadAllLines(Store.BaseFile).Where(l=>!l.StartsWith("der Mut ")&&!l.StartsWith("die Chuzpe ")).ToArray(); File.WriteAllLines(Store.BaseFile,bl); Store.Init(); Ok(Store.Cards.All(c=>c.De!="der Mut"&&c.De!="die Chuzpe"),"deleted words stay deleted");
+    File.Delete(Path.Combine(Store.Dir,"base-keys.txt")); File.WriteAllText(Store.BaseFile,"der Kunde | customer | клиент\r\n"); Store.Init(); Ok(Store.Cards.Any(c=>c.De=="die Chuzpe")&&Store.Cards.All(c=>c.De!="der Mut")&&Store.Cards.First(c=>c.De=="der Kunde").Level=="A2","edited old list gets the new words and levels"); File.Delete(Store.BaseFile); Store.Init();
     var k0=Store.Cards.First(c=>c.De=="der Kunde"); k0.Known=true; Ok(Store.Replace(k0.Key,new Card{De="der Kunde",En="client",Ru="клиент"})&&Store.Cards.Any(c=>c.En=="client"&&c.Known)&&Store.Cards.All(c=>c.En!="customer"),"edit keeps progress");
     Ok(Net.WikiText("{\"parse\":{\"wikitext\":\"== x ==\"}}")=="== x =="&&Net.WikiText("{\"error\":{\"code\":\"missingtitle\"}}")=="","wiki answer");
     var lf=Gaps.PickLeft(bar,new List<int[]>{new[]{10,110},new[]{935,965},new[]{970,1200}},935); Ok(lf==new Rectangle(110,1392,825,48),"gap left of Start: "+lf);

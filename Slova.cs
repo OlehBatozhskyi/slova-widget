@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -54,6 +54,7 @@ static class Native
     [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int i, int v);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
@@ -83,19 +84,20 @@ static class Native
 
 class Card
 {
-    public string De = "", En = "", Ru = "", ExDe = "", ExEn = "";
+    public string De = "", En = "", Ru = "", ExDe = "", ExEn = "", Level = "", Kind = "", Family = "", Note = "";
     public bool Own, Known, Active;
     public int Shows;
     public string Key { get { return (De + "|" + En + "|" + (De == "" && En == "" ? Ru : "")).ToLowerInvariant(); } }
     static string C(string s) { return (s ?? "").Replace("|", "/").Replace("\r", " ").Replace("\n", " ").Trim(); }
-    public string ToLine() { return string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn)); }
+    public string ToLine() { var a = string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn)); return Level == "" ? a : string.Join(" | ", a, C(Level), C(Kind), C(Family), C(Note)); }
+    public void Tags(Card c) { Level = c.Level; Kind = c.Kind; Family = c.Family; Note = c.Note; }
     public static Card Parse(string line)
     {
         line = line.Trim().TrimStart('\uFEFF');
         if (line == "" || line[0] == '#') return null;
         var p = line.Split('|').Select(x => x.Trim()).ToArray();
         Func<int, string> g = i => i < p.Length ? p[i] : "";
-        var c = new Card { De = g(0), En = g(1), Ru = g(2), ExDe = g(3), ExEn = g(4) };
+        var c = new Card { De = g(0), En = g(1), Ru = g(2), ExDe = g(3), ExEn = g(4), Level = g(5), Kind = g(6), Family = g(7), Note = g(8) };
         return c.De == "" && c.En == "" ? null : c;
     }
 }
@@ -142,16 +144,24 @@ static class Store
     }
 
     // Готовый список приходит вместе с программой. Если его правили руками, при обновлении он остаётся как есть.
+    static readonly Dictionary<string, Card> shipped = new Dictionary<string, Card>();
     static void SyncBase()
     {
-        string fresh;
-        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("words.txt"))
-        using (var r = new StreamReader(s, Encoding.UTF8)) fresh = r.ReadToEnd().Replace("\r", "").Replace("\n", "\r\n");
+        var fresh = Web.Text("words.txt").Replace("\r", "").Replace("\n", "\r\n"); var keysFile = Path.Combine(Dir, "base-keys.txt");
+        foreach (var l in fresh.Split('\n')) { var c = Card.Parse(l); if (c != null) shipped[c.Key] = c; }
         Safe(() =>
         {
             var cur = File.Exists(BaseFile) ? File.ReadAllText(BaseFile) : null; var h = Updater.Sha(Utf.GetBytes(fresh));
             if (cur == null || (cur != fresh && Updater.Sha(Utf.GetBytes(cur)) == Get("baseHash", ""))) { File.WriteAllText(BaseFile, fresh, Utf); cur = fresh; }
+            else if (cur != fresh)
+            {   // список правили: дописываем только новое, удалённое не возвращаем
+                var have = new HashSet<string>(cur.Split('\n').Select(Card.Parse).Where(c => c != null).Select(c => c.Key));
+                var old = new HashSet<string>(File.Exists(keysFile) ? File.ReadAllLines(keysFile) : new string[0]); var first = new HashSet<string>(Web.Text("info.txt").Split('\n').Select(l => l.Split('|')[0]));
+                var add = shipped.Values.Where(c => !have.Contains(c.Key) && !old.Contains(c.Key) && (old.Count > 0 || !first.Contains(c.De))).Select(c => c.ToLine()).ToArray();
+                if (add.Length > 0) File.WriteAllText(BaseFile, cur.TrimEnd() + "\r\n" + string.Join("\r\n", add) + "\r\n", Utf);
+            }
             if (cur == fresh && Get("baseHash", "") != h) Set("baseHash", h);
+            File.WriteAllLines(keysFile, shipped.Keys.ToArray(), Utf);
         });
     }
 
@@ -172,7 +182,7 @@ static class Store
                 {
                     var c = Card.Parse(l);
                     if (c == null || map.ContainsKey(c.Key)) continue;
-                    c.Own = own; map[c.Key] = c; list.Add(c);
+                    c.Own = own; Card sh; if (!own && c.Level == "" && shipped.TryGetValue(c.Key, out sh)) c.Tags(sh); map[c.Key] = c; list.Add(c);
                 }
             }
             if (Cards.Count > 0) SaveProgress();
@@ -192,7 +202,8 @@ static class Store
             .Select(c => c.Key + "\t" + c.Shows + "\t" + (c.Known ? 1 : 0) + "\t" + (c.Active ? 1 : 0)).ToArray(), Utf));
     }
 
-    static bool Usable(Card c) { var l = Get("lang", "both"); return l == "de" ? c.De != "" : l == "en" ? c.En != "" : true; }
+    static bool Fits(Card c) { return c.Level == "" || (("," + Get("levels", "B2,C1,C2") + ",").Contains("," + c.Level + ",") && ("," + Get("kinds", "w,e,f") + ",").Contains("," + (c.Kind == "" ? "w" : c.Kind) + ",")); }
+    static bool Usable(Card c) { if (!Fits(c)) return false; var l = Get("lang", "both"); return l == "de" ? c.De != "" : l == "en" ? c.En != "" : true; }
 
     // В работе держим 20 слов: так они успевают повториться. Знакомые уходят, на их место приходят новые.
     public static Card Next()
@@ -200,7 +211,7 @@ static class Store
         ReloadIfChanged();
         if (hi >= 0 && hi < hist.Count - 1) return hist[++hi];
         var all = Cards.Where(Usable).ToList();
-        if (all.Count == 0) return new Card { De = "Список слов пуст", Ru = "добавь слова через значок в трее" };
+        if (all.Count == 0) return new Card { De = "Слов нет", Ru = "выбери уровень в настройках" };
         foreach (var c in all) if (c.Active && c.Shows >= 40) { c.Known = true; c.Active = false; }
         while (all.Count(c => c.Active && !c.Known) < 20)
         {
@@ -246,6 +257,7 @@ static class Store
     public static bool Replace(string oldKey, Card now)
     {
         ReloadIfChanged();
+        if (now != null) { var o = Cards.FirstOrDefault(c => c.Key == oldKey); if (o != null) now.Tags(o); }
         if (now != null && now.Key != oldKey && Cards.Any(c => c.Key == now.Key)) return false;
         var was = Cards.FirstOrDefault(c => c.Key == oldKey); if (was == null) return false;
         foreach (var f in new[] { OwnFile, BaseFile })
@@ -311,9 +323,38 @@ class Layered : Form
         Push(alpha);
         if (!Shown_) { Native.ShowWindow(Handle, 8); Shown_ = true; Raise(); }
     }
-    public void Push(byte alpha)
+    public void Push(byte alpha) { if (bmp != null) PushAt(bmp, Box, alpha); }
+    Bitmap fore; System.Windows.Forms.Timer roll;
+    static void Blend(Graphics g, Bitmap b, float x, float y, float a)
     {
-        if (bmp == null) return;
+        if (a <= 0.01f) return; using (var at = new System.Drawing.Imaging.ImageAttributes())
+        { at.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = Math.Min(1, a) }); g.DrawImage(b, new[] { new PointF(x, y), new PointF(x + b.Width, y), new PointF(x, y + b.Height) }, new RectangleF(0, 0, b.Width, b.Height), GraphicsUnit.Pixel, at); }
+    }
+    // Кадр прокрутки: старое слово уезжает, новое въезжает, подсветка под ними стоит на месте
+    public static Bitmap Frame(Bitmap back, Bitmap was, Bitmap now, int wasX, int nowX, int w, double t, int dir)
+    {
+        var f = new Bitmap(w, now.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb); int H = now.Height; double e = 1 - Math.Pow(1 - t, 3), inn = e + 0.07 * Math.Sin(Math.PI * t) * t;
+        using (var g = Graphics.FromImage(f))
+        {
+            g.InterpolationMode = InterpolationMode.Bilinear; g.PixelOffsetMode = PixelOffsetMode.Half; g.Clear(Color.FromArgb(1, 0, 0, 0)); if (back != null) g.DrawImageUnscaled(back, nowX, 0);
+            Blend(g, was, wasX, (float)(-dir * e * H * 0.8), (float)(1 - 1.7 * t)); Blend(g, now, nowX, (float)(dir * (1 - inn) * H * 0.8), (float)((t - 0.12) * 1.7));
+        }
+        return f;
+    }
+    public void Roll(Bitmap back, Bitmap text, int x, int y, byte alpha, int dir)
+    {
+        if (roll != null) { roll.Dispose(); roll = null; }
+        var all = new Bitmap(text.Width, text.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb); using (var g = Graphics.FromImage(all)) { g.DrawImageUnscaled(back, 0, 0); g.DrawImageUnscaled(text, 0, 0); }
+        var was = fore; var from = Box; fore = text;
+        if (!Shown_ || dir == 0 || was == null || was.Height != text.Height) { if (was != null) was.Dispose(); back.Dispose(); Put(all, x, y, alpha); return; }
+        if (bmp != null) bmp.Dispose(); bmp = all; Box = new Rectangle(x, y, all.Width, all.Height); var area = Rectangle.Union(from, Box); var to = Box; var sw = Stopwatch.StartNew();
+        Action<double> step = t => { using (var f = Frame(back, was, text, from.X - area.X, to.X - area.X, area.Width, t, dir)) PushAt(f, new Rectangle(area.X, y, area.Width, to.Height), 255); };
+        step(0); roll = new Timer { Interval = 10 }; roll.Disposed += (s, e) => { was.Dispose(); back.Dispose(); };
+        roll.Tick += (s, e) => { double t = sw.Elapsed.TotalMilliseconds / 380; if (t < 1 && Shown_) { step(t); return; } roll.Dispose(); roll = null; if (Shown_) Push(255); };
+        roll.Start();
+    }
+    void PushAt(Bitmap bmp, Rectangle Box, byte alpha)
+    {
         IntPtr sdc = Native.GetDC(IntPtr.Zero), mdc = Native.CreateCompatibleDC(sdc), hb = bmp.GetHbitmap(Color.FromArgb(0)), old = Native.SelectObject(mdc, hb);
         var pos = new Native.PT(Box.X, Box.Y); var size = new Native.PT(Box.Width, Box.Height); var zero = new Native.PT(0, 0);
         var bl = new Native.BLEND { Alpha = alpha, Format = 1 };
@@ -321,20 +362,9 @@ class Layered : Form
         Native.SelectObject(mdc, old); Native.DeleteObject(hb); Native.DeleteDC(mdc); Native.ReleaseDC(IntPtr.Zero, sdc);
     }
     public void Raise() { Native.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x200); }
-    System.Windows.Forms.Timer rise;
-    // Подсказка всплывает с лёгкой пружинкой
-    public void Rise(int y, int from)
-    {
-        if (rise != null) rise.Dispose(); var sw = Stopwatch.StartNew(); rise = new Timer { Interval = 10 };
-        rise.Tick += (s, e) =>
-        {
-            double t = sw.Elapsed.TotalSeconds; if (!Shown_) { rise.Stop(); return; }
-            double k = Math.Exp(-15 * t) * Math.Cos(13 * t); Box = new Rectangle(Box.X, y + (int)Math.Round(from * k), Box.Width, Box.Height);
-            bool end = t > 0.42; if (end) { Box = new Rectangle(Box.X, y, Box.Width, Box.Height); rise.Stop(); } Push((byte)(255 * Math.Min(1, t / 0.13)));
-        };
-        rise.Start();
-    }
-    public void Vanish() { if (Shown_) { Native.ShowWindow(Handle, 0); Shown_ = false; } }
+    // Сквозь подсказку можно щёлкать: мышь её не замечает
+    public void Ghost() { Native.SetWindowLong(Handle, -20, Native.GetWindowLong(Handle, -20) | 0x20); }
+    public void Vanish() { if (roll != null) { roll.Dispose(); roll = null; } if (Shown_) { Native.ShowWindow(Handle, 0); Shown_ = false; } }
 }
 
 // Снимок того, что под подсказкой, и стекло, которое его преломляет. Считается на процессоре: картинка маленькая.
@@ -389,7 +419,7 @@ class Backdrop
             var col = new float[3];
             for (int x = 0; x < W; x++)
             {
-                float px_ = x + 0.5f - cx, py = y + 0.5f - cy, d = Sd(px_, py, hw, hh, rad), sh = (float)Math.Exp(-Math.Max(Sd(px_, py - 6 * S, hw, hh, rad), 0) / (7 * S)) * (light ? 0.16f : 0.34f) * Sm(0, 9 * S, Math.Min(Math.Min(x, W - x), Math.Min(y, H - y)));
+                float px_ = x + 0.5f - cx, py = y + 0.5f - cy, d = Sd(px_, py, hw, hh, rad), sh = d > 26 * S ? 0 : (float)Math.Exp(-Math.Max(Sd(px_, py - 6 * S, hw, hh, rad), 0) / (7 * S)) * (light ? 0.16f : 0.34f) * Sm(0, 9 * S, Math.Min(Math.Min(x, W - x), Math.Min(y, H - y)));
                 float a = Sm(0.7f, -0.7f, d); if (a <= 0) { o[y * W + x] = (int)(sh * 255) << 24; continue; }
                 float nx = Sd(px_ + 1, py, hw, hh, rad) - Sd(px_ - 1, py, hw, hh, rad), ny = Sd(px_, py + 1, hw, hh, rad) - Sd(px_, py - 1, hw, hh, rad), nl = (float)Math.Sqrt(nx * nx + ny * ny) + 1e-4f; nx /= nl; ny /= nl;
                 float t = Math.Max(0, Math.Min(1, 1 + d / lw)), lens = (1 - (float)Math.Sqrt(Math.Max(0, 1 - t * t))) * lw * 2.2f, ca = t * t * 4 * S, mixS = Sm(0.1f, 0.75f, t) * 0.88f;
@@ -406,6 +436,65 @@ class Backdrop
             }
         });
         var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb); var bd = bmp.LockBits(new Rectangle(0, 0, W, H), System.Drawing.Imaging.ImageLockMode.WriteOnly, bmp.PixelFormat); Marshal.Copy(o, 0, bd.Scan0, o.Length); bmp.UnlockBits(bd); return bmp;
+    }
+}
+
+// Подсказка как капля: вытекает из слова на панели, отрывается и застывает стеклом. Обратно стекает в то же место.
+class TipFx
+{
+    public readonly Layered Win; public Backdrop Back; public bool Closing; public Rectangle Word; float S = 1; bool light;
+    readonly double[] x = new double[4], v = new double[4], to = new double[4]; double ta, tv, age; Bitmap text, prev; double mixT = 1; System.Windows.Forms.Timer timer; readonly Stopwatch sw = new Stopwatch();
+    public TipFx(Layered w) { Win = w; }
+    public bool Shown { get { return Win.Shown_; } }
+    public void Open(Rectangle card, Bitmap t, Rectangle word, bool lightTheme, float scale)
+    {
+        light = lightTheme; S = scale; Word = word; Closing = false;
+        if (!Win.Shown_) { x[0] = word.Left; x[1] = word.Top; x[2] = word.Right; x[3] = word.Bottom; Array.Clear(v, 0, 4); ta = tv = age = 0; if (text != null) text.Dispose(); text = t; mixT = 1; }
+        else { if (prev != null) prev.Dispose(); prev = text; text = t; mixT = 0; }
+        to[0] = card.Left; to[1] = card.Top; to[2] = card.Right; to[3] = card.Bottom; Run();
+    }
+    public void Close() { if (!Win.Shown_ || Closing) return; Closing = true; Win.Tag = null; to[0] = Word.Left; to[1] = Word.Top; to[2] = Word.Right; to[3] = Word.Bottom; Run(); }
+    public void Kill() { if (timer != null) timer.Stop(); Closing = false; Win.Tag = null; Win.Vanish(); }
+    void Run() { if (timer == null) { timer = new System.Windows.Forms.Timer { Interval = 8 }; timer.Tick += (s, e) => Tick(); } if (!timer.Enabled) { sw.Restart(); timer.Start(); } Tick(); }
+    void Tick()
+    {
+        double dt = Math.Min(0.034, Math.Max(0.004, sw.Elapsed.TotalSeconds)); sw.Restart(); bool busy = Step(dt);
+        if (Closing && !busy) { Kill(); return; }
+        Rectangle at; var b = Draw(out at); byte a = (byte)(255 * Alpha); Win.Put(b, at.X, at.Y, a); if (!busy) timer.Stop();
+    }
+    double Alpha { get { double far = Math.Max(Math.Abs(x[1] - Word.Top), Math.Abs(x[3] - Word.Bottom)); return Closing ? Math.Max(0, Math.Min(1, (far - 2 * S) / (16 * S))) : Math.Min(1, age / 0.07); } }
+    // Верх тянется первым, низ отрывается чуть позже: отсюда ощущение жидкости. Назад всё идёт ровно, без отскока
+    public bool Step(double dt)
+    {
+        age += dt; bool busy = false;
+        for (int n = 0; n < 4; n++)
+        {
+            double h = dt / 4;
+            for (int i = 0; i < 4; i++) { double k = Closing ? 430 : i == 1 ? 330 : i == 3 ? 210 : 260, c = Closing ? 41.5 : i == 1 ? 25 : i == 3 ? 23 : 23.5; v[i] += (-k * (x[i] - to[i]) - c * v[i]) * h; x[i] += v[i] * h; }
+            double tt = Closing ? 0 : Math.Abs(x[1] - to[1]) < Math.Abs(to[1] - Word.Top) * 0.42 ? 1 : 0; tv += ((Closing ? -1400 : -300) * (ta - tt) - (Closing ? 75 : 34) * tv) * h; ta += tv * h;
+        }
+        mixT = Math.Min(1, mixT + dt / 0.16);
+        for (int i = 0; i < 4; i++) if (Math.Abs(x[i] - to[i]) > 0.35 || Math.Abs(v[i]) > 6) busy = true;
+        if (!Closing && ta < 0.995 || mixT < 1) busy = true; if (Closing && Alpha <= 0.01) busy = false; return busy;
+    }
+    static void Text(Graphics g, Bitmap b, float cx, float top, float k, float a)
+    {
+        if (a <= 0.01f || b == null) return;
+        using (var at = new System.Drawing.Imaging.ImageAttributes()) { at.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = Math.Min(1, a) }); float w = b.Width * k, h = b.Height * k; g.DrawImage(b, new[] { new PointF(cx - w / 2, top), new PointF(cx + w / 2, top), new PointF(cx - w / 2, top + h) }, new RectangleF(0, 0, b.Width, b.Height), GraphicsUnit.Pixel, at); }
+    }
+    public Bitmap Draw(out Rectangle at)
+    {
+        int m = (int)(22 * S); bool rest = Math.Abs(v[0]) + Math.Abs(v[1]) + Math.Abs(v[2]) + Math.Abs(v[3]) < 24 && Math.Abs(x[1] - to[1]) < 0.5;
+        double l = rest ? to[0] : x[0], t = rest ? to[1] : x[1], r = rest ? to[2] : x[2], bt = rest ? to[3] : x[3]; if (bt - t < 8) bt = t + 8; if (r - l < 8) r = l + 8;
+        at = Rectangle.FromLTRB((int)Math.Floor(l) - m, (int)Math.Floor(t) - m, (int)Math.Ceiling(r) + m, (int)Math.Ceiling(bt) + m); float h = (float)(bt - t), open = (float)Math.Max(0, Math.Min(1, ta));
+        var b = Back.Glass(at, new RectangleF((float)l - at.X, (float)t - at.Y, (float)(r - l), h), Math.Min(24 * S, h / 2), light, S);
+        using (var g = Graphics.FromImage(b))
+        {
+            float cx = (float)((l + r) / 2 - at.X), top = (float)(t - at.Y);
+            if (rest && open > 0.99f && mixT >= 1) { if (text != null) g.DrawImageUnscaled(text, (int)Math.Round(cx - text.Width / 2f), (int)Math.Round(top)); }
+            else { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.PixelOffsetMode = PixelOffsetMode.Half; g.SetClip(new RectangleF((float)l - at.X, top, (float)(r - l), h)); float k = 0.9f + 0.1f * open; if (mixT < 1) Text(g, prev, cx, top, k, open * (1 - (float)mixT)); Text(g, text, cx, top, k, open * (float)mixT); }
+        }
+        return b;
     }
 }
 
@@ -570,7 +659,7 @@ static class Gaps
 class View
 {
     public Mon M; public Layered Bar = new Layered(), Tip = new Layered();
-    public bool Drag; public int DragX; public Backdrop Back; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
+    public int Dir; public bool Drag; public int DragX; public TipFx Fx; public string Pos = "R"; public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy, Mid;
 }
 
 class App : ApplicationContext
@@ -593,6 +682,7 @@ class App : ApplicationContext
         Go(true);
         timer.Tick += (s, e) => Tick(); timer.Start();
 if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift", "0"); } // слово теперь стоит посередине
+        if (!Store.On("shortcut", false) && Shortcut.Make()) Store.Set("shortcut", "1"); // один раз; удалённый не возвращаем
     }
 
     Glass glass; DateTime glassUsed; bool GlassOpen { get { return glass != null && glass.Open; } }
@@ -601,7 +691,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     void Dragged(View v, int dx, bool end)
     {
         if (v.M.Bar == IntPtr.Zero) return; var b = v.Bar.Box;
-        if (!v.Drag) { v.Drag = true; v.DragX = b.X; v.Tip.Vanish(); v.Tip.Tag = null; if (GlassOpen) glass.Shut(); }
+        if (!v.Drag) { v.Drag = true; v.DragX = b.X; v.Fx.Kill(); if (GlassOpen) glass.Shut(); }
         hoverTicks = -30; int x = Math.Max(v.M.BarR.X, Math.Min(v.DragX + dx, v.M.BarR.Right - b.Width)); v.Bar.Box = new Rectangle(x, b.Y, b.Width, b.Height); v.Bar.Push((byte)v.Fade);
         if (!end) return;
         v.Drag = false; int c = x + b.Width / 2; Rectangle L = Gaps.For(v.M, true), R = Gaps.For(v.M, false); float S = v.M.S;
@@ -622,7 +712,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     async void OpenGlass(View v)
     {
         if (GlassOpen) { glass.Shut(); return; }
-        v.Tip.Vanish(); v.Tip.Tag = null; hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
+        v.Fx.Kill(); hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
         if (study != null) { study.Close(); await System.Threading.Tasks.Task.Delay(350); }
         MakeGlass(); glass.Pop(v.M, v.Bar.Box, card);
     }
@@ -641,9 +731,10 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     public void SetOpt(string key, string val)
     {
         if (key == "autostart") { Autostart = val == "1"; return; }
-        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+)$")) return;
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|levels|kinds)$")) return;
+        if (key == "levels" && !Regex.IsMatch(val, "^[ABC][12](,[ABC][12])*$") || key == "kinds" && !Regex.IsMatch(val, "^[wef](,[wef])*$")) return;
         if (key.StartsWith("pos:") && val != "L" && val != "R") return;
-        Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
+        Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang" || key == "levels" || key == "kinds") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
     }
     public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) }, { "pos", Store.Get("pos:" + m.Id, "R").Substring(0, 1) } }).ToArray(); }
     public bool AutoRun { get { return Autostart; } }
@@ -658,7 +749,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     {
         var c = fwd ? Store.Next() : Store.Prev(); card = c; exEn = Store.Get("lang", "both") == "en" || (Both && rnd.Next(2) == 0);
         due = DateTime.UtcNow.AddSeconds(Interval);
-        foreach (var v in views.Values) { v.Sig = ""; v.Fade = 60; if (hover == null) { v.Off = rnd.NextDouble(); v.Dy = rnd.Next(-2, 3); } }
+        foreach (var v in views.Values) { v.Sig = ""; v.Fade = 255; v.Dir = fwd ? 1 : -1; if (hover == null) { v.Off = rnd.NextDouble(); v.Dy = rnd.Next(-2, 3); } }
         if (hover != null) hoverTicks = 100;
         Layout_();
     }
@@ -693,12 +784,12 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
         Native.PT p; Native.GetCursorPos(out p);
         var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
-        if (h != hover) { if (hover != null) { hover.Tip.Vanish(); hover.Tip.Tag = null; note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
+        if (h != hover) { if (hover != null) { hover.Fx.Close(); note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
         if (hover != null)
         {
             if (++hoverTicks == 2 && glass == null) MakeGlass(); // готовим карточки заранее, чтобы по клику открылись сразу
             glassUsed = DateTime.UtcNow;
-            if (hoverTicks > 8 && Store.On("tip", true) && !GlassOpen) ShowTip(hover);
+            if (hoverTicks > 3 && Store.On("tip", true) && !GlassOpen) ShowTip(hover);
         }
         if (glass != null) { glass.Watch(); if (!glass.Open && DateTime.UtcNow - glassUsed > TimeSpan.FromMinutes(10)) { glass.Dispose(); glass = null; } }
     }
@@ -719,14 +810,14 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (tick % 50 == 0) try { light = Convert.ToInt32(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) ?? 0) == 1; } catch { light = false; }
         var mons = Mon.All();
         foreach (var id in views.Keys.Where(k => mons.All(m => m.Id != k)).ToList())
-        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Tip.Vanish(); v.Bar.Dispose(); v.Tip.Dispose(); views.Remove(id); }
+        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Fx.Kill(); v.Bar.Dispose(); v.Tip.Dispose(); views.Remove(id); }
         Gaps.Watch(mons.Where(m => m.Bar != IntPtr.Zero && Store.On("mon:" + m.Id, true)).Select(m => m.Bar).ToArray());
         foreach (var m in mons)
         {
             View v;
             if (!views.TryGetValue(m.Id, out v))
             {
-                v = views[m.Id] = new View();
+                v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost();
                 v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
                 v.Bar.Dragged = (dx, end) => Dragged(v, dx, end);
                 v.Bar.Wheel = d => { note = ""; Go(d < 0); };
@@ -743,7 +834,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
                 gap = Gaps.For(m, ls); if (ls && gap.Width < 130 * m.S) gap = Gaps.For(m, false); // слева не помещается
             }
             if (gap.Width < 130 * m.S) gone = true;
-            if (gone) { v.Bar.Vanish(); v.Tip.Vanish(); v.Sig = ""; if (hover == v) hover = null; continue; }
+            if (gone) { v.Bar.Vanish(); v.Fx.Kill(); v.Sig = ""; if (hover == v) hover = null; continue; }
             var sig = gap + "|" + light + "|" + m.S + "|" + pos; if (v.Pos != pos) { v.Pos = pos; v.Mid = 0; v.Key = ""; }
             if (sig == v.Sig || (hover == v && v.Sig != "")) continue;
             v.Sig = sig; Render(v, gap, own);
@@ -794,14 +885,17 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         int W = (int)Math.Ceiling(width(bl) + 2 * pad), H = gap.Height; float shift = 0;
         // Пока мышь на слове, оно не сужается: второй клик не промахнётся мимо
         if (hover == v && v.Bar.Shown_ && !own) { int keep = Math.Min(Math.Max(W, v.Bar.Box.Width), gap.Width); shift = (keep - W) / 2f; W = keep; }
-        var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-        using (var g = Paint_.On(bmp))
+        Bitmap back = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb), bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Paint_.On(back))
         {
             if (!own) g.Clear(Color.FromArgb(1, 0, 0, 0)); // почти невидимый фон, чтобы ловить мышь
             float m = own ? 0.5f : 4 * S;
             if (own || hover == v) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), own ? 16 * S : Math.Min(22 * S, H - 2 * m - 2)))
                 using (var br = new SolidBrush(own ? (light ? Color.FromArgb(240, 243, 243, 243) : Color.FromArgb(240, 32, 32, 32)) : light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255)))
                 using (var pen = new Pen(Text(light ? 18 : 20))) { g.FillPath(br, p); g.DrawPath(pen, p); }
+        }
+        using (var g = Paint_.On(bmp))
+        {
             float dy = Store.On("drift", false) && !own ? v.Dy * S * 0.7f : 0, x0 = pad + shift;
             for (int i = 0; i < bl.Count; i++)
             {
@@ -825,7 +919,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         }
         if (!own) x = Math.Max(gap.X, Math.Min(x, gap.Right - W));
         v.Key = card.Key; v.GapKey = gk;
-        v.Bar.Put(bmp, x, gap.Y, (byte)v.Fade);
+        int dir = v.Dir; v.Dir = 0; v.Bar.Roll(back, bmp, x, gap.Y, (byte)v.Fade, dir);
     }
     public const string DefStyle = "two";
     // Середина свободного места. Мелкие изменения (мигнул значок, сменился язык) надпись не двигают.
@@ -868,15 +962,14 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         float inner = Math.Max(head, rows.Count == 0 ? 0 : rows.Max(q => Paint_.Width(q.Item1, q.Item2, q.Item3)));
         int cW = (int)(inner + 2 * pad) + 1, cH = (int)(headH + rows.Sum(q => q.Item2 * 1.36f + q.Item5) + 2 * pad * 0.86f), W = cW + (int)(2 * sh), H = cH + (int)(2 * sh);
         var bx = v.Bar.Box; int x = Math.Max(v.M.R.X, Math.Min(bx.X + bx.Width / 2 - W / 2, v.M.R.Right - W)), y = bx.Y - H + (int)(12 * S); if (y < v.M.R.Y) y = bx.Bottom;
-        if (!v.Tip.Shown_ || v.Back == null || !v.Back.R.Contains(new Rectangle(x, y, W, H)))
-        {
-            if (v.Tip.Shown_) { v.Tip.Vanish(); Native.DwmFlush(); }
-            int aw = Math.Max(W, (int)(620 * S)), ah = Math.Max(H, (int)(340 * S)); var area = Rectangle.Intersect(new Rectangle(x + W / 2 - aw / 2, y + H - ah, aw, ah), v.M.R); v.Back = new Backdrop(Rectangle.Union(area, new Rectangle(x, y, W, H)));
+        if (!v.Tip.Shown_)
+        {   // снимок того, что под каплей на всём её пути, вместе со словом на панели
+            int aw = Math.Max(W, (int)(700 * S)), ah = Math.Max(H, (int)(340 * S)); var area = Rectangle.Intersect(Rectangle.Union(new Rectangle(x + W / 2 - aw / 2, y + H - ah, aw, ah), bx), v.M.R); v.Fx.Back = new Backdrop(area);
         }
-        var bmp = v.Back.Glass(new Rectangle(x, y, W, H), new RectangleF(sh, sh, cW, cH), 24 * S, light, S);
+        var bmp = new Bitmap(cW, cH, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var g = Paint_.On(bmp))
         {
-            float x0 = sh + pad, yy = sh + pad * 0.86f, yh = yy;
+            float x0 = pad, yy = pad * 0.86f, yh = yy;
             foreach (var t in W1) { Paint_.Draw(g, new List<Seg> { new Seg(t, C1, true) }, x0, yh, big); yh += big * 1.32f; }
             if (both) using (var br = new SolidBrush(Rule)) g.FillRectangle(br, (int)(x0 + w1 + sep), (int)(yy + 4 * S), Math.Max(1, (int)Math.Round(S)), (int)(headH - 6 * S));
             yh = yy; foreach (var t in W2) { Paint_.Draw(g, new List<Seg> { new Seg(t, C1, true) }, x0 + (both ? w1 + 2 * sep + S : 0), yh, big); yh += big * 1.32f; }
@@ -887,8 +980,8 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
                 yy += q.Item5; Paint_.Draw(g, new List<Seg> { new Seg(q.Item1, q.Item4, q.Item3) }, x0, yy, q.Item2); yy += q.Item2 * 1.36f;
             }
         }
-        if (v.Tip.Shown_) { v.Tip.Put(bmp, x, y, 255); return; }
-        v.Tip.Put(bmp, x, y + (int)(14 * S), 0); v.Tip.Rise(y, (int)(14 * S));
+        int gapY = (int)(3 * S); var pill = Rectangle.Inflate(bx, 0, -gapY);
+        v.Fx.Open(new Rectangle(x + (int)sh, y + (int)sh, cW, cH), bmp, pill, light, S);
     }
 
     // ---- меню ----
@@ -1301,7 +1394,7 @@ class Study : Form
     {
         Store.ReloadIfChanged(); object study; try { study = J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
         return new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
-            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } };
+            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "lvl", c.Level }, { "kind", c.Kind }, { "fam", c.Family }, { "note", c.Note }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } };
     }
     public static void Learned(Dictionary<string, object> m)
     {
@@ -1309,6 +1402,7 @@ class Study : Form
         switch ((string)m["cmd"])
         {
             case "study": Store.WriteStudy((string)m["data"]); break;
+            case "copy": try { Clipboard.SetDataObject((string)m["text"], true, 5, 60); } catch (ExternalException) { } break;
             case "active": if (card != null && !card.Known) { card.Active = true; Store.SaveProgress(); } break;
             case "known": if (card != null && card.Known != (bool)m["on"]) Store.ToggleKnown(card); break;
         }
@@ -1323,7 +1417,8 @@ class Study : Form
             case "min": WindowState = FormWindowState.Minimized; break;
             case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
             case "close": BeginInvoke((Action)Close); break;
-            case "study": case "active": case "known": Learned(m); break;
+            case "study": case "active": case "known": case "copy": Learned(m); break;
+            case "shortcut": Toast(Shortcut.Make() ? "Ярлык «Слова» на рабочем столе" : "Ярлык создать не удалось"); break;
             case "set": app.SetOpt(S("key"), S("val")); break;
             case "reset": Store.ResetKnown(); app.Refresh_(); State(null); break;
             case "wiki": Web.Wiki(m, this, Post); break;
@@ -1345,6 +1440,23 @@ class Study : Form
                 }); break;
         }
     }
+}
+
+// Ярлык на рабочем столе: открывает большое окно
+static class Shortcut
+{
+    public static bool Make()
+    {
+        try
+        {
+            var dir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory); string tmp = Path.Combine(dir, "Slova.lnk"), end = Path.Combine(dir, "Слова.lnk"); var t = Type.GetTypeFromProgID("WScript.Shell"); var sh = Activator.CreateInstance(t);
+            var l = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { tmp }); Action<string, object> set = (n, v) => l.GetType().InvokeMember(n, BindingFlags.SetProperty, null, l, new[] { v });
+            set("TargetPath", Updater.Exe); set("Arguments", "--open"); set("WorkingDirectory", Path.GetDirectoryName(Updater.Exe)); set("IconLocation", Updater.Exe + ",0"); set("Description", "Slova"); l.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, l, null);
+            if (File.Exists(end)) File.Delete(end); File.Move(tmp, end); SHChangeNotify(0x8000000, 0, IntPtr.Zero, IntPtr.Zero); return true; // имя кириллицей ставим отдельно: сам WScript её портит
+        }
+        catch (Exception) { return false; }
+    }
+    [DllImport("shell32.dll")] static extern void SHChangeNotify(int e, int f, IntPtr a, IntPtr b);
 }
 
 static class Web
@@ -1412,7 +1524,7 @@ class Glass : Form
     public void Pop(Mon m, Rectangle word, Card card)
     {
         if (dead) { app.OpenStudy(); return; }
-        float S = m.S; scale = S; int w = (int)(520 * S), h = (int)(780 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
+        float S = m.S; scale = S; int w = (int)(560 * S), h = (int)(740 * S) + word.Height, x = word.X + word.Width / 2 - w / 2, y = word.Bottom - h;
         x = Math.Max(m.R.X, Math.Min(x, m.R.Right - w)); if (y < m.R.Y) { y = m.R.Y; h = word.Bottom - y; }
         string shot = null;
         try

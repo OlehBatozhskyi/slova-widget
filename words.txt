@@ -1,143 +1,461 @@
-# Формат строки:  немецкий | английский | русский | пример на немецком | пример на английском
-# Примеры и любой из языков можно не писать, просто оставь место между чертами пустым.
-# Файл можно править в Блокноте: после сохранения виджет подхватит его сам.
-die Voraussetzung | requirement | условие, предпосылка | Gute Deutschkenntnisse sind eine Voraussetzung für die Stelle. | Good German is a requirement for the job.
-die Vereinbarung | agreement | договорённость, соглашение | Wir haben eine schriftliche Vereinbarung getroffen. | We made a written agreement.
-die Frist | deadline | срок, крайний срок | Die Frist endet am Freitag. | The deadline is on Friday.
-die Rechnung | invoice, bill | счёт | Ich schicke dem Kunden heute die Rechnung. | I will send the client the invoice today.
-der Auftrag | order, job | заказ, поручение | Wir haben einen neuen Auftrag bekommen. | We got a new order.
-der Kunde | customer | клиент | Der Kunde ist mit dem Entwurf zufrieden. | The customer is happy with the design.
-der Entwurf | draft, design | проект, эскиз, набросок | Der erste Entwurf ist fertig. | The first draft is ready.
-das Angebot | offer | предложение | Das Angebot gilt nur bis Montag. | The offer is only valid until Monday.
-der Vertrag | contract | договор | Lies den Vertrag, bevor du unterschreibst. | Read the contract before you sign.
-die Unterschrift | signature | подпись | Hier fehlt noch deine Unterschrift. | Your signature is still missing here.
-die Bewerbung | application | заявление о приёме на работу | Sie hat ihre Bewerbung online geschickt. | She sent her application online.
-das Vorstellungsgespräch | job interview | собеседование | Morgen habe ich ein Vorstellungsgespräch. | I have a job interview tomorrow.
-die Erfahrung | experience | опыт | Er hat viel Erfahrung mit Holz. | He has a lot of experience with wood.
-die Verantwortung | responsibility | ответственность | Wer trägt hier die Verantwortung? | Who has the responsibility here?
-die Fähigkeit | skill, ability | способность, умение | Zeichnen ist eine nützliche Fähigkeit. | Drawing is a useful skill.
-die Entscheidung | decision | решение | Das war eine schwierige Entscheidung. | That was a difficult decision.
-die Lösung | solution | решение (проблемы) | Wir suchen eine einfache Lösung. | We are looking for a simple solution.
-die Ursache | cause | причина | Die Ursache des Fehlers ist unbekannt. | The cause of the error is unknown.
-die Auswirkung | effect, impact | последствие, влияние | Der Lärm hat Auswirkungen auf die Gesundheit. | Noise has an effect on health.
-der Vorteil | advantage | преимущество | Ein großer Vorteil ist der niedrige Preis. | A big advantage is the low price.
-der Nachteil | disadvantage | недостаток | Jede Methode hat einen Nachteil. | Every method has a disadvantage.
-die Möglichkeit | possibility, opportunity | возможность | Es gibt noch eine andere Möglichkeit. | There is another possibility.
-der Zusammenhang | connection, context | связь, контекст | Ich sehe hier keinen Zusammenhang. | I see no connection here.
-der Unterschied | difference | разница | Was ist der Unterschied zwischen den beiden? | What is the difference between the two?
-das Ergebnis | result | результат | Das Ergebnis hat uns überrascht. | The result surprised us.
-die Erwartung | expectation | ожидание | Der Film hat meine Erwartungen erfüllt. | The film met my expectations.
-der Fortschritt | progress | прогресс | Du machst große Fortschritte. | You are making great progress.
-die Herausforderung | challenge | вызов, сложная задача | Das neue Projekt ist eine Herausforderung. | The new project is a challenge.
-die Gewohnheit | habit | привычка | Das ist nur eine schlechte Gewohnheit. | It is just a bad habit.
-die Umgebung | surroundings, environment | окружение, окрестности | Das Gebäude passt gut in die Umgebung. | The building fits its surroundings well.
-die Umwelt | environment | окружающая среда | Plastik schadet der Umwelt. | Plastic harms the environment.
-das Gebäude | building | здание | Das Gebäude hat fünf Stockwerke. | The building has five floors.
-der Grundriss | floor plan | план помещения | Auf dem Grundriss fehlt eine Tür. | A door is missing on the floor plan.
-das Fundament | foundation | фундамент | Das Fundament ist aus Beton. | The foundation is made of concrete.
-die Baustelle | construction site | стройка | Auf der Baustelle braucht man einen Helm. | You need a helmet on the construction site.
-der Balken | beam | балка | Der Balken trägt das ganze Dach. | The beam carries the whole roof.
-die Dämmung | insulation | утепление, изоляция | Eine gute Dämmung spart Energie. | Good insulation saves energy.
-das Treppenhaus | staircase | лестничная клетка | Im Treppenhaus ist das Licht kaputt. | The light in the staircase is broken.
-der Maßstab | scale | масштаб | Der Plan ist im Maßstab 1:100 gezeichnet. | The plan is drawn at a scale of 1:100.
-die Fläche | area, surface | площадь, поверхность | Wie groß ist die Fläche des Zimmers? | How big is the area of the room?
-das Werkzeug | tool | инструмент | Ohne Werkzeug geht das nicht. | It does not work without a tool.
-die Genehmigung | permit, approval | разрешение | Für den Umbau braucht man eine Genehmigung. | You need a permit for the renovation.
-die Vorschrift | regulation | предписание, правило | Die Vorschriften sind sehr streng. | The regulations are very strict.
-die Sicherheit | safety, security | безопасность | Die Sicherheit steht an erster Stelle. | Safety comes first.
-der Schaden | damage | ущерб, повреждение | Die Versicherung bezahlt den Schaden. | The insurance pays for the damage.
-die Versicherung | insurance | страховка | Hast du eine Versicherung? | Do you have insurance?
-die Steuer | tax | налог | Auf den Preis kommt noch die Steuer. | Tax is added to the price.
-die Einnahmen | income, revenue | доходы | Die Einnahmen sind dieses Jahr gestiegen. | Income has gone up this year.
-die Ausgaben | expenses | расходы | Ich schreibe alle Ausgaben auf. | I write down all my expenses.
-das Gewerbe | trade, business | предпринимательская деятельность | Er hat ein Gewerbe angemeldet. | He registered a business.
-die Behörde | public authority | государственное ведомство | Die Behörde hat noch nicht geantwortet. | The authority has not replied yet.
-der Antrag | application, request | заявление | Ich muss noch einen Antrag stellen. | I still have to submit an application.
-die Bescheinigung | certificate | справка | Die Schule braucht eine Bescheinigung. | The school needs a certificate.
-der Termin | appointment | назначенная встреча, запись | Ich habe um zehn Uhr einen Termin. | I have an appointment at ten.
-die Besprechung | meeting | совещание | Die Besprechung dauert eine Stunde. | The meeting takes one hour.
-der Vorschlag | suggestion | предложение, идея | Das ist ein guter Vorschlag. | That is a good suggestion.
-die Meinung | opinion | мнение | Was ist deine Meinung dazu? | What is your opinion on that?
-der Eindruck | impression | впечатление | Er hat einen guten Eindruck gemacht. | He made a good impression.
-die Beziehung | relationship | отношения | Sie haben eine enge Beziehung. | They have a close relationship.
-das Vertrauen | trust | доверие | Vertrauen braucht Zeit. | Trust takes time.
-die Rücksicht | consideration | внимание к другим, учёт чужих интересов | Nimm bitte Rücksicht auf die Nachbarn. | Please show consideration for the neighbours.
-die Geduld | patience | терпение | Für diese Arbeit braucht man Geduld. | You need patience for this work.
-der Mut | courage | смелость | Mir fehlt der Mut zu fragen. | I do not have the courage to ask.
-die Angst | fear | страх | Sie hat keine Angst vor Hunden. | She has no fear of dogs.
-der Streit | argument | ссора, спор | Nach dem Streit haben sie nicht geredet. | They did not talk after the argument.
-die Aufmerksamkeit | attention | внимание | Vielen Dank für Ihre Aufmerksamkeit. | Thank you for your attention.
-das Verhalten | behaviour | поведение | Sein Verhalten war seltsam. | His behaviour was strange.
-das Gerät | device | устройство, прибор | Schalte das Gerät bitte aus. | Please turn off the device.
-der Bildschirm | screen | экран | Der Bildschirm bleibt schwarz. | The screen stays black.
-die Einstellung | setting | настройка; отношение к чему-то | Ändere die Einstellung im Menü. | Change the setting in the menu.
-der Zweck | purpose | цель, назначение | Welchen Zweck hat dieser Knopf? | What is the purpose of this button?
-beantragen | to apply for | подавать заявление на что-то | Er möchte ein Visum beantragen. | He wants to apply for a visa.
-beeinflussen | to influence | влиять | Das Wetter beeinflusst meine Laune. | The weather influences my mood.
-berücksichtigen | to take into account | учитывать | Wir müssen die Kosten berücksichtigen. | We have to take the costs into account.
-sich bewerben | to apply (for a job) | подавать заявку, устраиваться | Ich bewerbe mich um ein Praktikum. | I am applying for an internship.
-vereinbaren | to arrange | договариваться | Können wir einen Termin vereinbaren? | Can we arrange an appointment?
-verschieben | to postpone | переносить, откладывать | Wir müssen das Treffen verschieben. | We have to postpone the meeting.
-ablehnen | to reject, to decline | отклонять, отказывать | Sie hat das Angebot abgelehnt. | She declined the offer.
-zustimmen | to agree | соглашаться | Ich stimme dir zu. | I agree with you.
-vermeiden | to avoid | избегать | Diesen Fehler kann man vermeiden. | You can avoid this mistake.
-verhindern | to prevent | предотвращать | Der Helm verhindert Verletzungen. | The helmet prevents injuries.
-verursachen | to cause | вызывать, причинять | Der Sturm hat große Schäden verursacht. | The storm caused a lot of damage.
-verbessern | to improve | улучшать | Ich will mein Englisch verbessern. | I want to improve my English.
-entwickeln | to develop | развивать, разрабатывать | Sie entwickeln ein neues Spiel. | They are developing a new game.
-erstellen | to create | создавать, составлять | Kannst du eine Liste erstellen? | Can you create a list?
-gestalten | to design, to shape | оформлять | Er gestaltet Webseiten. | He designs websites.
-umsetzen | to put into practice | воплощать, реализовывать | Wir setzen die Idee nächste Woche um. | We will put the idea into practice next week.
-durchführen | to carry out | проводить, выполнять | Die Firma führt eine Umfrage durch. | The company is carrying out a survey.
-überprüfen | to check | проверять | Bitte überprüfen Sie Ihre Daten. | Please check your details.
-feststellen | to notice, to determine | обнаруживать, устанавливать | Ich habe festgestellt, dass etwas fehlt. | I noticed that something is missing.
-behaupten | to claim | утверждать | Er behauptet, nichts zu wissen. | He claims to know nothing.
-erklären | to explain | объяснять | Kannst du mir das erklären? | Can you explain that to me?
-beschreiben | to describe | описывать | Beschreiben Sie das Bild. | Describe the picture.
-vergleichen | to compare | сравнивать | Vergleiche die Preise, bevor du kaufst. | Compare the prices before you buy.
-empfehlen | to recommend | рекомендовать | Welches Buch kannst du empfehlen? | Which book can you recommend?
-versprechen | to promise | обещать | Sie hat versprochen zu kommen. | She promised to come.
-sich erinnern an | to remember | помнить, вспоминать | Ich erinnere mich nicht an seinen Namen. | I do not remember his name.
-sich gewöhnen an | to get used to | привыкать к | Man gewöhnt sich an alles. | You get used to everything.
-verzichten auf | to do without | отказываться от, обходиться без | Ich kann auf Zucker verzichten. | I can do without sugar.
-sich verlassen auf | to rely on | полагаться на | Du kannst dich auf mich verlassen. | You can rely on me.
-abhängen von | to depend on | зависеть от | Das hängt vom Wetter ab. | That depends on the weather.
-gehören | to belong | принадлежать | Wem gehört diese Jacke? | Who does this jacket belong to?
-ausreichen | to be enough | хватать, быть достаточным | Das Geld reicht nicht aus. | The money is not enough.
-erreichen | to reach, to achieve | достигать; дозвониться | Wir haben unser Ziel erreicht. | We reached our goal.
-aufhören | to stop | прекращать | Hör bitte damit auf! | Please stop that!
-aufgeben | to give up | сдаваться, бросать | Gib nicht so schnell auf. | Do not give up so quickly.
-ausprobieren | to try out | пробовать | Ich möchte etwas Neues ausprobieren. | I want to try out something new.
-ersetzen | to replace | заменять | Wir müssen das alte Fenster ersetzen. | We have to replace the old window.
-beschädigen | to damage | повреждать | Das Paket wurde beschädigt. | The parcel was damaged.
-zuverlässig | reliable | надёжный | Sie ist eine zuverlässige Kollegin. | She is a reliable colleague.
-selbstständig | independent, self-employed | самостоятельный | Er arbeitet sehr selbstständig. | He works very independently.
-erforderlich | required | необходимый | Eine Anmeldung ist erforderlich. | Registration is required.
-verfügbar | available | доступный, имеющийся | Das Produkt ist wieder verfügbar. | The product is available again.
-gültig | valid | действительный | Der Ausweis ist noch gültig. | The ID card is still valid.
-notwendig | necessary | необходимый | Das ist wirklich nicht notwendig. | That is really not necessary.
-sinnvoll | useful, sensible | разумный, имеющий смысл | Es ist sinnvoll, früh anzufangen. | It is sensible to start early.
-ausführlich | detailed | подробный | Er gab eine ausführliche Antwort. | He gave a detailed answer.
-eindeutig | clear, unambiguous | однозначный | Die Regel ist eindeutig. | The rule is clear.
-ähnlich | similar | похожий | Unsere Ideen sind sehr ähnlich. | Our ideas are very similar.
-unterschiedlich | different | разный | Die Zimmer sind unterschiedlich groß. | The rooms are different sizes.
-gemeinsam | common; together | общий; вместе | Wir haben ein gemeinsames Ziel. | We have a common goal.
-üblich | usual | обычный, принятый | Das ist hier so üblich. | That is usual here.
-vorsichtig | careful | осторожный | Sei vorsichtig, der Boden ist nass. | Be careful, the floor is wet.
-neugierig | curious | любопытный | Kinder sind von Natur aus neugierig. | Children are naturally curious.
-anstrengend | exhausting | утомительный | Der Tag war sehr anstrengend. | The day was exhausting.
-gemütlich | cosy | уютный | Das Café ist klein und gemütlich. | The café is small and cosy.
-trotzdem | nevertheless, still | всё равно, тем не менее | Es regnet, aber wir gehen trotzdem raus. | It is raining, but we are still going out.
-deshalb | that is why | поэтому | Ich war krank, deshalb blieb ich zu Hause. | I was ill, that is why I stayed at home.
-allerdings | however | однако, правда | Das Zimmer ist schön, allerdings teuer. | The room is nice; however, it is expensive.
-obwohl | although | хотя | Er kam, obwohl er müde war. | He came although he was tired.
-außerdem | besides, also | кроме того | Es ist spät, und außerdem bin ich müde. | It is late, and besides, I am tired.
-inzwischen | in the meantime, by now | тем временем, уже | Inzwischen wohnt sie in Köln. | By now she lives in Cologne.
-wahrscheinlich | probably | вероятно | Wahrscheinlich kommt er später. | He will probably come later.
-offensichtlich | obviously | очевидно | Er hat es offensichtlich vergessen. | He obviously forgot it.
-ungefähr | about, approximately | примерно | Es dauert ungefähr eine Stunde. | It takes about an hour.
-mindestens | at least | как минимум | Du brauchst mindestens zwei Tage. | You need at least two days.
-kaum | hardly | едва, почти не | Ich kann dich kaum hören. | I can hardly hear you.
-plötzlich | suddenly | внезапно | Plötzlich ging das Licht aus. | Suddenly the light went out.
-zunächst | first, at first | сначала | Zunächst brauchen wir einen Plan. | First we need a plan.
-rechtzeitig | in time | вовремя | Wir sind rechtzeitig angekommen. | We arrived in time.
+# Формат: немецкий | английский | русский | пример нем. | пример англ. | уровень | вид (w слово, e выражение, f словообразование) | словообразование | пояснение
+# Лишнее можно не писать. Файл можно править в Блокноте: после сохранения виджет подхватит его сам.
+die Voraussetzung | requirement | условие, предпосылка | Gute Deutschkenntnisse sind eine Voraussetzung für die Stelle. | Good German is a requirement for the job. | B2 | w | voraussetzen, vorausgesetzt | unter der Voraussetzung, dass: при условии, что
+die Vereinbarung | agreement | договорённость, соглашение | Wir haben eine schriftliche Vereinbarung getroffen. | We made a written agreement. | B2 | w | vereinbaren, vereinbar, unvereinbar | laut Vereinbarung: согласно договорённости
+die Frist | deadline | срок, крайний срок | Die Frist endet am Freitag. | The deadline is on Friday. | B2 | w | fristlos, befristet, fristgerecht | eine Galgenfrist: последняя отсрочка
+die Rechnung | invoice, bill | счёт | Ich schicke dem Kunden heute die Rechnung. | I will send the client the invoice today. | B1 | w | rechnen, berechnen, der Rechner | die Rechnung ohne den Wirt machen: просчитаться, не учесть главного
+der Auftrag | order, job | заказ, поручение | Wir haben einen neuen Auftrag bekommen. | We got a new order. | B1 | w | auftragen, beauftragen, der Auftraggeber | im Auftrag von: по поручению
+der Kunde | customer | клиент | Der Kunde ist mit dem Entwurf zufrieden. | The customer is happy with the design. | A2 | w | die Kundschaft, kundig, der Kundendienst | Der Kunde ist König: клиент всегда прав
+der Entwurf | draft, design | проект, эскиз, набросок | Der erste Entwurf ist fertig. | The first draft is ready. | B2 | w | entwerfen, der Wurf | ein großer Wurf: большая удача, шедевр
+das Angebot | offer | предложение | Das Angebot gilt nur bis Montag. | The offer is only valid until Monday. | B1 | w | anbieten, der Anbieter | ein Angebot, das man nicht ablehnen kann: предложение, от которого нельзя отказаться
+der Vertrag | contract | договор | Lies den Vertrag, bevor du unterschreibst. | Read the contract before you sign. | B1 | w | vertraglich, sich vertragen, der Vertragspartner | jemanden unter Vertrag nehmen: подписать с кем-то контракт
+die Unterschrift | signature | подпись | Hier fehlt noch deine Unterschrift. | Your signature is still missing here. | A2 | w | unterschreiben, die Schrift, schriftlich | seine Unterschrift unter etwas setzen: подписаться под чем-то
+die Bewerbung | application | заявление о приёме на работу | Sie hat ihre Bewerbung online geschickt. | She sent her application online. | B1 | w | sich bewerben, der Bewerber, die Werbung | 
+das Vorstellungsgespräch | job interview | собеседование | Morgen habe ich ein Vorstellungsgespräch. | I have a job interview tomorrow. | B1 | w | sich vorstellen, die Vorstellung, sprechen | 
+die Erfahrung | experience | опыт | Er hat viel Erfahrung mit Holz. | He has a lot of experience with wood. | B1 | w | erfahren, erfahrungsgemäß, unerfahren | aus Erfahrung wird man klug: на ошибках учатся
+die Verantwortung | responsibility | ответственность | Wer trägt hier die Verantwortung? | Who has the responsibility here? | B1 | w | verantworten, verantwortlich, verantwortungslos | jemanden zur Verantwortung ziehen: привлечь к ответственности
+die Fähigkeit | skill, ability | способность, умение | Zeichnen ist eine nützliche Fähigkeit. | Drawing is a useful skill. | B1 | w | fähig, unfähig, befähigen | zu allem fähig sein: быть способным на всё
+die Entscheidung | decision | решение | Das war eine schwierige Entscheidung. | That was a difficult decision. | B1 | w | entscheiden, entscheidend, unentschieden | vor der Entscheidung stehen: стоять перед выбором
+die Lösung | solution | решение (проблемы) | Wir suchen eine einfache Lösung. | We are looking for a simple solution. | B1 | w | lösen, löslich, auflösen | 
+die Ursache | cause | причина | Die Ursache des Fehlers ist unbekannt. | The cause of the error is unknown. | B2 | w | verursachen, ursächlich, der Verursacher | Kleine Ursache, große Wirkung: малая причина, большие последствия
+die Auswirkung | effect, impact | последствие, влияние | Der Lärm hat Auswirkungen auf die Gesundheit. | Noise has an effect on health. | B2 | w | sich auswirken, wirken, die Wirkung | 
+der Vorteil | advantage | преимущество | Ein großer Vorteil ist der niedrige Preis. | A big advantage is the low price. | B1 | w | vorteilhaft, bevorteilen | im Vorteil sein: быть в выигрышном положении
+der Nachteil | disadvantage | недостаток | Jede Methode hat einen Nachteil. | Every method has a disadvantage. | B1 | w | nachteilig, benachteiligen | 
+die Möglichkeit | possibility, opportunity | возможность | Es gibt noch eine andere Möglichkeit. | There is another possibility. | A2 | w | möglich, ermöglichen, möglicherweise, unmöglich | alle Möglichkeiten ausschöpfen: использовать все возможности
+der Zusammenhang | connection, context | связь, контекст | Ich sehe hier keinen Zusammenhang. | I see no connection here. | B2 | w | zusammenhängen, zusammenhängend, zusammenhanglos | aus dem Zusammenhang reißen: вырвать из контекста
+der Unterschied | difference | разница | Was ist der Unterschied zwischen den beiden? | What is the difference between the two? | B1 | w | unterscheiden, unterschiedlich, die Unterscheidung | ein Unterschied wie Tag und Nacht: как небо и земля
+das Ergebnis | result | результат | Das Ergebnis hat uns überrascht. | The result surprised us. | B1 | w | sich ergeben, ergebnislos, ergebnisoffen | 
+die Erwartung | expectation | ожидание | Der Film hat meine Erwartungen erfüllt. | The film met my expectations. | B1 | w | erwarten, unerwartet, erwartungsvoll | 
+der Fortschritt | progress | прогресс | Du machst große Fortschritte. | You are making great progress. | B1 | w | fortschrittlich, schreiten, der Schritt | 
+die Herausforderung | challenge | вызов, сложная задача | Das neue Projekt ist eine Herausforderung. | The new project is a challenge. | B2 | w | herausfordern, herausfordernd, fordern | 
+die Gewohnheit | habit | привычка | Das ist nur eine schlechte Gewohnheit. | It is just a bad habit. | B1 | w | gewöhnlich, sich gewöhnen, ungewohnt | Der Mensch ist ein Gewohnheitstier: человек существо привычки
+die Umgebung | surroundings, environment | окружение, окрестности | Das Gebäude passt gut in die Umgebung. | The building fits its surroundings well. | B1 | w | umgeben, umgebend | 
+die Umwelt | environment | окружающая среда | Plastik schadet der Umwelt. | Plastic harms the environment. | A2 | w | umweltfreundlich, der Umweltschutz, umweltbewusst | 
+das Gebäude | building | здание | Das Gebäude hat fünf Stockwerke. | The building has five floors. | A2 | w | bauen, der Bau, der Gebäudeteil | ein Lügengebäude: нагромождение лжи
+der Grundriss | floor plan | план помещения | Auf dem Grundriss fehlt eine Tür. | A door is missing on the floor plan. | B2 | w | der Grund, reißen, der Umriss | 
+das Fundament | foundation | фундамент | Das Fundament ist aus Beton. | The foundation is made of concrete. | B2 | w | fundamental, fundamentieren, fundiert | das Fundament für etwas legen: заложить основу
+die Baustelle | construction site | стройка | Auf der Baustelle braucht man einen Helm. | You need a helmet on the construction site. | B1 | w | bauen, die Stelle | Das ist nicht meine Baustelle: это не моя забота
+der Balken | beam | балка | Der Balken trägt das ganze Dach. | The beam carries the whole roof. | B2 | w | der Holzbalken, der Querbalken | lügen, dass sich die Balken biegen: врать напропалую
+die Dämmung | insulation | утепление, изоляция | Eine gute Dämmung spart Energie. | Good insulation saves energy. | B2 | w | dämmen, der Damm, der Dämmstoff | 
+das Treppenhaus | staircase | лестничная клетка | Im Treppenhaus ist das Licht kaputt. | The light in the staircase is broken. | B1 | w | die Treppe, die Treppenstufe | 
+der Maßstab | scale | масштаб | Der Plan ist im Maßstab 1:100 gezeichnet. | The plan is drawn at a scale of 1:100. | B2 | w | das Maß, messen, maßstabsgetreu | Maßstäbe setzen: задавать планку
+die Fläche | area, surface | площадь, поверхность | Wie groß ist die Fläche des Zimmers? | How big is the area of the room? | B1 | w | flach, oberflächlich, flächendeckend | 
+das Werkzeug | tool | инструмент | Ohne Werkzeug geht das nicht. | It does not work without a tool. | A2 | w | das Werk, das Zeug, die Werkstatt | 
+die Genehmigung | permit, approval | разрешение | Für den Umbau braucht man eine Genehmigung. | You need a permit for the renovation. | B2 | w | genehmigen, genehm, genehmigungspflichtig | sich einen genehmigen: пропустить стаканчик (шутливо)
+die Vorschrift | regulation | предписание, правило | Die Vorschriften sind sehr streng. | The regulations are very strict. | B2 | w | vorschreiben, vorschriftsmäßig | Dienst nach Vorschrift: работа строго по инструкции, без инициативы
+die Sicherheit | safety, security | безопасность | Die Sicherheit steht an erster Stelle. | Safety comes first. | B1 | w | sicher, sichern, versichern, unsicher | auf Nummer sicher gehen: перестраховаться
+der Schaden | damage | ущерб, повреждение | Die Versicherung bezahlt den Schaden. | The insurance pays for the damage. | B1 | w | schaden, schädlich, beschädigen, schadenfroh | Wer den Schaden hat, braucht für den Spott nicht zu sorgen: над пострадавшим ещё и смеются
+die Versicherung | insurance | страховка | Hast du eine Versicherung? | Do you have insurance? | B1 | w | versichern, versichert, der Versicherer | 
+die Steuer | tax | налог | Auf den Preis kommt noch die Steuer. | Tax is added to the price. | B1 | w | steuerlich, versteuern, steuerfrei | etwas von der Steuer absetzen: списать с налогов
+die Einnahmen | income, revenue | доходы | Die Einnahmen sind dieses Jahr gestiegen. | Income has gone up this year. | B2 | w | einnehmen, die Einnahmequelle | 
+die Ausgaben | expenses | расходы | Ich schreibe alle Ausgaben auf. | I write down all my expenses. | B1 | w | ausgeben, die Ausgabe | 
+das Gewerbe | trade, business | предпринимательская деятельность | Er hat ein Gewerbe angemeldet. | He registered a business. | B2 | w | gewerblich, der Gewerbeschein, erwerben | 
+die Behörde | public authority | государственное ведомство | Die Behörde hat noch nicht geantwortet. | The authority has not replied yet. | B1 | w | behördlich, der Behördengang | 
+der Antrag | application, request | заявление | Ich muss noch einen Antrag stellen. | I still have to submit an application. | B1 | w | beantragen, der Antragsteller | einen Antrag auf etwas stellen: подать заявление на что-то
+die Bescheinigung | certificate | справка | Die Schule braucht eine Bescheinigung. | The school needs a certificate. | B1 | w | bescheinigen, der Schein | 
+der Termin | appointment | назначенная встреча, запись | Ich habe um zehn Uhr einen Termin. | I have an appointment at ten. | A2 | w | terminlich, der Terminkalender, terminieren | unter Termindruck stehen: быть в цейтноте
+die Besprechung | meeting | совещание | Die Besprechung dauert eine Stunde. | The meeting takes one hour. | B1 | w | besprechen, sprechen, das Gespräch | 
+der Vorschlag | suggestion | предложение, идея | Das ist ein guter Vorschlag. | That is a good suggestion. | B1 | w | vorschlagen, schlagen | 
+die Meinung | opinion | мнение | Was ist deine Meinung dazu? | What is your opinion on that? | A2 | w | meinen, die Meinungsfreiheit | jemandem die Meinung sagen: высказать всё, что думаешь
+der Eindruck | impression | впечатление | Er hat einen guten Eindruck gemacht. | He made a good impression. | B1 | w | beeindrucken, beeindruckend, eindrucksvoll | Eindruck schinden: пускать пыль в глаза
+die Beziehung | relationship | отношения | Sie haben eine enge Beziehung. | They have a close relationship. | B1 | w | beziehen, bezüglich, der Bezug | seine Beziehungen spielen lassen: пустить в ход связи
+das Vertrauen | trust | доверие | Vertrauen braucht Zeit. | Trust takes time. | B1 | w | vertrauen, vertraulich, vertraut, misstrauen | Vertrauen ist gut, Kontrolle ist besser: доверяй, но проверяй
+die Rücksicht | consideration | внимание к другим, учёт чужих интересов | Nimm bitte Rücksicht auf die Nachbarn. | Please show consideration for the neighbours. | B2 | w | rücksichtsvoll, rücksichtslos, berücksichtigen | ohne Rücksicht auf Verluste: любой ценой
+die Geduld | patience | терпение | Für diese Arbeit braucht man Geduld. | You need patience for this work. | B1 | w | geduldig, dulden, sich gedulden | Mir reißt der Geduldsfaden: моё терпение лопнуло
+der Mut | courage | смелость | Mir fehlt der Mut zu fragen. | I do not have the courage to ask. | B1 | w | mutig, ermutigen, entmutigen, die Mutprobe | den Mut nicht sinken lassen: не падать духом
+die Angst | fear | страх | Sie hat keine Angst vor Hunden. | She has no fear of dogs. | A2 | w | ängstlich, verängstigt, sich ängstigen | vor Angst vergehen: умирать от страха
+der Streit | argument | ссора, спор | Nach dem Streit haben sie nicht geredet. | They did not talk after the argument. | B1 | w | streiten, umstritten, bestreiten, streitsüchtig | einen Streit vom Zaun brechen: затеять ссору
+die Aufmerksamkeit | attention | внимание | Vielen Dank für Ihre Aufmerksamkeit. | Thank you for your attention. | B1 | w | aufmerksam, merken, bemerken | 
+das Verhalten | behaviour | поведение | Sein Verhalten war seltsam. | His behaviour was strange. | B1 | w | sich verhalten, das Verhältnis, verhältnismäßig | 
+das Gerät | device | устройство, прибор | Schalte das Gerät bitte aus. | Please turn off the device. | A2 | w | das Haushaltsgerät, der Geräteschuppen | 
+der Bildschirm | screen | экран | Der Bildschirm bleibt schwarz. | The screen stays black. | A2 | w | das Bild, der Schirm, der Regenschirm | 
+die Einstellung | setting | настройка; отношение к чему-то | Ändere die Einstellung im Menü. | Change the setting in the menu. | B1 | w | einstellen, stellen, voreingestellt | 
+der Zweck | purpose | цель, назначение | Welchen Zweck hat dieser Knopf? | What is the purpose of this button? | B2 | w | zwecklos, zweckmäßig, bezwecken | Der Zweck heiligt die Mittel: цель оправдывает средства
+beantragen | to apply for | подавать заявление на что-то | Er möchte ein Visum beantragen. | He wants to apply for a visa. | B2 | w | der Antrag, der Antragsteller | 
+beeinflussen | to influence | влиять | Das Wetter beeinflusst meine Laune. | The weather influences my mood. | B2 | w | der Einfluss, einflussreich, beeinflussbar | 
+berücksichtigen | to take into account | учитывать | Wir müssen die Kosten berücksichtigen. | We have to take the costs into account. | B2 | w | die Rücksicht, die Berücksichtigung | 
+sich bewerben | to apply (for a job) | подавать заявку, устраиваться | Ich bewerbe mich um ein Praktikum. | I am applying for an internship. | B1 | w | die Bewerbung, der Bewerber, werben | 
+vereinbaren | to arrange | договариваться | Können wir einen Termin vereinbaren? | Can we arrange an appointment? | B1 | w | die Vereinbarung, vereinbar | 
+verschieben | to postpone | переносить, откладывать | Wir müssen das Treffen verschieben. | We have to postpone the meeting. | B1 | w | die Verschiebung, schieben, aufschieben | Was du heute kannst besorgen, das verschiebe nicht auf morgen: не откладывай на завтра то, что можно сделать сегодня
+ablehnen | to reject, to decline | отклонять, отказывать | Sie hat das Angebot abgelehnt. | She declined the offer. | B1 | w | die Ablehnung, lehnen, die Lehne | 
+zustimmen | to agree | соглашаться | Ich stimme dir zu. | I agree with you. | B1 | w | die Zustimmung, die Stimme, abstimmen | 
+vermeiden | to avoid | избегать | Diesen Fehler kann man vermeiden. | You can avoid this mistake. | B1 | w | die Vermeidung, unvermeidlich, meiden | 
+verhindern | to prevent | предотвращать | Der Helm verhindert Verletzungen. | The helmet prevents injuries. | B1 | w | die Verhinderung, das Hindernis, behindern | 
+verursachen | to cause | вызывать, причинять | Der Sturm hat große Schäden verursacht. | The storm caused a lot of damage. | B2 | w | die Ursache, der Verursacher | 
+verbessern | to improve | улучшать | Ich will mein Englisch verbessern. | I want to improve my English. | A2 | w | die Verbesserung, besser | 
+entwickeln | to develop | развивать, разрабатывать | Sie entwickeln ein neues Spiel. | They are developing a new game. | B1 | w | die Entwicklung, der Entwickler, wickeln | 
+erstellen | to create | создавать, составлять | Kannst du eine Liste erstellen? | Can you create a list? | B1 | w | die Erstellung, stellen | 
+gestalten | to design, to shape | оформлять | Er gestaltet Webseiten. | He designs websites. | B2 | w | die Gestaltung, die Gestalt, der Gestalter | 
+umsetzen | to put into practice | воплощать, реализовывать | Wir setzen die Idee nächste Woche um. | We will put the idea into practice next week. | B2 | w | die Umsetzung, umsetzbar | etwas in die Tat umsetzen: воплотить в жизнь
+durchführen | to carry out | проводить, выполнять | Die Firma führt eine Umfrage durch. | The company is carrying out a survey. | B2 | w | die Durchführung, durchführbar | 
+überprüfen | to check | проверять | Bitte überprüfen Sie Ihre Daten. | Please check your details. | B1 | w | die Überprüfung, die Prüfung, der Prüfer | 
+feststellen | to notice, to determine | обнаруживать, устанавливать | Ich habe festgestellt, dass etwas fehlt. | I noticed that something is missing. | B1 | w | die Feststellung, fest, stellen | 
+behaupten | to claim | утверждать | Er behauptet, nichts zu wissen. | He claims to know nothing. | B2 | w | die Behauptung, das Haupt, angeblich | 
+erklären | to explain | объяснять | Kannst du mir das erklären? | Can you explain that to me? | A2 | w | die Erklärung, klar, unerklärlich | 
+beschreiben | to describe | описывать | Beschreiben Sie das Bild. | Describe the picture. | A2 | w | die Beschreibung, unbeschreiblich | 
+vergleichen | to compare | сравнивать | Vergleiche die Preise, bevor du kaufst. | Compare the prices before you buy. | B1 | w | der Vergleich, vergleichbar, gleich | Äpfel mit Birnen vergleichen: сравнивать несравнимое
+empfehlen | to recommend | рекомендовать | Welches Buch kannst du empfehlen? | Which book can you recommend? | A2 | w | die Empfehlung, empfehlenswert | 
+versprechen | to promise | обещать | Sie hat versprochen zu kommen. | She promised to come. | B1 | w | das Versprechen, der Versprecher | das Blaue vom Himmel versprechen: обещать золотые горы
+sich erinnern an | to remember | помнить, вспоминать | Ich erinnere mich nicht an seinen Namen. | I do not remember his name. | B1 | w | die Erinnerung, erinnern | 
+sich gewöhnen an | to get used to | привыкать к | Man gewöhnt sich an alles. | You get used to everything. | B1 | w | die Gewohnheit, die Gewöhnung, gewöhnlich | 
+verzichten auf | to do without | отказываться от, обходиться без | Ich kann auf Zucker verzichten. | I can do without sugar. | B2 | w | der Verzicht, unverzichtbar | 
+sich verlassen auf | to rely on | полагаться на | Du kannst dich auf mich verlassen. | You can rely on me. | B1 | w | verlässlich, zuverlässig, der Verlass | 
+abhängen von | to depend on | зависеть от | Das hängt vom Wetter ab. | That depends on the weather. | B1 | w | abhängig, die Abhängigkeit, unabhängig | 
+gehören | to belong | принадлежать | Wem gehört diese Jacke? | Who does this jacket belong to? | A2 | w | zugehörig, angehören, der Angehörige | Das gehört sich nicht: так не делают
+ausreichen | to be enough | хватать, быть достаточным | Das Geld reicht nicht aus. | The money is not enough. | B1 | w | ausreichend, reichen, reichlich | 
+erreichen | to reach, to achieve | достигать; дозвониться | Wir haben unser Ziel erreicht. | We reached our goal. | B1 | w | erreichbar, reichen, die Reichweite | 
+aufhören | to stop | прекращать | Hör bitte damit auf! | Please stop that! | A2 | w | hören | Man soll aufhören, wenn es am schönsten ist: уходить надо вовремя
+aufgeben | to give up | сдаваться, бросать | Gib nicht so schnell auf. | Do not give up so quickly. | B1 | w | die Aufgabe, geben | den Geist aufgeben: сломаться, испустить дух
+ausprobieren | to try out | пробовать | Ich möchte etwas Neues ausprobieren. | I want to try out something new. | A2 | w | die Probe, probieren | Probieren geht über Studieren: лучше один раз попробовать
+ersetzen | to replace | заменять | Wir müssen das alte Fenster ersetzen. | We have to replace the old window. | B1 | w | der Ersatz, ersetzbar, das Ersatzteil | 
+beschädigen | to damage | повреждать | Das Paket wurde beschädigt. | The parcel was damaged. | B1 | w | der Schaden, die Beschädigung | 
+zuverlässig | reliable | надёжный | Sie ist eine zuverlässige Kollegin. | She is a reliable colleague. | B1 | w | die Zuverlässigkeit, sich verlassen, unzuverlässig | 
+selbstständig | independent, self-employed | самостоятельный | Er arbeitet sehr selbstständig. | He works very independently. | B1 | w | die Selbstständigkeit, der Selbstständige, ständig | auf eigenen Füßen stehen: быть самостоятельным
+erforderlich | required | необходимый | Eine Anmeldung ist erforderlich. | Registration is required. | B2 | w | erfordern, fordern, das Erfordernis | 
+verfügbar | available | доступный, имеющийся | Das Produkt ist wieder verfügbar. | The product is available again. | B2 | w | verfügen, die Verfügung, die Verfügbarkeit | 
+gültig | valid | действительный | Der Ausweis ist noch gültig. | The ID card is still valid. | B1 | w | gelten, die Gültigkeit, ungültig, die Geltung | 
+notwendig | necessary | необходимый | Das ist wirklich nicht notwendig. | That is really not necessary. | B1 | w | die Notwendigkeit, die Not, nötig | Not macht erfinderisch: голь на выдумки хитра
+sinnvoll | useful, sensible | разумный, имеющий смысл | Es ist sinnvoll, früh anzufangen. | It is sensible to start early. | B1 | w | der Sinn, sinnlos, unsinnig, sinngemäß | 
+ausführlich | detailed | подробный | Er gab eine ausführliche Antwort. | He gave a detailed answer. | B1 | w | ausführen, die Ausführlichkeit | in aller Ausführlichkeit: во всех подробностях
+eindeutig | clear, unambiguous | однозначный | Die Regel ist eindeutig. | The rule is clear. | B2 | w | die Eindeutigkeit, deuten, zweideutig, bedeuten | 
+ähnlich | similar | похожий | Unsere Ideen sind sehr ähnlich. | Our ideas are very similar. | A2 | w | die Ähnlichkeit, ähneln | jemandem wie ein Ei dem anderen gleichen: быть похожими как две капли воды
+unterschiedlich | different | разный | Die Zimmer sind unterschiedlich groß. | The rooms are different sizes. | B1 | w | der Unterschied, unterscheiden | 
+gemeinsam | common; together | общий; вместе | Wir haben ein gemeinsames Ziel. | We have a common goal. | B1 | w | die Gemeinsamkeit, die Gemeinschaft, die Gemeinde | gemeinsame Sache machen: быть заодно (в плохом деле)
+üblich | usual | обычный, принятый | Das ist hier so üblich. | That is usual here. | B1 | w | üben, üblicherweise, die Übung | 
+vorsichtig | careful | осторожный | Sei vorsichtig, der Boden ist nass. | Be careful, the floor is wet. | A2 | w | die Vorsicht, vorsichtshalber, die Sicht | Vorsicht ist besser als Nachsicht: бережёного бог бережёт
+neugierig | curious | любопытный | Kinder sind von Natur aus neugierig. | Children are naturally curious. | A2 | w | die Neugier, die Gier, gierig | 
+anstrengend | exhausting | утомительный | Der Tag war sehr anstrengend. | The day was exhausting. | A2 | w | die Anstrengung, sich anstrengen, streng | 
+gemütlich | cosy | уютный | Das Café ist klein und gemütlich. | The café is small and cosy. | A2 | w | die Gemütlichkeit, das Gemüt | 
+trotzdem | nevertheless, still | всё равно, тем не менее | Es regnet, aber wir gehen trotzdem raus. | It is raining, but we are still going out. | A2 | w | trotz, der Trotz, trotzig | 
+deshalb | that is why | поэтому | Ich war krank, deshalb blieb ich zu Hause. | I was ill, that is why I stayed at home. | A2 | w | weshalb, halber | 
+allerdings | however | однако, правда | Das Zimmer ist schön, allerdings teuer. | The room is nice; however, it is expensive. | B1 | w | das Ding | 
+obwohl | although | хотя | Er kam, obwohl er müde war. | He came although he was tired. | A2 | w | ob, wohl | 
+außerdem | besides, also | кроме того | Es ist spät, und außerdem bin ich müde. | It is late, and besides, I am tired. | A2 | w | außer, außen, außerhalb | 
+inzwischen | in the meantime, by now | тем временем, уже | Inzwischen wohnt sie in Köln. | By now she lives in Cologne. | B1 | w | zwischen, zwischendurch | 
+wahrscheinlich | probably | вероятно | Wahrscheinlich kommt er später. | He will probably come later. | A2 | w | die Wahrscheinlichkeit, wahr, scheinen | 
+offensichtlich | obviously | очевидно | Er hat es offensichtlich vergessen. | He obviously forgot it. | B2 | w | offen, die Sicht, sichtbar | 
+ungefähr | about, approximately | примерно | Es dauert ungefähr eine Stunde. | It takes about an hour. | A2 | w |  | nicht von ungefähr: неспроста
+mindestens | at least | как минимум | Du brauchst mindestens zwei Tage. | You need at least two days. | A2 | w | der Mindestlohn, mindern, minder | 
+kaum | hardly | едва, почти не | Ich kann dich kaum hören. | I can hardly hear you. | B1 | w |  | kaum zu glauben, aber wahr: невероятно, но факт
+plötzlich | suddenly | внезапно | Plötzlich ging das Licht aus. | Suddenly the light went out. | A2 | w |  | 
+zunächst | first, at first | сначала | Zunächst brauchen wir einen Plan. | First we need a plan. | B1 | w | nächst, nah | 
+rechtzeitig | in time | вовремя | Wir sind rechtzeitig angekommen. | We arrived in time. | B1 | w | die Zeit, zeitig, recht | 
+das Haus | house | дом | Das Haus hat einen Garten. | The house has a garden. | A1 | w | zu Hause, häuslich, der Haushalt | zu Hause: дома, nach Hause: домой
+die Wohnung | flat | квартира | Meine Wohnung ist klein. | My flat is small. | A1 | w | wohnen, der Bewohner, bewohnbar | амер. английский: apartment
+der Schlüssel | key | ключ | Wo ist mein Schlüssel? | Where is my key? | A1 | w | schließen, abschließen, das Schloss | das Schloss: и замок на двери, и замок-дворец
+das Wetter | weather | погода | Das Wetter ist heute schön. | The weather is nice today. | A1 | w | der Wetterbericht | без множественного числа
+der Bruder | brother | брат | Mein Bruder ist älter als ich. | My brother is older than me. | A1 | w | brüderlich, die Geschwister | die Geschwister: братья и сёстры вместе
+die Schwester | sister | сестра | Ihre Schwester lebt in Berlin. | Her sister lives in Berlin. | A1 | w | die Krankenschwester | die Krankenschwester: медсестра
+die Arbeit | work | работа | Ich gehe zur Arbeit. | I am going to work. | A1 | w | arbeiten, der Arbeiter, arbeitslos | в школе die Arbeit ещё и контрольная
+das Geld | money | деньги | Ich habe kein Geld dabei. | I have no money with me. | A1 | w | die Geldbörse, das Bargeld | в немецком единственное число, в русском множественное
+der Bahnhof | railway station | вокзал | Der Zug steht im Bahnhof. | The train is at the railway station. | A1 | w | die Bahn, der Hauptbahnhof | сокращение Hbf: главный вокзал
+die Straße | street | улица | Die Straße ist sehr laut. | The street is very noisy. | A1 | w | die Straßenbahn | die Straßenbahn: трамвай
+das Frühstück | breakfast | завтрак | Zum Frühstück esse ich Brot. | I eat bread for breakfast. | A1 | w | frühstücken | früh (рано) + Stück (кусок)
+der Freund | friend | друг, парень | Er ist mein bester Freund. | He is my best friend. | A1 | w | die Freundin, freundlich, die Freundschaft | mein Freund может значить «мой парень», ein Freund von mir: просто друг
+kaufen | to buy | покупать | Ich kaufe Milch und Brot. | I buy milk and bread. | A1 | w | verkaufen, der Käufer, der Einkauf | einkaufen: ходить за покупками
+schlafen | to sleep | спать | Das Kind schläft schon. | The child is already sleeping. | A1 | w | der Schlaf, einschlafen, verschlafen | schläft, schlief, hat geschlafen
+sprechen | to speak | говорить | Sprichst du Englisch? | Do you speak English? | A1 | w | die Sprache, das Gespräch, der Sprecher | spricht, sprach, hat gesprochen
+essen | to eat | есть, кушать | Wir essen um sieben Uhr. | We eat at seven o'clock. | A1 | w | das Essen, essbar | isst, aß, hat gegessen
+trinken | to drink | пить | Ich trinke gern Tee. | I like drinking tea. | A1 | w | das Getränk, betrunken | trinkt, trank, hat getrunken
+suchen | to look for | искать | Ich suche meine Brille. | I am looking for my glasses. | A1 | w | die Suche, besuchen, versuchen | besuchen: навещать, versuchen: пытаться
+finden | to find | находить | Ich finde mein Handy nicht. | I cannot find my phone. | A1 | w | erfinden, der Fund | ich finde, dass: я считаю, что
+schön | beautiful | красивый | Das ist ein schönes Bild. | That is a beautiful picture. | A1 | w | die Schönheit, verschönern | не путай со schon (уже)
+schnell | fast | быстрый, быстро | Der Zug ist sehr schnell. | The train is very fast. | A1 | w | die Schnelligkeit | антоним: langsam
+teuer | expensive | дорогой | Das Hotel ist zu teuer. | The hotel is too expensive. | A1 | w | die Teuerung, verteuern | перед окончанием e выпадает: ein teures Hotel
+müde | tired | уставший, сонный | Ich bin heute sehr müde. | I am very tired today. | A1 | w | die Müdigkeit, ermüden | антоним: wach
+immer | always | всегда | Er kommt immer zu spät. | He is always late. | A1 | w | immerhin, immer noch | immer noch: всё ещё
+manchmal | sometimes | иногда | Manchmal koche ich selbst. | Sometimes I cook myself. | A1 | w | manche | manch (некоторый) + mal (раз)
+vergessen | to forget | забывать | Ich habe den Namen vergessen. | I have forgotten the name. | A2 | w | vergesslich, unvergesslich | vergisst, vergaß, hat vergessen
+die Ausbildung | training, apprenticeship | профессиональное обучение | Sie macht eine Ausbildung zur Köchin. | She is training to be a cook. | A2 | w | ausbilden, der Auszubildende (Azubi) | обучение профессии на фирме и в школе
+die Gesundheit | health | здоровье | Sport ist gut für die Gesundheit. | Sport is good for your health. | A2 | w | gesund, gesundheitlich | Gesundheit! говорят, когда кто-то чихнул
+die Krankheit | illness | болезнь | Die Krankheit ist nicht gefährlich. | The illness is not dangerous. | A2 | w | krank, erkranken, das Krankenhaus | erkranken an + Dativ: заболеть чем-то
+die Nachricht | message, news | сообщение, новость | Hast du meine Nachricht gelesen? | Did you read my message? | A2 | w | benachrichtigen, die Nachrichten | die Nachrichten: новости по телевизору
+die Prüfung | exam | экзамен | Ich habe die Prüfung bestanden. | I passed the exam. | A2 | w | prüfen, der Prüfer | bestehen: сдать, durchfallen: провалить, ablegen: сдавать
+der Urlaub | holiday | отпуск | Im Sommer habe ich zwei Wochen Urlaub. | I have two weeks of holiday in summer. | A2 | w | der Urlauber | die Ferien: каникулы, der Urlaub: отпуск работника
+die Reise | journey, trip | поездка, путешествие | Die Reise war lang, aber schön. | The journey was long but nice. | A2 | w | reisen, verreisen, der Reisende | Gute Reise! Счастливого пути!
+der Unfall | accident | авария, несчастный случай | Auf der Autobahn gab es einen Unfall. | There was an accident on the motorway. | A2 | w | verunfallen | der Zufall: случайность, der Vorfall: происшествие
+der Nachbar | neighbour | сосед | Unser Nachbar ist sehr nett. | Our neighbour is very nice. | A2 | w | die Nachbarschaft, benachbart | слабое склонение: den Nachbarn
+das Gepäck | luggage | багаж | Mein Gepäck ist noch nicht da. | My luggage is not here yet. | A2 | w | packen, das Paket, einpacken | без множественного числа
+einladen | to invite | приглашать | Sie lädt uns zum Essen ein. | She is inviting us to dinner. | A2 | w | die Einladung | lädt ein, lud ein, hat eingeladen. Ich lade dich ein: я угощаю
+abholen | to pick up | забирать, встречать | Ich hole dich vom Bahnhof ab. | I will pick you up from the station. | A2 | w | die Abholung | holt ab, holte ab, hat abgeholt
+umziehen | to move (house) | переезжать | Wir ziehen im Mai um. | We are moving in May. | A2 | w | der Umzug | переехать: ist umgezogen, sich umziehen (переодеться): hat sich umgezogen
+sich beeilen | to hurry | торопиться | Beeil dich, der Bus kommt! | Hurry, the bus is coming! | A2 | w | die Eile, eilig | ich habe es eilig: я тороплюсь
+reparieren | to repair | чинить | Kannst du mein Fahrrad reparieren? | Can you repair my bicycle? | A2 | w | die Reparatur | глаголы на -ieren без ge-: hat repariert
+verdienen | to earn | зарабатывать, заслуживать | Er verdient gut. | He earns good money. | A2 | w | der Verdienst, der Verdiener | der Verdienst: заработок, das Verdienst: заслуга
+schwierig | difficult | трудный | Die Aufgabe war ziemlich schwierig. | The task was rather difficult. | A2 | w | die Schwierigkeit | schwer: ещё и тяжёлый по весу
+pünktlich | on time | пунктуальный, вовремя | Der Zug kam pünktlich an. | The train arrived on time. | A2 | w | die Pünktlichkeit, unpünktlich | от Punkt (точка): точно в точку
+höflich | polite | вежливый | Sie ist immer höflich zu den Kunden. | She is always polite to the customers. | A2 | w | die Höflichkeit, unhöflich | от Hof (двор): как при дворе
+gefährlich | dangerous | опасный | Diese Kreuzung ist gefährlich. | This junction is dangerous. | A2 | w | die Gefahr, gefährden | gefährden: подвергать опасности
+der Alltag | everyday life | будни, повседневность | Im Alltag habe ich wenig Zeit. | I have little time in everyday life. | B1 | w | alltäglich, die Alltäglichkeit | все дни: All + Tag
+das Missverständnis | misunderstanding | недоразумение | Das war nur ein Missverständnis. | That was just a misunderstanding. | B1 | w | missverstehen, verständlich | ein Missverständnis aufklären: прояснить
+die Kündigung | notice, dismissal | увольнение, расторжение | Er hat die Kündigung bekommen. | He was given his notice. | B1 | w | kündigen, unkündbar | kündigen: и уволиться, и уволить (кому: Dativ)
+der Lebenslauf | CV | резюме | Schicken Sie uns Ihren Lebenslauf. | Send us your CV. | B1 | w | das Leben, der Lauf | амер. английский: résumé
+die Beschwerde | complaint | жалоба | Die Kundin hat eine Beschwerde geschrieben. | The customer wrote a complaint. | B1 | w | sich beschweren | die Beschwerden во множественном: ещё и боли, недомогания
+die Verspätung | delay | опоздание, задержка | Der Zug hat zehn Minuten Verspätung. | The train has a delay of ten minutes. | B1 | w | spät, sich verspäten | корень spät (поздно)
+die Umfrage | survey | опрос | Laut einer Umfrage sind viele zufrieden. | According to a survey, many people are satisfied. | B1 | w | fragen, umfragen | laut + Dativ: согласно
+der Mangel | lack, defect | нехватка, дефект | Es gibt einen Mangel an Wohnungen. | There is a lack of flats. | B1 | w | mangeln, mangelhaft | mangelhaft: школьная оценка 5 (плохо)
+sich beschweren | to complain | жаловаться | Er beschwert sich über das Essen. | He is complaining about the food. | B1 | w | die Beschwerde | über + Akk.: на что, bei + Dativ: кому
+sich entscheiden | to decide | решаться, выбирать | Ich habe mich für das rote Auto entschieden. | I decided on the red car. | B1 | w | die Entscheidung, entschieden | für + Akk.: в пользу, gegen: против
+verlangen | to demand | требовать | Der Chef verlangt zu viel. | The boss demands too much. | B1 | w | das Verlangen | fordern: твёрже и официальнее
+sich kümmern um | to take care of | заботиться о | Wer kümmert sich um die Katze? | Who takes care of the cat? | B1 | w | der Kummer, unbekümmert | der Kummer: печаль, забота
+überzeugen | to convince | убеждать | Sein Argument hat mich überzeugt. | His argument convinced me. | B1 | w | die Überzeugung, überzeugend | von + Dativ: в чём. überreden: уговорить
+enttäuschen | to disappoint | разочаровывать | Das Ende hat mich enttäuscht. | The ending disappointed me. | B1 | w | die Enttäuschung, enttäuscht | täuschen: обманывать
+überraschen | to surprise | удивлять, застать врасплох | Der Regen hat uns überrascht. | The rain surprised us. | B1 | w | die Überraschung, überraschend | корень rasch (быстрый)
+unterstützen | to support | поддерживать | Meine Eltern unterstützen mich. | My parents support me. | B1 | w | die Unterstützung | stützen: подпирать, под-держивать
+verzweifelt | desperate | отчаявшийся | Sie suchte verzweifelt nach ihrem Kind. | She searched desperately for her child. | B1 | w | verzweifeln, die Verzweiflung | от Zweifel (сомнение): сомнение без выхода
+vernünftig | reasonable | разумный | Sei vernünftig und geh zum Arzt. | Be reasonable and go to the doctor. | B1 | w | die Vernunft, unvernünftig | вести себя разумно. Поумнеть: zur Vernunft kommen
+großzügig | generous | щедрый | Das war sehr großzügig von dir. | That was very generous of you. | B1 | w | die Großzügigkeit | о помещении: просторный. Антоним: geizig
+anscheinend | apparently | по-видимому | Anscheinend ist niemand zu Hause. | Apparently nobody is at home. | B1 | w | der Anschein, scheinen | scheinbar: кажется, но неправда
+die Auseinandersetzung | argument, dispute | спор, конфликт; глубокий разбор темы | Es kam zu einer heftigen Auseinandersetzung. | It came to a heated argument. | B2 | w | sich auseinandersetzen | sich mit einem Thema auseinandersetzen: глубоко заняться темой
+die Bereitschaft | willingness | готовность | Ich danke für Ihre Bereitschaft zu helfen. | Thank you for your willingness to help. | B2 | w | bereit, vorbereiten, hilfsbereit | Bereitschaftsdienst: дежурство
+die Maßnahme | measure | мера | Die Maßnahmen zeigen langsam Wirkung. | The measures are slowly having an effect. | B2 | w | messen, das Maß | Maßnahmen ergreifen / treffen: принять меры
+der Anspruch | claim, demand | право, претензия, требование | Sie haben Anspruch auf Urlaub. | You have a claim to holiday leave. | B2 | w | beanspruchen, anspruchsvoll | Anspruch auf + Akk. haben; in Anspruch nehmen: воспользоваться
+die Voraussicht | foresight | предвидение | Aller Voraussicht nach regnet es morgen. | In all likelihood it will rain tomorrow. | B2 | w | voraussehen, voraussichtlich | aller Voraussicht nach: по всей вероятности
+die Zusage | acceptance, promise | согласие, положительный ответ | Ich habe eine Zusage für die Stelle bekommen. | I got an acceptance for the job. | B2 | w | zusagen, die Absage | антоним: die Absage (отказ)
+der Umstand | circumstance | обстоятельство | Unter diesen Umständen komme ich nicht. | Under these circumstances I will not come. | B2 | w | umständlich, umstandslos | unter Umständen: возможно; keine Umstände! не беспокойтесь
+die Abweichung | deviation | отклонение | Die Abweichung vom Plan ist gering. | The deviation from the plan is small. | B2 | w | abweichen, abweichend | weichen: уступать, отступать
+der Aufwand | effort, expense | затраты сил, времени, денег | Der Aufwand lohnt sich nicht. | It is not worth the effort. | B2 | w | aufwenden, aufwendig | aufwendig: трудоёмкий, затратный
+die Nachfrage | demand | спрос | Die Nachfrage nach Wohnungen steigt. | The demand for flats is rising. | B2 | w | nachfragen, das Angebot | Angebot und Nachfrage: спрос и предложение
+der Verdacht | suspicion | подозрение | Der Verdacht hat sich nicht bestätigt. | The suspicion was not confirmed. | B2 | w | verdächtig, verdächtigen | im Verdacht stehen: быть под подозрением
+der Vorwurf | accusation, reproach | упрёк, обвинение | Er macht mir ständig Vorwürfe. | He is always throwing accusations at me. | B2 | w | vorwerfen, vorwurfsvoll | jemandem etwas vorwerfen: упрекать в чём-то
+die Tragweite | consequence, scope | значение, масштаб последствий | Er versteht die Tragweite nicht. | He does not understand the scope of it. | B2 | w | tragen, die Weite | дословно: насколько далеко несёт
+berücksichtigt werden | to be considered | приниматься во внимание | Verspätete Anträge werden nicht berücksichtigt. | Late applications will not be considered. | B2 | w | die Berücksichtigung, die Rücksicht | типичный пассив в письмах ведомств
+beitragen zu | to contribute to | способствовать, вносить вклад | Jeder kann zum Klimaschutz beitragen. | Everyone can contribute to climate protection. | B2 | w | der Beitrag, beitragspflichtig | trägt bei, trug bei, hat beigetragen
+sich auswirken auf | to affect | сказываться на | Stress wirkt sich auf die Gesundheit aus. | Stress affects your health. | B2 | w | die Auswirkung, die Wirkung | auf + Akkusativ
+voraussetzen | to presuppose | предполагать, требовать как условие | Der Kurs setzt gute Englischkenntnisse voraus. | The course presupposes good English. | B2 | w | die Voraussetzung, vorausgesetzt | vorausgesetzt, dass: при условии, что
+bewältigen | to cope with | справляться, преодолевать | Sie hat die Krise gut bewältigt. | She coped with the crisis well. | B2 | w | die Bewältigung, die Gewalt | корень walten / Gewalt: одолеть силой
+nachweisen | to prove | доказывать, подтверждать | Können Sie Ihre Erfahrung nachweisen? | Can you prove your experience? | B2 | w | der Nachweis, nachweislich | beweisen: доказать вообще, nachweisen: документом или анализом
+sich herausstellen | to turn out | оказываться, выясняться | Es stellte sich heraus, dass er recht hatte. | It turned out that he was right. | B2 | w | herausstellen | es stellt sich heraus, dass
+hinweisen auf | to point out | указывать, обращать внимание на | Ich möchte Sie auf ein Problem hinweisen. | I would like to point out a problem. | B2 | w | der Hinweis, das Hinweisschild | jemanden auf etwas (Akk.) hinweisen
+erwägen | to consider | взвешивать, обдумывать | Wir erwägen einen Umzug. | We are considering a move. | B2 | w | die Erwägung, wiegen, die Waage | erwog, hat erwogen; in Erwägung ziehen
+zurückführen auf | to attribute to | объяснять чем-то, сводить к | Der Fehler ist auf Müdigkeit zurückzuführen. | The mistake can be attributed to tiredness. | B2 | w | die Rückführung | ist zurückzuführen auf + Akk.: объясняется
+angemessen | appropriate | соразмерный, уместный | Der Preis ist angemessen. | The price is appropriate. | B2 | w | messen, die Angemessenheit | дословно: измеренный по мерке
+umstritten | controversial | спорный | Das Gesetz ist sehr umstritten. | The law is very controversial. | B2 | w | der Streit, bestreiten, unumstritten | вокруг (um) этого спорят (streiten)
+nachhaltig | sustainable | устойчивый, экологичный, долговременный | Wir wollen nachhaltig bauen. | We want to build in a sustainable way. | B2 | w | die Nachhaltigkeit, anhalten | от nach + halten: держится и потом
+aufwendig | elaborate, costly | трудоёмкий, затратный | Die Renovierung war sehr aufwendig. | The renovation was very elaborate. | B2 | w | der Aufwand, aufwenden | можно писать и aufwändig
+voreilig | hasty | поспешный | Zieh keine voreiligen Schlüsse. | Do not jump to hasty conclusions. | B2 | w | die Eile, eilig | voreilige Schlüsse ziehen: делать поспешные выводы
+vorläufig | provisional | предварительный, пока что | Das ist nur ein vorläufiges Ergebnis. | This is only a provisional result. | B2 | w | laufen, der Vorläufer | антоним: endgültig (окончательный)
+endgültig | final | окончательный | Die Entscheidung ist endgültig. | The decision is final. | B2 | w | das Ende, gültig | Ende + gültig: действует до конца
+einwandfrei | flawless | безупречный | Das Gerät funktioniert einwandfrei. | The device works flawlessly. | B2 | w | der Einwand, einwenden | ohne Einwand: без возражений
+maßgeblich | decisive | решающий, определяющий | Sie war maßgeblich am Erfolg beteiligt. | She played a decisive part in the success. | B2 | w | das Maß, maßgebend | кто задаёт мерку (Maß geben), тот и решает
+hingegen | however, by contrast | напротив, же | Er mag Kaffee, sie hingegen trinkt nur Tee. | He likes coffee; she, by contrast, only drinks tea. | B2 | w | dagegen, gegen | противопоставляет двух людей или две вещи
+folglich | consequently | следовательно | Er war krank, folglich fehlte er. | He was ill; consequently, he was absent. | B2 | w | folgen, die Folge | книжный синоним deshalb
+sofern | provided that | если, при условии что | Wir kommen, sofern es nicht regnet. | We will come provided that it does not rain. | B2 | w | insofern | глагол в конце; insofern: в этом отношении
+die Gegebenheit | circumstance, condition | обстоятельство, реальное условие | Wir müssen uns den Gegebenheiten anpassen. | We have to adapt to the conditions. | C1 | w | geben, gegeben, gegebenenfalls | чаще во множественном: örtliche Gegebenheiten
+die Diskrepanz | discrepancy | расхождение, несоответствие | Zwischen Theorie und Praxis besteht eine Diskrepanz. | There is a discrepancy between theory and practice. | C1 | w | diskrepant | проще: der Widerspruch, die Abweichung
+die Beeinträchtigung | impairment | ухудшение, нарушение | Lärm ist eine Beeinträchtigung der Lebensqualität. | Noise is an impairment of the quality of life. | C1 | w | beeinträchtigen | Schaden: прямой ущерб, Beeinträchtigung: стало хуже
+der Sachverhalt | facts of the matter | обстоятельства дела | Bitte schildern Sie den Sachverhalt. | Please describe the facts of the matter. | C1 | w | die Sache, sich verhalten | типично для ведомств и юристов
+die Erkenntnis | insight, finding | понимание, научный вывод | Die Studie liefert neue Erkenntnisse. | The study provides new insights. | C1 | w | erkennen, kennen, die Kenntnis | die Kenntnis: знание, die Erkenntnis: то, что понял
+der Aufschwung | upturn | подъём, расцвет | Die Wirtschaft erlebt einen Aufschwung. | The economy is experiencing an upturn. | C1 | w | schwingen, der Schwung | антоним: der Abschwung
+die Zuversicht | confidence | уверенность в хорошем исходе | Wir blicken mit Zuversicht in die Zukunft. | We look to the future with confidence. | C1 | w | zuversichtlich | Hoffnung: надеюсь, Zuversicht: почти уверен
+die Vorgehensweise | approach, procedure | порядок действий, подход | Wir sollten die Vorgehensweise besprechen. | We should discuss the approach. | C1 | w | vorgehen, die Weise | короче: das Vorgehen
+der Stellenwert | significance | место, значимость | Bildung hat hier einen hohen Stellenwert. | Education is of great significance here. | C1 | w | die Stelle, der Wert | einen hohen Stellenwert haben / einnehmen
+die Bestandsaufnahme | stocktaking, review | инвентаризация, оценка положения | Zuerst machen wir eine Bestandsaufnahme. | First we will do a stocktaking. | C1 | w | der Bestand, aufnehmen | в архитектуре: обмер существующего здания
+das Bauvorhaben | building project | строительный проект | Das Bauvorhaben wurde genehmigt. | The building project was approved. | C1 | w | bauen, vorhaben | vorhaben: намереваться
+die Statik | structural analysis | статика, расчёт прочности | Ein Ingenieur prüft die Statik. | An engineer checks the structural analysis. | C1 | w | statisch, der Statiker | der Statiker: инженер-конструктор
+die Beschaffenheit | condition, texture | состояние, свойства, структура | Die Beschaffenheit des Bodens ist wichtig. | The condition of the soil is important. | C1 | w | beschaffen | beschaffen как прилагательное: устроенный так-то
+die Ausschreibung | call for tenders | тендер, объявление о вакансии | Die Stadt hat eine Ausschreibung veröffentlicht. | The city published a call for tenders. | C1 | w | ausschreiben, die Stellenausschreibung | фирмы подают Angebote и ждут den Zuschlag
+der Kostenvoranschlag | cost estimate | смета | Bitte schicken Sie mir einen Kostenvoranschlag. | Please send me a cost estimate. | C1 | w | die Kosten, veranschlagen | предварительная оценка цены от мастера
+die Gewährleistung | warranty | гарантийные обязательства по закону | Die Gewährleistung beträgt zwei Jahre. | The warranty is two years. | C1 | w | gewährleisten | Garantie: добровольно от производителя, Gewährleistung: по закону от продавца
+die Haftung | liability | ответственность (юридическая) | Der Betreiber übernimmt keine Haftung. | The operator accepts no liability. | C1 | w | haften, haftbar | beschränkte Haftung: отсюда GmbH
+der Vorbehalt | reservation | оговорка, сомнение | Ich stimme unter Vorbehalt zu. | I agree with reservations. | C1 | w | vorbehalten, vorbehaltlos | Änderungen vorbehalten: возможны изменения
+das Anliegen | concern, request | просьба, важный вопрос | Was ist Ihr Anliegen? | What is your concern? | C1 | w | anliegen | вежливый вопрос в ведомстве
+die Zumutung | imposition | наглость, то, что нельзя терпеть | Dieser Lärm ist eine Zumutung! | This noise is unacceptable! | C1 | w | zumuten, zumutbar | jemandem etwas zumuten: требовать слишком многого
+die Einsicht | insight, understanding | понимание, осознание; просмотр документов | Er zeigte keine Einsicht. | He showed no understanding. | C1 | w | einsehen, einsichtig | Akteneinsicht: право посмотреть дело
+der Anhaltspunkt | clue, indication | зацепка, указание | Es gibt keine Anhaltspunkte für Betrug. | There are no indications of fraud. | C1 | w | anhalten, der Punkt | точка, за которую можно держаться
+die Verflechtung | interconnection | переплетение, взаимосвязь | Die Verflechtung der Märkte nimmt zu. | The interconnection of markets is increasing. | C1 | w | flechten, verflochten | flechten: плести (косу)
+die Schlussfolgerung | conclusion | вывод, умозаключение | Welche Schlussfolgerung ziehst du daraus? | What conclusion do you draw from that? | C1 | w | schließen, folgern, der Schluss | eine Schlussfolgerung ziehen
+die Befugnis | authority, power | полномочие | Dazu habe ich keine Befugnis. | I have no authority to do that. | C1 | w | befugt, unbefugt | Unbefugten Zutritt verboten: посторонним вход воспрещён
+der Rückschlag | setback | неудача, откат назад | Nach dem Rückschlag machte sie weiter. | She carried on after the setback. | C1 | w | zurückschlagen, der Schlag | einen Rückschlag erleiden
+die Tendenz | tendency | тенденция | Die Preise zeigen eine steigende Tendenz. | Prices show an upward tendency. | C1 | w | tendieren, tendenziell | ich tendiere dazu: я склоняюсь к
+die Unterstellung | insinuation | необоснованное обвинение, домысел | Das ist eine böswillige Unterstellung. | That is a malicious insinuation. | C1 | w | unterstellen | jemandem etwas unterstellen: приписать кому-то
+der Zwiespalt | inner conflict | внутренний разлад | Ich stecke in einem Zwiespalt. | I am in an inner conflict. | C1 | w | zwiespältig, spalten | zwie (два) + Spalt (щель): раздвоенность
+die Gelassenheit | composure, calm | невозмутимость | Ich bewundere deine Gelassenheit. | I admire your composure. | C1 | w | gelassen, lassen | умение оставить (lassen) всё как есть
+gewährleisten | to ensure | обеспечивать, гарантировать | Wir müssen die Sicherheit gewährleisten. | We must ensure safety. | C1 | w | die Gewährleistung | неотделяемый: hat gewährleistet
+beeinträchtigen | to impair | ухудшать, мешать | Alkohol beeinträchtigt die Reaktion. | Alcohol impairs reactions. | C1 | w | die Beeinträchtigung | только отрицательное влияние, beeinflussen: любое
+veranlassen | to arrange, to prompt | распорядиться, побудить | Ich werde alles Nötige veranlassen. | I will arrange everything necessary. | C1 | w | der Anlass, die Veranlassung | Was hat dich dazu veranlasst? Что тебя побудило?
+hervorheben | to emphasise | подчёркивать, выделять | Ich möchte einen Punkt hervorheben. | I would like to emphasise one point. | C1 | w | heben, die Hervorhebung | hob hervor, hat hervorgehoben; синоним: betonen
+sich erstrecken | to extend | простираться | Das Gebiet erstreckt sich bis zum Fluss. | The area extends to the river. | C1 | w | die Strecke, strecken | и о времени: sich über Jahre erstrecken
+sich abzeichnen | to become apparent | вырисовываться | Eine Lösung zeichnet sich ab. | A solution is becoming apparent. | C1 | w | zeichnen, die Zeichnung | как контур на рисунке
+einräumen | to concede; to put away | признавать; убирать на место | Er räumte ein, dass er sich geirrt hatte. | He conceded that he had been wrong. | C1 | w | der Raum, räumen | jemandem ein Recht einräumen: предоставить право
+ausschlaggebend sein | to be decisive | быть решающим | Der Preis war ausschlaggebend. | The price was decisive. | C1 | w | ausschlagen, der Ausschlag | den Ausschlag geben: качнуть стрелку весов
+aufrechterhalten | to maintain | поддерживать, сохранять | Es ist schwer, den Kontakt aufrechtzuerhalten. | It is hard to maintain contact. | C1 | w | aufrecht, erhalten | erhält aufrecht, erhielt aufrecht, hat aufrechterhalten
+sich niederschlagen in | to be reflected in | отражаться в | Die Kosten schlagen sich im Preis nieder. | The costs are reflected in the price. | C1 | w | der Niederschlag | der Niederschlag: ещё и осадки
+bemängeln | to criticise | критиковать, указывать на недостатки | Die Prüfer bemängelten den Brandschutz. | The inspectors criticised the fire protection. | C1 | w | der Mangel, mangelhaft | официальнее, чем kritisieren
+hinterfragen | to question | ставить под вопрос, критически обдумывать | Man sollte Nachrichten hinterfragen. | You should question the news. | C1 | w | fragen, die Frage | заглянуть за (hinter) сказанное; hat hinterfragt
+erläutern | to explain, to elucidate | пояснять | Können Sie das näher erläutern? | Could you explain that in more detail? | C1 | w | die Erläuterung, lauter | официальнее, чем erklären
+sich aneignen | to acquire | осваивать, присваивать | Er hat sich das Programmieren selbst angeeignet. | He acquired programming skills by himself. | C1 | w | eigen, das Eigentum | sich Wissen aneignen: набраться знаний
+ausloten | to explore, to sound out | прощупывать, выяснять границы | Wir loten die Möglichkeiten aus. | We are exploring the possibilities. | C1 | w | das Lot, loten | das Lot: отвес, лот для измерения глубины
+scheitern an | to fail because of | потерпеть неудачу из-за | Das Projekt scheiterte am Geld. | The project failed because of money. | C1 | w | das Scheitern | ist gescheitert; когда-то: корабль разбился в щепки (Scheit)
+vorbeugen | to prevent | предупреждать, предотвращать | Sport beugt Krankheiten vor. | Sport prevents illness. | C1 | w | die Vorbeugung, beugen | + Dativ: einer Krankheit vorbeugen
+verharmlosen | to play down | преуменьшать опасность | Man darf das Problem nicht verharmlosen. | You must not play down the problem. | C1 | w | harmlos, die Verharmlosung | делать harmlos (безобидным) на словах
+widerlegen | to refute | опровергать | Die These wurde längst widerlegt. | The thesis was refuted long ago. | C1 | w | die Widerlegung, legen | неотделяемый: widerlegte, hat widerlegt
+sich ereignen | to occur | происходить | Der Unfall ereignete sich gegen Mitternacht. | The accident occurred around midnight. | C1 | w | das Ereignis, ereignisreich | книжный синоним passieren
+beanstanden | to object to | заявлять претензию, придираться | Der Kunde beanstandete die Qualität. | The customer objected to the quality. | C1 | w | die Beanstandung | es gibt nichts zu beanstanden: придраться не к чему
+abwägen | to weigh up | взвешивать за и против | Man muss Vor- und Nachteile abwägen. | You have to weigh up the pros and cons. | C1 | w | die Abwägung, die Waage | wog ab, hat abgewogen
+unterbinden | to stop, to prevent | пресекать | Die Polizei unterband die Kundgebung. | The police stopped the rally. | C1 | w | binden, die Unterbindung | жёстче, чем verhindern; hat unterbunden
+sich behaupten | to hold one's own | отстоять себя, утвердиться | Die Firma behauptet sich am Markt. | The company is holding its own on the market. | C1 | w | die Behauptung, die Selbstbehauptung | без sich: утверждать
+ausschöpfen | to exhaust, to make full use of | исчерпать, полностью использовать | Wir haben alle Mittel ausgeschöpft. | We have exhausted every means. | C1 | w | schöpfen, erschöpft | schöpfen: черпать; erschöpft: измотанный
+gravierend | serious, grave | серьёзный, тяжёлый | Das war ein gravierender Fehler. | That was a serious mistake. | C1 | w |  | только о плохом: Fehler, Folgen, Mängel
+plausibel | plausible | убедительный, правдоподобный | Seine Erklärung klingt plausibel. | His explanation sounds plausible. | C1 | w | die Plausibilität | антоним: unglaubwürdig
+unerlässlich | essential | совершенно необходимый | Übung ist unerlässlich. | Practice is essential. | C1 | w | erlassen, der Erlass | сильнее, чем notwendig
+beträchtlich | considerable | значительный | Der Schaden ist beträchtlich. | The damage is considerable. | C1 | w | betrachten, beträchtlich viel | синонимы: erheblich, ansehnlich
+erheblich | considerable | существенный | Die Kosten sind erheblich gestiegen. | The costs have risen considerably. | C1 | w | heben, unerheblich | частое слово в новостях
+hinfällig | void; frail | утративший силу; дряхлый | Damit ist der Plan hinfällig. | That makes the plan void. | C1 | w | fallen, die Hinfälligkeit | о человеке: немощный
+zwangsläufig | inevitably | неизбежно | Das führt zwangsläufig zu Konflikten. | That inevitably leads to conflicts. | C1 | w | der Zwang, zwingen, laufen | идёт по принуждению: иначе никак
+ausgeprägt | pronounced, distinct | ярко выраженный | Sie hat einen ausgeprägten Sinn für Humor. | She has a pronounced sense of humour. | C1 | w | prägen, die Ausprägung | prägen: чеканить (монету)
+vielschichtig | complex, many-layered | многослойный, сложный | Das Problem ist vielschichtig. | The problem is complex. | C1 | w | die Schicht, die Vielschichtigkeit | viel + Schicht (слой)
+fragwürdig | dubious | сомнительный | Seine Methoden sind fragwürdig. | His methods are dubious. | C1 | w | die Frage, würdig | «достойный вопроса»
+akribisch | meticulous | дотошный, скрупулёзный | Sie arbeitet akribisch. | She works meticulously. | C1 | w | die Akribie | похвала, в отличие от pedantisch
+überschaubar | manageable, clear | обозримый, небольшой | Die Kosten sind überschaubar. | The costs are manageable. | C1 | w | überschauen, der Überblick | иронично: так себе (Der Erfolg war überschaubar)
+unabdingbar | indispensable | непременный | Vertrauen ist unabdingbar. | Trust is indispensable. | C1 | w | bedingen, die Bedingung | то, о чём нельзя торговаться
+weitgehend | largely | в значительной степени | Das Problem ist weitgehend gelöst. | The problem is largely solved. | C1 | w | weit, gehen | не полностью, но почти
+einschlägig | relevant | соответствующий, профильный | Er hat einschlägige Berufserfahrung. | He has relevant work experience. | C1 | w | einschlagen | частое в вакансиях; einschlägig bekannt: известен полиции
+schlüssig | conclusive, coherent | логичный, убедительный | Das Konzept ist in sich schlüssig. | The concept is coherent. | C1 | w | schließen, der Schluss | sich nicht schlüssig sein: не определиться
+dementsprechend | accordingly | соответственно | Es war kalt und dementsprechend leer. | It was cold and accordingly empty. | C1 | w | entsprechen, entsprechend | синоним: demgemäß
+nichtsdestotrotz | nonetheless | тем не менее | Es war teuer, nichtsdestotrotz hat es sich gelohnt. | It was expensive; nonetheless, it was worth it. | C1 | w | trotz, trotzdem | шутливая смесь nichtsdestoweniger и trotzdem, стала обычной
+gegebenenfalls | if necessary | при необходимости | Gegebenenfalls rufen wir Sie an. | If necessary, we will call you. | C1 | w | gegeben, der Fall | сокращение: ggf.
+hinsichtlich | with regard to | относительно | Hinsichtlich der Kosten sind wir einig. | With regard to the costs, we agree. | C1 | w | die Hinsicht, sehen | + Genitiv; in dieser Hinsicht: в этом отношении
+angesichts | in view of | ввиду, перед лицом | Angesichts der Lage bleiben wir hier. | In view of the situation, we will stay here. | C1 | w | das Gesicht | + Genitiv; внутри Gesicht (лицо)
+anhand | by means of | на основе, с помощью | Ich erkläre es anhand eines Beispiels. | I will explain it by means of an example. | C1 | w | die Hand | + Genitiv или anhand von + Dativ
+zugunsten | in favour of | в пользу | Er verzichtete zugunsten seines Bruders. | He gave it up in favour of his brother. | C1 | w | die Gunst, günstig | + Genitiv; антоним: zulasten
+die Quintessenz | quintessence, essence | квинтэссенция, суть | Die Quintessenz lautet: weniger ist mehr. | The essence is: less is more. | C2 | w | die Essenz | проще: der Kern, das Fazit
+die Ambivalenz | ambivalence | двойственность | Der Film lebt von seiner Ambivalenz. | The film thrives on its ambivalence. | C2 | w | ambivalent | проще: die Zwiespältigkeit
+die Obliegenheit | duty, obligation | обязанность (офиц.) | Das gehört zu meinen Obliegenheiten. | That is among my duties. | C2 | w | obliegen | es obliegt mir: это моя обязанность. Язык права и страховок
+der Duktus | style, manner | манера, характер письма или речи | Der Duktus des Textes ist nüchtern. | The style of the text is sober. | C2 | w |  | о почерке, рисунке, стиле текста
+die Koryphäe | leading authority | корифей, светило | Sie ist eine Koryphäe auf ihrem Gebiet. | She is a leading authority in her field. | C2 | w |  | всегда женского рода, и о мужчине
+die Finesse | finesse, subtlety | тонкость, хитрый приём | Er kennt alle Finessen des Spiels. | He knows all the subtleties of the game. | C2 | w | raffiniert | mit allen Finessen: со всеми наворотами
+die Chuzpe | chutzpah, nerve | наглость, дерзость | Er hatte die Chuzpe, mehr Geld zu verlangen. | He had the nerve to ask for more money. | C2 | w |  | из идиша; наглость с оттенком восхищения
+das Kalkül | calculation | расчёт | Das war politisches Kalkül. | That was political calculation. | C2 | w | kalkulieren | ins Kalkül ziehen: принять в расчёт
+die Hybris | hubris | высокомерие, гордыня | Seine Hybris führte zum Untergang. | His hubris led to his downfall. | C2 | w |  | проще: der Hochmut, die Überheblichkeit
+die Crux | crux, difficulty | загвоздка | Genau das ist die Crux an der Sache. | That is exactly the crux of the matter. | C2 | w |  | латинское «крест»; ещё: die Krux
+das Wagnis | risk, venture | рискованное дело | Sie ging das Wagnis ein. | She took the risk. | C2 | w | wagen, gewagt | книжнее, чем das Risiko
+der Affront | affront | оскорбление, вызов | Seine Absage war ein Affront. | His refusal was an affront. | C2 | w |  | открытая обида, часто в дипломатии
+die Zäsur | turning point, break | перелом, рубеж | Der Mauerfall war eine Zäsur. | The fall of the Berlin Wall was a turning point. | C2 | w |  | в стихах: пауза внутри строки
+die Muße | leisure | досуг, спокойное время для души | Mir fehlt die Muße zum Lesen. | I lack the leisure to read. | C2 | w | müßig, der Müßiggang | не путай: die Muse (муза)
+der Argwohn | suspicion | подозрительность | Sein Verhalten weckte Argwohn. | His behaviour aroused suspicion. | C2 | w | argwöhnisch, beargwöhnen | книжнее, чем Misstrauen
+die Räson | reason | благоразумие | Sie brachte ihn zur Räson. | She brought him to reason. | C2 | w | räsonieren | jemanden zur Räson bringen: образумить
+der Impetus | impetus | импульс, порыв | Der Vorschlag gab der Debatte neuen Impetus. | The proposal gave the debate new impetus. | C2 | w |  | проще: der Antrieb, der Anstoß
+die Akribie | meticulousness | скрупулёзность | Er plante alles mit großer Akribie. | He planned everything with great meticulousness. | C2 | w | akribisch | mit Akribie: очень тщательно
+konterkarieren | to thwart | сводить на нет, противодействовать | Das konterkariert unsere Bemühungen. | That thwarts our efforts. | C2 | w | der Konter | проще: durchkreuzen, zunichtemachen
+evozieren | to evoke | вызывать (образы, чувства) | Das Bild evoziert Erinnerungen. | The picture evokes memories. | C2 | w | die Evokation | язык искусства и критики
+sich echauffieren | to get worked up | горячиться, возмущаться | Er echauffiert sich über jede Kleinigkeit. | He gets worked up over every little thing. | C2 | w |  | из французского; проще: sich aufregen
+antizipieren | to anticipate | предвосхищать | Gute Spieler antizipieren den Pass. | Good players anticipate the pass. | C2 | w | die Antizipation | проще: vorwegnehmen, vorhersehen
+eruieren | to find out | выяснять, разузнавать | Wir müssen die Ursache eruieren. | We have to find out the cause. | C2 | w |  | проще: herausfinden, ermitteln
+insinuieren | to insinuate | намекать на плохое | Wollen Sie insinuieren, dass ich lüge? | Are you insinuating that I am lying? | C2 | w | die Insinuation | проще: unterstellen, andeuten
+sich gerieren | to act as, to pose as | выставлять себя кем-то | Er geriert sich als Experte. | He poses as an expert. | C2 | w |  | почти всегда неодобрительно
+oktroyieren | to impose | навязывать | Man kann niemandem eine Meinung oktroyieren. | You cannot impose an opinion on anyone. | C2 | w | aufoktroyieren | проще: aufzwingen
+fluktuieren | to fluctuate | колебаться | Die Besucherzahlen fluktuieren stark. | Visitor numbers fluctuate strongly. | C2 | w | die Fluktuation | Fluktuation: текучка кадров
+subsumieren | to subsume | подводить под общее понятие | Das lässt sich unter Kosten subsumieren. | That can be subsumed under costs. | C2 | w | die Summe | юристы: применить закон к случаю
+obsolet | obsolete | устаревший, ненужный | Diese Technik ist längst obsolet. | This technology has long been obsolete. | C2 | w |  | проще: veraltet, überflüssig
+lapidar | terse | краткий, сухой | Seine lapidare Antwort lautete: Nein. | His terse answer was: no. | C2 | w |  | как надпись на камне (лат. lapis)
+süffisant | smug | самодовольно-насмешливый | Er lächelte süffisant. | He smiled smugly. | C2 | w | die Süffisanz | о взгляде, улыбке, тоне
+eklatant | blatant | вопиющий | Das ist ein eklatanter Widerspruch. | That is a blatant contradiction. | C2 | w | der Eklat | der Eklat: скандал
+prätentiös | pretentious | претенциозный | Der Stil wirkt prätentiös. | The style seems pretentious. | C2 | w | die Prätention | антоним: schlicht
+stringent | stringent, logically consistent | строго логичный | Ihre Argumentation ist stringent. | Her argumentation is logically consistent. | C2 | w | die Stringenz | усиленное schlüssig
+diffizil | intricate, tricky | сложный, щекотливый | Das ist eine diffizile Angelegenheit. | That is a tricky matter. | C2 | w |  | сложность в тонкостях, не в объёме
+opulent | opulent | роскошный, обильный | Es gab ein opulentes Mahl. | There was an opulent meal. | C2 | w | die Opulenz | проще: üppig
+redundant | redundant | избыточный, повторный | Diese Information ist redundant. | This information is redundant. | C2 | w | die Redundanz | в технике Redundanz: запас надёжности
+hanebüchen | outrageous, absurd | возмутительный, нелепый | Das ist eine hanebüchene Ausrede. | That is an absurd excuse. | C2 | w |  | от Hainbuche (граб): грубое дерево
+unumwunden | frankly | без обиняков | Er gab den Fehler unumwunden zu. | He frankly admitted the mistake. | C2 | w | winden, umwinden | не «заворачивая» в красивые слова
+geflissentlich | deliberately | нарочно, намеренно | Sie übersah ihn geflissentlich. | She deliberately ignored him. | C2 | w | der Fleiß, beflissen | делая вид, что случайно
+hinlänglich | sufficiently | достаточно | Das ist hinlänglich bekannt. | That is sufficiently well known. | C2 | w | langen, unzulänglich | часто: hinlänglich bekannt
+mitnichten | by no means | отнюдь нет | Das ist mitnichten erledigt. | That is by no means settled. | C2 | w | nicht | проще: keineswegs
+gleichwohl | nevertheless | тем не менее | Es ist riskant, gleichwohl wage ich es. | It is risky; nevertheless, I will dare it. | C2 | w | gleich, wohl | книжный синоним trotzdem
+nolens volens | willy-nilly | волей-неволей | Nolens volens musste er zahlen. | He had to pay, willy-nilly. | C2 | w |  | латынь; проще: wohl oder übel
+Alles in Ordnung | everything is fine | всё в порядке | Alles in Ordnung bei dir? | Is everything fine with you? | A1 | e | die Ordnung, ordentlich | ответ: Ja, alles gut
+Es tut mir leid | I am sorry | мне жаль, извини | Es tut mir leid, ich bin zu spät. | I am sorry, I am late. | A1 | e | das Leid, leider | Entschuldigung: за мелочь, Es tut mir leid: искренне
+Bescheid sagen | to let someone know | дать знать, предупредить | Sag mir bitte Bescheid. | Please let me know. | A2 | e | der Bescheid | Bescheid wissen: быть в курсе
+Lust haben auf | to feel like | хотеть, быть в настроении для | Ich habe Lust auf Pizza. | I feel like pizza. | A2 | e | lustig, die Lust | + Akkusativ или zu + Infinitiv
+Ich drücke dir die Daumen | I will keep my fingers crossed for you | держу за тебя кулачки | Morgen ist die Prüfung? Ich drücke dir die Daumen! | The exam is tomorrow? I will keep my fingers crossed for you! | A2 | e | drücken, der Druck | немцы зажимают большие пальцы, а не скрещивают
+Schwein haben | to be lucky | повезти | Da hast du aber Schwein gehabt! | You were really lucky there! | B1 | e | das Glücksschwein | свинья: символ удачи
+die Nase voll haben | to be fed up | быть сытым по горло | Ich habe die Nase voll vom Regen. | I am fed up with the rain. | B1 | e | die Nase | von + Dativ
+unter vier Augen | in private | с глазу на глаз | Können wir unter vier Augen sprechen? | Can we talk in private? | B1 | e | das Auge | дословно: под четырьмя глазами
+auf die Nerven gehen | to get on someone's nerves | действовать на нервы | Du gehst mir auf die Nerven. | You are getting on my nerves. | B1 | e | nervig, nerven | + Dativ: mir, dir, ihm
+Das ist mir Wurst | I do not care | мне всё равно | Das ist mir völlig Wurst. | I do not care at all. | B1 | e | die Wurst | в речи часто Wurscht
+den Faden verlieren | to lose the thread | потерять нить | Jetzt habe ich den Faden verloren. | Now I have lost the thread. | B1 | e | der Faden, einfädeln | о разговоре или докладе
+ins Schwarze treffen | to hit the bullseye | попасть в точку | Mit der Frage hast du ins Schwarze getroffen. | You hit the bullseye with that question. | B1 | e | schwarz, treffen | центр мишени чёрный
+den Nagel auf den Kopf treffen | to hit the nail on the head | попасть в самую точку | Mit deiner Analyse triffst du den Nagel auf den Kopf. | You hit the nail on the head with your analysis. | B2 | e | treffen, der Treffer | trifft, traf, hat getroffen
+um den heißen Brei herumreden | to beat about the bush | ходить вокруг да около | Rede nicht um den heißen Brei herum! | Do not beat about the bush! | B2 | e | der Brei, herumreden | как кот вокруг горячей каши
+etwas auf die lange Bank schieben | to put something off | откладывать в долгий ящик | Schieb den Antrag nicht auf die lange Bank. | Do not put the application off. | B2 | e | schieben, aufschieben | в старых судах дела складывали в длинную скамью
+den Kürzeren ziehen | to come off worst | остаться в проигрыше | Im Streit zog er den Kürzeren. | He came off worst in the argument. | B2 | e | kurz, ziehen | как вытянуть короткую спичку
+jemandem auf den Zahn fühlen | to sound someone out | прощупывать, проверять кого-то | Im Interview fühlte man ihm auf den Zahn. | They sounded him out in the interview. | B2 | e | der Zahn, fühlen | раньше так проверяли лошадей
+die Katze im Sack kaufen | to buy a pig in a poke | купить кота в мешке | Ohne Besichtigung kaufst du die Katze im Sack. | Without a viewing you are buying a pig in a poke. | B2 | e | der Sack | как в русском
+aus allen Wolken fallen | to be flabbergasted | с неба свалиться, обалдеть | Als ich den Preis hörte, fiel ich aus allen Wolken. | I was flabbergasted when I heard the price. | B2 | e | die Wolke | ist gefallen
+ein Auge zudrücken | to turn a blind eye | закрыть глаза на что-то | Der Lehrer hat ein Auge zugedrückt. | The teacher turned a blind eye. | B2 | e | drücken, zudrücken | bei + Dativ
+sich etwas aus dem Kopf schlagen | to put something out of one's mind | выбросить из головы | Schlag dir das aus dem Kopf! | Put that out of your mind! | B2 | e | der Schlag, schlagen | sich в Dativ: dir, mir
+auf dem Laufenden sein | to be up to date | быть в курсе | Halt mich bitte auf dem Laufenden. | Please keep me up to date. | B2 | e | laufen, laufend | jemanden auf dem Laufenden halten: держать в курсе
+im Großen und Ganzen | by and large | в общем и целом | Im Großen und Ganzen bin ich zufrieden. | By and large I am satisfied. | B2 | e | groß, ganz | пишется с большой буквы
+in Kauf nehmen | to put up with | мириться с чем-то | Dafür nehme ich den Umweg in Kauf. | I will put up with the detour for that. | B2 | e | der Kauf | принять минус ради плюса
+zur Verfügung stehen | to be available | быть в распоряжении | Ich stehe Ihnen gern zur Verfügung. | I am happy to be available to you. | B2 | e | verfügen, verfügbar | частое в письмах; zur Verfügung stellen: предоставить
+in Frage kommen | to be an option | подходить, быть возможным | Das kommt für mich nicht in Frage. | That is not an option for me. | B2 | e | fraglich | и infrage kommen; Das kommt nicht in Frage! Ни за что!
+Rücksprache halten | to consult | посоветоваться, согласовать | Ich halte kurz Rücksprache mit dem Chef. | I will briefly consult the boss. | B2 | e | sprechen | mit + Dativ
+zu Wort kommen | to get a chance to speak | получить слово | Ich bin gar nicht zu Wort gekommen. | I did not get a chance to speak at all. | B2 | e | das Wort | jemanden zu Wort kommen lassen
+den Rahmen sprengen | to go beyond the scope | выходить за рамки | Das würde hier den Rahmen sprengen. | That would go beyond the scope here. | C1 | e | der Rahmen, sprengen | частое в докладах и рефератах
+etwas in Betracht ziehen | to take something into consideration | принимать во внимание | Wir sollten auch andere Wege in Betracht ziehen. | We should take other ways into consideration too. | C1 | e | betrachten, beträchtlich | in Betracht kommen: подходить
+zum Ausdruck bringen | to express | выражать | Er brachte seinen Dank zum Ausdruck. | He expressed his thanks. | C1 | e | ausdrücken, der Ausdruck | официальнее, чем ausdrücken
+einen Schlussstrich ziehen | to draw a line under | подвести черту | Es ist Zeit, einen Schlussstrich zu ziehen. | It is time to draw a line under it. | C1 | e | der Schluss, der Strich | unter + Akkusativ
+auf der Hand liegen | to be obvious | быть очевидным | Die Gründe liegen auf der Hand. | The reasons are obvious. | C1 | e | die Hand | лежит на ладони
+Hand und Fuß haben | to be well thought out | быть продуманным | Der Plan hat Hand und Fuß. | The plan is well thought out. | C1 | e | die Hand, der Fuß | похвала для плана, идеи
+jemandem reinen Wein einschenken | to come clean with someone | сказать всю правду | Du musst ihm reinen Wein einschenken. | You have to come clean with him. | C1 | e | einschenken | чистое, не разбавленное вино
+das Pferd von hinten aufzäumen | to put the cart before the horse | начинать не с того конца | Damit zäumst du das Pferd von hinten auf. | You are putting the cart before the horse. | C1 | e | der Zaum, aufzäumen | взнуздывать лошадь сзади
+sich ins eigene Fleisch schneiden | to shoot oneself in the foot | навредить самому себе | Mit der Kündigung schneidest du dir ins eigene Fleisch. | You are shooting yourself in the foot by quitting. | C1 | e | schneiden, das Fleisch | резать по своему мясу
+den Teufel an die Wand malen | to imagine the worst | накликать беду, нагонять страх | Mal nicht gleich den Teufel an die Wand! | Do not imagine the worst straight away! | C1 | e | malen, die Wand | рисовать чёрта на стене
+über den Tellerrand schauen | to think outside the box | смотреть шире | Ein Auslandsjahr hilft, über den Tellerrand zu schauen. | A year abroad helps you think outside the box. | C1 | e | der Teller, der Rand | выглянуть за край тарелки
+mit offenen Karten spielen | to put one's cards on the table | играть в открытую | Spielen wir mit offenen Karten. | Let us put our cards on the table. | C1 | e | offen, die Karte | антоним: ein doppeltes Spiel spielen
+einen kühlen Kopf bewahren | to keep a cool head | сохранять хладнокровие | In der Krise bewahrte sie einen kühlen Kopf. | She kept a cool head in the crisis. | C1 | e | bewahren, kühl | den Kopf verlieren: потерять голову
+auf Messers Schneide stehen | to hang in the balance | висеть на волоске | Das Projekt steht auf Messers Schneide. | The project hangs in the balance. | C1 | e | das Messer, schneiden | на лезвии ножа
+Tacheles reden | to talk straight | говорить начистоту | Jetzt reden wir mal Tacheles. | Now let us talk straight. | C1 | e |  | из идиша: цель, суть
+gang und gäbe sein | to be common practice | быть обычным делом | Das ist hier gang und gäbe. | That is common practice here. | C1 | e | gehen, geben | только с sein
+etwas aufs Spiel setzen | to put something at risk | ставить на карту | Er setzte seine Gesundheit aufs Spiel. | He put his health at risk. | C1 | e | das Spiel, setzen | auf dem Spiel stehen: быть под угрозой
+in den sauren Apfel beißen | to bite the bullet | скрепя сердце согласиться | Ich musste in den sauren Apfel beißen und zahlen. | I had to bite the bullet and pay. | C1 | e | beißen, der Biss | укусить кислое яблоко
+jemandem Steine in den Weg legen | to put obstacles in someone's way | вставлять палки в колёса | Die Behörde legte uns Steine in den Weg. | The authority put obstacles in our way. | C1 | e | der Stein, der Weg | класть камни на дорогу
+von etwas Abstand nehmen | to refrain from something | отказаться от чего-то | Wir nehmen von dem Vertrag Abstand. | We are withdrawing from the contract. | C1 | e | der Abstand, abstehen | официальный стиль
+Eulen nach Athen tragen | to carry coals to Newcastle | ехать в Тулу со своим самоваром | Dem Koch ein Rezept schenken heißt Eulen nach Athen tragen. | Giving the cook a recipe is carrying coals to Newcastle. | C2 | e | die Eule | сова: птица Афины, их там и так хватало
+jemandem den Garaus machen | to finish someone off | покончить с кем-то | Der Frost machte den Mücken den Garaus. | The frost finished off the mosquitoes. | C2 | e | gar, aus | раньше: Gar aus! пора закрывать трактир
+sein Licht unter den Scheffel stellen | to hide one's light under a bushel | скромничать, скрывать свои таланты | Stell dein Licht nicht unter den Scheffel. | Do not hide your light under a bushel. | C2 | e | der Scheffel | из Библии; Scheffel: сосуд для зерна
+auf tönernen Füßen stehen | to be built on sand | стоять на глиняных ногах | Seine Theorie steht auf tönernen Füßen. | His theory is built on sand. | C2 | e | der Ton, tönern | колосс на глиняных ногах
+jemandem nicht das Wasser reichen können | not to hold a candle to someone | в подмётки не годиться | Als Koch kann ihm keiner das Wasser reichen. | As a cook, no one can hold a candle to him. | C2 | e | reichen, das Wasser | слуга подавал воду для рук перед едой
+Perlen vor die Säue werfen | to cast pearls before swine | метать бисер перед свиньями | Das Geschenk war Perlen vor die Säue geworfen. | The gift was pearls cast before swine. | C2 | e | die Perle, die Sau | из Библии, как и в русском
+an den Haaren herbeigezogen | far-fetched | притянутый за уши | Dein Vergleich ist an den Haaren herbeigezogen. | Your comparison is far-fetched. | C2 | e | das Haar, ziehen | в немецком тянут за волосы
+der Weisheit letzter Schluss | the be-all and end-all | истина в последней инстанции | Das ist auch nicht der Weisheit letzter Schluss. | That is not the be-all and end-all either. | C2 | e | weise, die Weisheit | из «Фауста» Гёте; обычно с отрицанием
+mit Fug und Recht | with every right | с полным правом | Das kann man mit Fug und Recht behaupten. | You can claim that with every right. | C2 | e | der Unfug, befugt | Fug: старое «дозволенное»; Unfug: безобразие
+im Trüben fischen | to fish in troubled waters | ловить рыбу в мутной воде | Die Ermittler fischen noch im Trüben. | The investigators are still in the dark. | C2 | e | trüb, fischen | ещё: действовать наугад
+ver- |  | приставка: ошибка, полное завершение, изменение | Ich habe mich verlaufen und dann den Bus verpasst. |  | B1 | f | sich verlaufen (заблудиться), verschlafen (проспать), verkaufen (продать), verbessern (улучшить) | с sich часто значит «ошибиться»: sich versprechen: оговориться
+ent- |  | приставка: удаление, избавление, начало | Wir entsorgen den alten Schrank. |  | B1 | f | entfernen (удалить), entladen (разгрузить), entdecken (открыть), entkommen (сбежать) | часто как русское «раз-» или «от-»; не отделяется
+zer- |  | приставка: на куски, разрушение | Die Vase ist in tausend Stücke zerbrochen. |  | B1 | f | zerstören (разрушить), zerreißen (разорвать), zerschneiden (разрезать), zerbrechen (разбить) | как русское «раз-»; не отделяется
+er- |  | приставка: добиться результата, начало состояния | Nach langer Suche habe ich mein Ziel erreicht. |  | B2 | f | erarbeiten (наработать), erfinden (изобрести), erkranken (заболеть), erröten (покраснеть) | сравни: finden (найти) и erfinden (изобрести)
+be- |  | приставка: действие прямо на предмет, глагол получает Akkusativ | Er beantwortet alle Fragen sofort. |  | B1 | f | beantworten (= antworten auf), besteigen (= steigen auf), bezahlen, bewohnen | убирает предлог: auf die Frage antworten, die Frage beantworten
+miss- |  | приставка: плохо, неправильно | Du hast mich missverstanden. |  | B2 | f | missverstehen (неправильно понять), misstrauen (не доверять), misslingen (не удаться), der Missbrauch | как английское mis-; не отделяется
+ab- |  | приставка: прочь, вниз, отделение | Bitte schalten Sie das Handy ab. |  | A2 | f | abfahren (отъехать), abnehmen (снять, похудеть), abschneiden (отрезать), abschalten | отделяется: fährt ab, abgefahren
+an- |  | приставка: контакт, приближение, включение | Wir kommen um acht Uhr an. |  | A2 | f | ankommen (прибыть), anmachen (включить), anfassen (потрогать), anziehen (надеть) | отделяется; пара к ab- и aus-
+auf- |  | приставка: вверх, открыть, внезапно | Mach bitte das Fenster auf. |  | A2 | f | aufstehen (встать), aufmachen (открыть), aufschreiben (записать), aufwachen (проснуться) | отделяется; пара к zu-
+aus- |  | приставка: наружу, выключить, до конца | Wir haben uns gründlich ausgesprochen. |  | A2 | f | ausgehen (выйти), ausmachen (выключить), austrinken (выпить до дна), ausschlafen (выспаться) | отделяется
+ein- |  | приставка: внутрь, погружение в состояние | Ich bin beim Film eingeschlafen. |  | A2 | f | einsteigen (сесть в поезд), einkaufen (закупиться), einschlafen (заснуть), einpacken (упаковать) | отделяется; ein- это «in» при глаголах
+um- |  | приставка: вокруг; переделать, сменить | Wir müssen in Köln umsteigen. |  | B1 | f | umsteigen (пересесть), umbauen (перестроить), umziehen (переехать), umarmen (обнять) | бывает и отделяемой: umfahren со сдвигом ударения (сбить или объехать)
+unter- |  | приставка: под; недо-; между | Unterschätze die Aufgabe nicht. |  | B2 | f | unterschreiben (подписать), unterschätzen (недооценить), unterbrechen (прервать), untergehen (утонуть) | под ударением отделяется: geht unter
+über- |  | приставка: через, слишком, пере- | Ich habe den Fehler übersehen. |  | B2 | f | übersetzen (перевести), überschätzen (переоценить), übersehen (проглядеть), überholen (обогнать) | чаще не отделяется: übersetzt, überholt
+wider- |  | приставка: против | Er widerspricht mir ständig. |  | B2 | f | widersprechen (возражать), widerstehen (устоять), widerlegen (опровергнуть), widerrufen (отменить) | не путай: wieder (снова) пишется с ie
+durch- |  | приставка: сквозь, до конца | Ich habe die ganze Nacht durchgearbeitet. |  | B2 | f | durchlesen (прочитать до конца), durchhalten (выдержать), durchfallen (провалиться), durchschauen (раскусить) | durchschauen не отделяется: ich durchschaue dich
+nach- |  | приставка: вслед, повторно, дополнительно | Kannst du das bitte noch einmal nachprüfen? |  | B2 | f | nachdenken (обдумывать), nachmachen (повторять за кем-то), nachholen (наверстать), nachschlagen (посмотреть в словаре) | отделяется
+vor- |  | приставка: вперёд, заранее, перед кем-то | Ich stelle Ihnen meine Kollegin vor. |  | B2 | f | vorstellen (представить), vorbereiten (подготовить), vorlesen (читать вслух), vorschlagen (предложить) | отделяется
+ur- |  | приставка: перво-, очень древний | Der Brauch ist uralt. |  | C1 | f | uralt (древний), die Ursache (причина), der Ursprung (происхождение), der Urgroßvater (прадед) | под ударением: UR-alt
+un- |  | приставка: не, без; чудовищно много | Das ist eine Unmenge Arbeit. |  | A2 | f | unmöglich (невозможный), das Unglück (несчастье), die Unmenge (уйма), unzählig (бесчисленный) | в Unmenge и Unsumme усиливает, а не отрицает
+-ung |  | суффикс: процесс или результат, всегда die | Die Lieferung kommt morgen. |  | A2 | f | die Wohnung, die Übung (упражнение), die Lieferung (доставка), die Meinung | делается от глагола: liefern, die Lieferung
+-heit, -keit |  | суффикс: свойство, всегда die | Die Freiheit hat ihren Preis. |  | B1 | f | die Freiheit (свобода), die Schönheit, die Möglichkeit, die Einsamkeit (одиночество) | -keit после -ig, -lich, -sam, -bar
+-schaft |  | суффикс: группа людей или отношение, всегда die | Ihre Freundschaft hält seit Jahren. |  | B1 | f | die Freundschaft (дружба), die Mannschaft (команда), die Gesellschaft (общество), die Verwandtschaft (родня) | сравни английское -ship: friendship
+-tum |  | суффикс: состояние, владение; чаще das | Der Reichtum ist ungleich verteilt. |  | C1 | f | das Eigentum (собственность), das Wachstum (рост), das Christentum, der Reichtum, der Irrtum (ошибка) | только два слова der: der Reichtum и der Irrtum
+-nis |  | суффикс: результат, событие; das или die | Das Ergebnis liegt vor. |  | B2 | f | das Ergebnis, das Ereignis (событие), das Geheimnis (тайна), die Erlaubnis (разрешение), die Kenntnis | во множественном удваивается s: Ergebnisse
+-ling |  | суффикс: человек или предмет с признаком, всегда der | Der Lehrling lernt schnell. |  | B2 | f | der Lehrling (ученик), der Frühling, der Schmetterling (бабочка), der Feigling (трус), der Flüchtling | о людях нередко с оттенком пренебрежения
+-bar |  | суффикс: можно сделать, -able | Ist das Wasser trinkbar? |  | B1 | f | trinkbar (питьевой), lesbar (разборчивый), machbar (выполнимый), unbezahlbar (бесценный) | глагол + bar, как английское -able
+-los |  | суффикс: без чего-то | Nach dem Streit war sie sprachlos. |  | B1 | f | arbeitslos (безработный), kostenlos (бесплатный), sprachlos (без слов), hoffnungslos (безнадёжный) | как английское -less
+-voll |  | суффикс: полный чего-то | Das war ein liebevoller Brief. |  | B2 | f | liebevoll (любящий), sinnvoll (разумный), wertvoll (ценный), geheimnisvoll (таинственный) | как английское -ful; пара к -los
+-lich, -isch, -ig |  | суффиксы прилагательных | Es war ein sonniger, herbstlicher Tag. |  | B1 | f | freundlich, kindlich (детский), kindisch (инфантильный), sonnig, russisch | kindlich: по-детски мило, kindisch: по-детски глупо
+-haft |  | суффикс: похожий на, подобный | Das Essen war traumhaft. |  | C1 | f | traumhaft (сказочный), schmerzhaft (болезненный), fehlerhaft (с ошибками), vorbildhaft (образцовый) | сравнение или наличие признака
+-sam |  | суффикс: склонный к чему-то | Er ist sehr sparsam. |  | B2 | f | sparsam (экономный), einsam (одинокий), wirksam (действенный), schweigsam (молчаливый) | от глагола: sparen, sparsam
+-wert, -würdig |  | суффиксы: достойный чего-то | Der Film ist wirklich sehenswert. |  | C1 | f | sehenswert (стоит посмотреть), lesenswert, liebenswürdig (любезный), glaubwürdig (достоверный), merkwürdig (странный) | перед -wert глагол получает s: sehenswert
+-chen, -lein |  | уменьшительные суффиксы, всегда das | Möchtest du ein Stückchen Kuchen? |  | A2 | f | das Mädchen, das Brötchen (булочка), das Häuschen, das Büchlein, ein bisschen | гласная часто с умлаутом: Haus, Häuschen
+-weise |  | суффикс: каким образом | Glücklicherweise ist nichts passiert. |  | B2 | f | glücklicherweise (к счастью), normalerweise (обычно), stufenweise (поэтапно), teilweise (частично) | прилагательное + er + weise
+-mäßig |  | суффикс: по отношению к; в соответствии | Regelmäßig lernen hilft am meisten. |  | C1 | f | regelmäßig (регулярный), gleichmäßig (равномерный), rechtmäßig (законный), zahlenmäßig (численно) | в речи: arbeitsmäßig (что касается работы)
+сложные слова |  | das + последнее слово решает род | Die Haustür ist offen, aber das Türschloss klemmt. |  | B1 | f | das Haus + die Tür: die Haustür; die Tür + das Schloss: das Türschloss | читай с конца: последнее слово главное, остальные уточняют
+die Fugen-s |  | соединительное -s- между частями слова | Die Arbeitszeit steht im Arbeitsvertrag. |  | C1 | f | der Arbeitsvertrag, die Lebensmittel, die Meinungsfreiheit, der Geburtstag | всегда после -ung, -heit, -keit, -schaft, -tum, -ling
