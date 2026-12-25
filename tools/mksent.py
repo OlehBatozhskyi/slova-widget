@@ -18,6 +18,22 @@ for i,x in enumerate(X):
             if ' = ' in p: a,b=p.split(' = ',1); add('de',a,b,i)
 for q in [*open('dense.txt'),*open('dense2.txt')]:
     d,e,r=q.rstrip('\n').split(' = '); add('de',d,r); add('en',e,r)
+for q in open('dense3.txt'):
+    d,r=q.rstrip('\n').split(' = '); add('de',d,r)
+# приставки и суффиксы живут в тех же предложениях
+PV={'ver-':'ver','ent-':'ent','er-':'er','be-':'be'}; SEP={'ab-':'ablehnen,abwägen,abhängen von,abholen,sich abzeichnen','an-':'sich aneignen','auf-':'aufgeben,aufhören','aus-':'ausreichen,ausprobieren,ausloten,ausschöpfen,sich auswirken auf','ein-':'einräumen,einladen','um-':'umsetzen,umziehen','unter-':'unterstützen,unterbinden','über-':'überprüfen,überzeugen,überraschen','wider-':'widerlegen','durch-':'durchführen','nach-':'nachweisen','vor-':'vorbeugen','un-':'unerlässlich,unabdingbar,unumwunden','-heit, -keit':'die Gesundheit,die Krankheit,die Sicherheit,die Möglichkeit,die Fähigkeit,die Aufmerksamkeit,die Beschaffenheit,die Gelassenheit,die Gegebenheit,die Obliegenheit,die Gewohnheit','-schaft':'die Bereitschaft','-nis':'das Ergebnis,die Erkenntnis,das Missverständnis','-bar':'verfügbar,überschaubar,unabdingbar','-voll':'sinnvoll','-sam':'gemeinsam','miss-':'das Missverständnis','сложные слова':'das Bauvorhaben,der Kostenvoranschlag,der Grundriss,die Bestandsaufnahme,die Schlussfolgerung,der Anhaltspunkt','die Fugen-s':'die Bestandsaufnahme,das Vorstellungsgespräch,der Lebenslauf'}
+ix={c[0]:i for i,c in enumerate(W)}; aff=collections.defaultdict(set)
+for i,c in enumerate(W):
+    if c[6]!='f': continue
+    k=c[0]
+    if k in PV: aff[i]|={j for j,d in enumerate(W) if d[6]=='w' and re.match(r'(sich )?'+PV[k]+r'[a-zäöü]+en( \w+)?$',d[0]) and d[0]!='essen'}
+    if k=='-ung': aff[i]|={j for j,d in enumerate(W) if d[6]=='w' and re.match(r'die \w+ung$',d[0])}
+    aff[i]|={ix[x] for x in SEP.get(k,'').split(',') if x in ix}
+for (l,t),(ru,m) in S.items():
+    if l!='de': continue
+    for i,js in aff.items():
+        for j in js:
+            if j in m and i not in m: m[i]=set(m[j])
 keys=[(c[0]+'|'+c[1]+'|'+('' if c[0] or c[1] else c[2])).lower() for c in W]
 with open('sent.txt','w') as f:
     f.write('\t'.join(keys)+'\n')
@@ -28,6 +44,6 @@ co=collections.defaultdict(set)
 for (l,t),(ru,m) in S.items():
     if l=='de':
         for a in m: co[a]|=set(m)-{a}
-n=[i for i,c in enumerate(W) if c[6]!='f']; print(len(S),'sentences, neighbours median',statistics.median(len(co[i]) for i in n),'without',[W[i][0] for i in n if not co[i]])
+n=[i for i,c in enumerate(W) if c[5] in('B2','C1','C2')]; print('fewest',sorted((len(co[i]),W[i][0]) for i in n)[:45]); print(len(S),'sentences, neighbours median',statistics.median(len(co[i]) for i in n),'without',[W[i][0] for i in n if not co[i]])
 import random; random.seed(3)
 for (l,t),(ru,m) in random.sample([x for x in S.items() if x[0][0]=='de' and len(x[1][1])>2],14): T=[a for a,_ in toks(t)]; print(' ',t,'<-',{W[a][0]:[T[z] for z in b] for a,b in m.items()})
