@@ -1370,7 +1370,7 @@ static class Dict
     public static string ParseEnglish(string s, bool verb)
     {
         var o = new List<string>(); var ipa = new List<string[]>();
-        foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US)\\b") ? "амер." : a == "" ? "" : "?", t }); }
+        foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British|England)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "амер." : a == "" ? "" : "?", t }); }
         var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "") ?? ipa.FirstOrDefault();
         if (uk != null && us != null && uk[1] == us[1] || uk == null && us == null) { if (any != null) o.Add("ipa\t\t" + (uk ?? any)[1]); } else { if (uk != null) o.Add("ipa\tбрит.\t" + uk[1]); if (us != null) o.Add("ipa\tамер.\t" + us[1]); }
         string pos = "", gloss = null; var ru = new List<string[]>(); var syn = new List<string>(); var def = new List<string>();
@@ -1380,7 +1380,7 @@ static class Dict
             var tt = Regex.Match(l, "^\\{\\{(?:trans-top|trans-top-also)\\|(.*)\\}\\}\\s*$"); if (tt.Success) { gloss = Clean(Regex.Replace(tt.Groups[1].Value, "\\{\\{[a-z]+\\|en\\|([^{}|]*)[^{}]*\\}\\}", "$1").Split('|').FirstOrDefault(x => !Regex.IsMatch(x, "^[a-z0-9]+=")) ?? ""); continue; }
             if (l.StartsWith("{{trans-bottom")) { gloss = null; continue; }
             if (gloss != null && Regex.IsMatch(l, "^\\*\\s*Russian:")) { var t = Join(Regex.Matches(l, "\\{\\{tt?\\+?\\|ru\\|([^|}]+)").Cast<Match>().Select(x => x.Groups[1].Value), 3); if (t != "" && !ru.Any(x => x[0] == pos && x[2] == t)) ru.Add(new[] { pos, gloss.Length > 90 ? gloss.Substring(0, 88) + "…" : gloss, t }); continue; }
-            var sy = Regex.Match(l, "\\{\\{syn(?:onyms)?\\|en\\|([^{}]*)\\}\\}"); if (sy.Success && (!verb || pos == "Verb")) syn.AddRange(sy.Groups[1].Value.Split('|').Where(x => x != "" && !x.Contains("=") && !x.Contains(":")).Select(Clean).Where(x => x.Length > 1 && x.Length < 30));
+            var sy = Regex.Match(l, "\\{\\{syn(?:onyms)?\\|en\\|([^{}]*)\\}\\}"); if (sy.Success && (!verb || pos == "Verb")) syn.AddRange(sy.Groups[1].Value.Split('|').Where(x => x != "" && !x.Contains("=") && !x.Contains(":")).Select(x => Clean(x.Split('#')[0])).Where(x => x.Length > 1 && x.Length < 30));
             if (Regex.IsMatch(l, "^#\\s") && (!verb || pos == "Verb")) { var t = Clean(l.Substring(1)); if (t.Length > 8 && t.Length < 160) def.Add(t); }
         }
         // У глаголов сначала глагольные значения, и только если их нет, остальные
