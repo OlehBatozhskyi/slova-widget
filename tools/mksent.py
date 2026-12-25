@@ -18,7 +18,7 @@ for i,x in enumerate(X):
             if ' = ' in p: a,b=p.split(' = ',1); add('de',a,b,i)
 for q in [*open('dense.txt'),*open('dense2.txt')]:
     d,e,r=q.rstrip('\n').split(' = '); add('de',d,r); add('en',e,r)
-for q in open('dense3.txt'):
+for q in [*open('dense3.txt'),*open('dense4.txt')]:
     d,r=q.rstrip('\n').split(' = '); add('de',d,r)
 # приставки и суффиксы живут в тех же предложениях
 PV={'ver-':'ver','ent-':'ent','er-':'er','be-':'be'}; SEP={'ab-':'ablehnen,abwägen,abhängen von,abholen,sich abzeichnen','an-':'sich aneignen','auf-':'aufgeben,aufhören','aus-':'ausreichen,ausprobieren,ausloten,ausschöpfen,sich auswirken auf','ein-':'einräumen,einladen','um-':'umsetzen,umziehen','unter-':'unterstützen,unterbinden','über-':'überprüfen,überzeugen,überraschen','wider-':'widerlegen','durch-':'durchführen','nach-':'nachweisen','vor-':'vorbeugen','un-':'unerlässlich,unabdingbar,unumwunden','-heit, -keit':'die Gesundheit,die Krankheit,die Sicherheit,die Möglichkeit,die Fähigkeit,die Aufmerksamkeit,die Beschaffenheit,die Gelassenheit,die Gegebenheit,die Obliegenheit,die Gewohnheit','-schaft':'die Bereitschaft','-nis':'das Ergebnis,die Erkenntnis,das Missverständnis','-bar':'verfügbar,überschaubar,unabdingbar','-voll':'sinnvoll','-sam':'gemeinsam','miss-':'das Missverständnis','сложные слова':'das Bauvorhaben,der Kostenvoranschlag,der Grundriss,die Bestandsaufnahme,die Schlussfolgerung,der Anhaltspunkt','die Fugen-s':'die Bestandsaufnahme,das Vorstellungsgespräch,der Lebenslauf'}

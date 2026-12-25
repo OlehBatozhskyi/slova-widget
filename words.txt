@@ -459,3 +459,300 @@ un- |  | приставка: не, без; чудовищно много | Das i
 -mäßig |  | суффикс: по отношению к; в соответствии | Regelmäßig lernen hilft am meisten. |  | C1 | f | regelmäßig (регулярный), gleichmäßig (равномерный), rechtmäßig (законный), zahlenmäßig (численно) | в речи: arbeitsmäßig (что касается работы)
 сложные слова |  | das + последнее слово решает род | Die Haustür ist offen, aber das Türschloss klemmt. |  | B1 | f | das Haus + die Tür: die Haustür; die Tür + das Schloss: das Türschloss | читай с конца: последнее слово главное, остальные уточняют
 die Fugen-s |  | соединительное -s- между частями слова | Die Arbeitszeit steht im Arbeitsvertrag. |  | C1 | f | der Arbeitsvertrag, die Lebensmittel, die Meinungsfreiheit, der Geburtstag | всегда после -ung, -heit, -keit, -schaft, -tum, -ling
+der Ansatz|approach|подход, метод|Dieser Ansatz ist sinnvoll, aber aufwendig.|This approach is sensible but elaborate.|B2|w||
+der Ablauf|procedure, sequence|ход, порядок|Der Ablauf der Besprechung ist eindeutig.|The procedure of the meeting is clear.|B2|w||
+die Abstimmung|coordination; vote|согласование; голосование|Ohne Abstimmung mit dem Kunden geht nichts.|Nothing works without coordination with the customer.|B2|w||
+der Anlass|occasion, reason|повод|Aus welchem Anlass feiert ihr?|For what occasion are you celebrating?|B2|w||
+die Annahme|assumption; acceptance|предположение; приём|Diese Annahme ist plausibel, aber nicht bewiesen.|This assumption is plausible but not proven.|B2|w||
+der Aspekt|aspect|аспект, сторона|Diesen Aspekt haben wir nicht berücksichtigt.|We did not take this aspect into account.|B2|w||
+der Ausgleich|balance, compensation|равновесие, компенсация|Sport ist ein guter Ausgleich zur Arbeit.|Sport is a good balance to work.|B2|w||
+die Ausnahme|exception|исключение|Die Behörde macht keine Ausnahme.|The authority makes no exception.|B2|w||
+die Aussage|statement|высказывание, показание|Seine Aussage ist eindeutig.|His statement is clear.|B2|w||
+der Bedarf|need, demand|потребность|Der Bedarf an Wohnungen ist erheblich.|The need for flats is considerable.|B2|w||
+das Bedürfnis|need, desire|потребность, нужда|Jeder Mensch hat das Bedürfnis nach Sicherheit.|Everyone has a need for security.|B2|w||
+die Begründung|reason, justification|обоснование|Die Begründung ist nicht schlüssig.|The justification is not coherent.|B2|w||
+der Beitrag|contribution; fee|вклад; взнос|Jeder kann einen Beitrag leisten.|Everyone can make a contribution.|B2|w||
+der Bereich|area, field|область, сфера|In diesem Bereich hat er viel Erfahrung.|He has a lot of experience in this field.|B2|w||
+der Betrag|amount, sum|сумма|Der Betrag steht auf der Rechnung.|The amount is on the invoice.|B2|w||
+der Einfluss|influence|влияние|Das Wetter hat Einfluss auf meine Laune.|The weather has an influence on my mood.|B2|w||
+der Einsatz|commitment; use|старание; применение|Vielen Dank für deinen Einsatz!|Thank you for your commitment!|B2|w||
+der Einwand|objection|возражение|Dein Einwand ist berechtigt.|Your objection is justified.|B2|w||
+die Einzelheit|detail|подробность|Die Einzelheiten klären wir morgen.|We will clarify the details tomorrow.|B2|w||
+die Empfehlung|recommendation|рекомендация|Danke für die Empfehlung!|Thank you for the recommendation!|B2|w||
+der Engpass|bottleneck, shortage|узкое место, дефицит|Es gibt einen Engpass bei der Lieferung.|There is a bottleneck in delivery.|C1|w||
+der Ersatz|replacement|замена|Wir suchen Ersatz für das alte Gerät.|We are looking for a replacement for the old device.|B2|w||
+die Gelegenheit|opportunity|удобный случай, возможность|Nutze die Gelegenheit!|Take the opportunity!|B2|w||
+das Gleichgewicht|balance|равновесие|Er verlor das Gleichgewicht.|He lost his balance.|B2|w||
+die Grundlage|basis, foundation|основа|Vertrauen ist die Grundlage jeder Beziehung.|Trust is the basis of every relationship.|B2|w||
+der Hintergrund|background|фон, предыстория|Der Hintergrund des Bildes ist dunkel.|The background of the picture is dark.|B2|w||
+der Hinweis|hint, notice|указание, подсказка|Danke für den Hinweis!|Thank you for the hint!|B2|w||
+die Lage|situation; location|положение, ситуация|Die Lage ist schwierig.|The situation is difficult.|B2|w||
+die Leistung|performance, achievement|достижение, производительность|Das war eine großartige Leistung.|That was a great achievement.|B2|w||
+das Merkmal|feature, characteristic|признак, особенность|Ein typisches Merkmal ist die rote Farbe.|A typical feature is the red colour.|B2|w||
+die Methode|method|метод|Diese Methode ist zuverlässig.|This method is reliable.|B1|w||
+der Nachweis|proof, evidence|подтверждение, доказательство|Sie brauchen einen Nachweis über Ihr Einkommen.|You need proof of your income.|B2|w||
+der Rückgang|decline, decrease|спад, снижение|Der Rückgang der Nachfrage war erheblich.|The decline in demand was considerable.|B2|w||
+die Schwierigkeit|difficulty|трудность|Es gibt eine kleine Schwierigkeit.|There is a small difficulty.|B1|w||
+die Stellungnahme|statement, comment|официальное мнение, комментарий|Wir bitten um eine schriftliche Stellungnahme.|We ask for a written statement.|C1|w||
+der Überblick|overview|обзор, общее представление|Ich habe den Überblick verloren.|I have lost track.|B2|w||
+die Umgangsform|manners|манеры|Er hat gute Umgangsformen.|He has good manners.|C1|w||
+die Unterbrechung|interruption|перерыв, прерывание|Entschuldigen Sie die Unterbrechung.|Excuse the interruption.|B2|w||
+die Verfügung|disposal; order|распоряжение|Der Raum steht zur freien Verfügung.|The room is freely available.|B2|w||
+der Verlauf|course|ход, течение|Im Verlauf des Gesprächs wurde er höflicher.|In the course of the conversation he became more polite.|B2|w||
+die Verpflichtung|obligation, commitment|обязательство|Ich habe schon andere Verpflichtungen.|I already have other commitments.|B2|w||
+das Verständnis|understanding|понимание|Danke für Ihr Verständnis.|Thank you for your understanding.|B2|w||
+der Widerstand|resistance|сопротивление|Gegen den Plan gab es Widerstand.|There was resistance to the plan.|B2|w||
+der Zugang|access|доступ|Hast du Zugang zum Internet?|Do you have access to the internet?|B2|w||
+der Zustand|condition, state|состояние|Die Wohnung ist in gutem Zustand.|The flat is in good condition.|B2|w||
+die Zuständigkeit|responsibility, competence|компетенция, зона ответственности|Das fällt nicht in meine Zuständigkeit.|That is not within my competence.|C1|w||
+annehmen|to accept; to assume|принимать; предполагать|Ich nehme das Angebot gern an.|I am happy to accept the offer.|B2|w||
+anpassen|to adapt, to adjust|приспосабливать, подгонять|Wir müssen den Plan anpassen.|We have to adjust the plan.|B2|w||
+aufklären|to clear up, to inform|выяснять, разъяснять|Die Polizei klärte den Fall auf.|The police cleared up the case.|B2|w||
+auslösen|to trigger|вызывать, запускать|Der Rauch hat den Alarm ausgelöst.|The smoke triggered the alarm.|B2|w||
+ausschließen|to rule out, to exclude|исключать|Ich kann das nicht ausschließen.|I cannot rule that out.|B2|w||
+beachten|to observe, to pay attention to|соблюдать, обращать внимание|Bitte beachten Sie die Regeln.|Please observe the rules.|B2|w||
+beauftragen|to commission, to instruct|поручать, нанимать|Wir haben eine Firma beauftragt.|We commissioned a company.|B2|w||
+bedauern|to regret|сожалеть|Ich bedaure die Verspätung.|I regret the delay.|B2|w||
+begrenzen|to limit|ограничивать|Die Haftung ist begrenzt.|The liability is limited.|B2|w||
+begründen|to justify, to give reasons|обосновывать|Begründen Sie Ihre Meinung.|Give reasons for your opinion.|B2|w||
+beharren auf|to insist on|настаивать на|Er beharrt auf seiner Meinung.|He insists on his opinion.|C1|w||
+bestätigen|to confirm|подтверждать|Bitte bestätigen Sie den Termin.|Please confirm the appointment.|B1|w||
+sich beteiligen an|to take part in|участвовать в|Viele beteiligten sich an der Umfrage.|Many people took part in the survey.|B2|w||
+beurteilen|to judge, to assess|оценивать, судить о|Das kann ich nicht beurteilen.|I cannot judge that.|B2|w||
+bezweifeln|to doubt|сомневаться в|Ich bezweifle, dass er kommt.|I doubt that he will come.|B2|w||
+darstellen|to depict, to represent|изображать, представлять собой|Das Bild stellt einen Hafen dar.|The picture depicts a harbour.|B2|w||
+einhalten|to keep to, to observe|соблюдать, выдерживать|Wir müssen die Frist einhalten.|We must keep to the deadline.|B2|w||
+einschätzen|to assess, to estimate|оценивать|Wie schätzt du die Lage ein?|How do you assess the situation?|B2|w||
+einschränken|to restrict, to reduce|ограничивать, сокращать|Er will das Rauchen einschränken.|He wants to cut down on smoking.|B2|w||
+einsetzen|to use; to deploy|применять; назначать|Wir setzen ein neues Gerät ein.|We are using a new device.|B2|w||
+entsprechen|to correspond to, to meet|соответствовать|Das entspricht nicht der Wahrheit.|That does not correspond to the truth.|B2|w||
+erfassen|to record; to grasp|фиксировать; понимать|Das System erfasst alle Daten.|The system records all data.|C1|w||
+erfordern|to require|требовать|Diese Arbeit erfordert Geduld.|This work requires patience.|B2|w||
+sich ergeben aus|to result from|вытекать из|Daraus ergibt sich eine neue Frage.|A new question results from this.|B2|w||
+ergänzen|to add, to complete|дополнять|Ergänzen Sie den Satz.|Complete the sentence.|B2|w||
+erleichtern|to make easier|облегчать|Das Werkzeug erleichtert die Arbeit.|The tool makes the work easier.|B2|w||
+erweitern|to extend, to expand|расширять|Wir wollen das Haus erweitern.|We want to extend the house.|B2|w||
+fördern|to promote, to support|поддерживать, способствовать|Die Stadt fördert junge Künstler.|The city supports young artists.|B2|w||
+gelten als|to be regarded as|считаться|Er gilt als zuverlässig.|He is regarded as reliable.|B2|w||
+herstellen|to produce; to establish|производить; устанавливать|Die Firma stellt Möbel her.|The company produces furniture.|B2|w||
+hinnehmen|to accept, to put up with|мириться, терпеть|Das nehme ich nicht hin.|I will not put up with that.|C1|w||
+klären|to clarify|выяснять|Das müssen wir noch klären.|We still have to clarify that.|B2|w||
+mitteilen|to inform, to tell|сообщать|Ich teile Ihnen das Ergebnis morgen mit.|I will inform you of the result tomorrow.|B2|w||
+nachlassen|to ease off, to decrease|ослабевать, спадать|Der Regen lässt nach.|The rain is easing off.|B2|w||
+nachvollziehen|to comprehend, to follow|понять, проследить|Das kann ich gut nachvollziehen.|I can understand that well.|C1|w||
+scheuen|to shy away from|бояться, избегать|Er scheut keine Mühe.|He spares no effort.|C1|w||
+übernehmen|to take over|брать на себя|Wer übernimmt die Kosten?|Who will cover the costs?|B2|w||
+übertragen|to transfer; to broadcast|передавать, переносить|Das Spiel wird live übertragen.|The game is broadcast live.|B2|w||
+überwinden|to overcome|преодолевать|Sie hat ihre Angst überwunden.|She has overcome her fear.|B2|w||
+unterliegen|to be subject to; to be defeated|подлежать; проигрывать|Das unterliegt strengen Regeln.|That is subject to strict rules.|C1|w||
+untersuchen|to examine, to investigate|исследовать, обследовать|Der Arzt untersucht das Kind.|The doctor examines the child.|B2|w||
+verdeutlichen|to illustrate, to make clear|наглядно пояснять|Ein Beispiel soll das verdeutlichen.|An example should illustrate this.|C1|w||
+verfolgen|to pursue, to follow|преследовать, следить|Ich verfolge die Nachrichten.|I follow the news.|B2|w||
+vermitteln|to convey; to arrange|передавать (знания); посредничать|Sie vermittelt ihr Wissen gern.|She likes to pass on her knowledge.|B2|w||
+vermuten|to suspect, to presume|предполагать|Ich vermute einen Fehler.|I suspect a mistake.|B2|w||
+vernachlässigen|to neglect|пренебрегать, запускать|Du vernachlässigst deine Freunde.|You are neglecting your friends.|B2|w||
+verschwenden|to waste|тратить впустую|Verschwende keine Zeit!|Do not waste time!|B2|w||
+verweigern|to refuse|отказывать(ся)|Er verweigerte die Antwort.|He refused to answer.|B2|w||
+verzögern|to delay|задерживать|Der Regen verzögert die Arbeiten.|The rain is delaying the work.|B2|w||
+vorgehen|to proceed, to act|действовать, поступать|Wie wollen wir vorgehen?|How do we want to proceed?|B2|w||
+vorziehen|to prefer; to bring forward|предпочитать; переносить на раньше|Ich ziehe Tee vor.|I prefer tea.|B2|w||
+wahrnehmen|to perceive; to make use of|воспринимать; использовать|Er nahm ein leises Geräusch wahr.|He perceived a quiet noise.|C1|w||
+widersprechen|to contradict|противоречить, возражать|Da muss ich dir widersprechen.|I have to contradict you there.|B2|w||
+zugeben|to admit|признавать(ся)|Er gab seinen Fehler zu.|He admitted his mistake.|B2|w||
+zusammenfassen|to summarise|подводить итог, обобщать|Können Sie das kurz zusammenfassen?|Can you summarise that briefly?|B2|w||
+abhängig|dependent|зависимый|Er ist finanziell abhängig von seinen Eltern.|He is financially dependent on his parents.|B2|w||
+ausreichend|sufficient|достаточный|Das ist nicht ausreichend.|That is not sufficient.|B2|w||
+belastbar|resilient, reliable|выносливый; надёжный (о данных)|Sie ist sehr belastbar.|She is very resilient.|C1|w||
+berechtigt|justified, entitled|обоснованный; имеющий право|Deine Kritik ist berechtigt.|Your criticism is justified.|B2|w||
+dringend|urgent|срочный|Ich brauche dringend Hilfe.|I urgently need help.|B1|w||
+eigenständig|independent|самостоятельный|Sie arbeitet eigenständig.|She works independently.|C1|w||
+einheitlich|uniform, standardised|единый, одинаковый|Wir brauchen einheitliche Regeln.|We need uniform rules.|C1|w||
+einleuchtend|plausible, clear|понятный, убедительный|Das klingt einleuchtend.|That sounds plausible.|C1|w||
+entscheidend|decisive, crucial|решающий|Das ist der entscheidende Punkt.|That is the crucial point.|B2|w||
+fehlerhaft|faulty, incorrect|ошибочный, бракованный|Die Rechnung ist fehlerhaft.|The invoice is incorrect.|B2|w||
+geeignet|suitable|подходящий|Er ist für die Stelle geeignet.|He is suitable for the job.|B2|w||
+gering|low, slight|небольшой, малый|Das Risiko ist gering.|The risk is low.|B2|w||
+gewissenhaft|conscientious|добросовестный|Er arbeitet sehr gewissenhaft.|He works very conscientiously.|C1|w||
+künftig|future, in future|будущий, впредь|Künftig machen wir das anders.|In future we will do it differently.|B2|w||
+lückenhaft|incomplete, patchy|неполный, с пробелами|Mein Wissen ist lückenhaft.|My knowledge is patchy.|C1|w||
+mühsam|laborious|трудный, утомительный|Der Weg war mühsam.|The path was laborious.|B2|w||
+nachvollziehbar|comprehensible|понятный, объяснимый|Seine Reaktion ist nachvollziehbar.|His reaction is understandable.|C1|w||
+rechtmäßig|lawful, legitimate|законный|Die Kündigung war rechtmäßig.|The dismissal was lawful.|C1|w||
+reibungslos|smooth, trouble-free|без помех, гладкий|Alles lief reibungslos.|Everything went smoothly.|C1|w||
+sachlich|objective, factual|деловой, объективный|Bleib bitte sachlich.|Please stay objective.|B2|w||
+spürbar|noticeable|ощутимый|Der Unterschied ist spürbar.|The difference is noticeable.|B2|w||
+ständig|constant(ly)|постоянный, постоянно|Er ist ständig müde.|He is constantly tired.|B1|w||
+umfangreich|extensive|обширный|Das Buch ist sehr umfangreich.|The book is very extensive.|B2|w||
+umgehend|immediately|незамедлительно|Bitte antworten Sie umgehend.|Please reply immediately.|C1|w||
+unvermeidlich|inevitable|неизбежный|Der Streit war unvermeidlich.|The argument was inevitable.|C1|w||
+unzureichend|insufficient|недостаточный|Die Beleuchtung ist unzureichend.|The lighting is insufficient.|C1|w||
+verbindlich|binding|обязательный|Das Angebot ist verbindlich.|The offer is binding.|C1|w||
+verständlich|understandable|понятный|Bitte erklär es verständlich.|Please explain it understandably.|B1|w||
+vielfältig|diverse|разнообразный|Die Möglichkeiten sind vielfältig.|The possibilities are diverse.|B2|w||
+wesentlich|essential; considerably|существенный; гораздо|Das ist ein wesentlicher Unterschied.|That is an essential difference.|B2|w||
+widersprüchlich|contradictory|противоречивый|Seine Aussagen sind widersprüchlich.|His statements are contradictory.|C1|w||
+wirksam|effective|действенный|Das Mittel ist wirksam.|The remedy is effective.|B2|w||
+zuständig|responsible|ответственный, компетентный|Wer ist dafür zuständig?|Who is responsible for that?|B2|w||
+bezüglich|regarding|относительно|Bezüglich der Miete habe ich eine Frage.|I have a question regarding the rent.|C1|w||
+demnach|accordingly, thus|стало быть, согласно этому|Demnach hast du recht.|Thus you are right.|C1|w||
+infolge|as a result of|вследствие|Infolge des Regens fiel das Spiel aus.|As a result of the rain the game was cancelled.|C1|w||
+insbesondere|in particular|в особенности|Ich mag Obst, insbesondere Äpfel.|I like fruit, in particular apples.|B2|w||
+lediglich|merely, only|лишь, только|Das ist lediglich ein Vorschlag.|That is merely a suggestion.|C1|w||
+mittlerweile|by now, meanwhile|тем временем, уже|Mittlerweile kenne ich alle Nachbarn.|By now I know all the neighbours.|B2|w||
+ohnehin|anyway|и без того, всё равно|Ich wollte ohnehin gehen.|I wanted to go anyway.|C1|w||
+seitens|on the part of|со стороны|Seitens der Eltern gab es keine Kritik.|There was no criticism on the part of the parents.|C1|w||
+stets|always|всегда, неизменно|Sie ist stets pünktlich.|She is always on time.|B2|w||
+vermutlich|presumably|предположительно|Vermutlich ist er krank.|Presumably he is ill.|B2|w||
+wohingegen|whereas|тогда как|Er mag Hunde, wohingegen sie Katzen liebt.|He likes dogs, whereas she loves cats.|C1|w||
+die Abhilfe|remedy|устранение проблемы, помощь|Ein neues Gerät schafft Abhilfe.|A new device provides a remedy.|C1|w||
+die Abneigung|dislike, aversion|неприязнь|Sie hat eine Abneigung gegen Lärm.|She has an aversion to noise.|C1|w||
+die Anerkennung|recognition|признание|Er sehnt sich nach Anerkennung.|He longs for recognition.|C1|w||
+die Anforderung|requirement|требование|Die Anforderungen sind hoch.|The requirements are high.|B2|w||
+der Anreiz|incentive|стимул|Geld ist ein starker Anreiz.|Money is a strong incentive.|C1|w||
+die Anspielung|allusion|намёк|Ich habe die Anspielung verstanden.|I understood the allusion.|C1|w||
+der Aufenthalt|stay|пребывание|Wir wünschen einen angenehmen Aufenthalt.|We wish you a pleasant stay.|B2|w||
+die Auflage|condition, requirement; edition|условие, предписание; тираж|Die Genehmigung ist mit Auflagen verbunden.|The permit is subject to conditions.|C1|w||
+das Ausmaß|extent, scale|масштаб, размер|Das Ausmaß der Schäden ist unklar.|The extent of the damage is unclear.|C1|w||
+die Ausrede|excuse|отговорка|Das ist nur eine Ausrede.|That is just an excuse.|B2|w||
+die Bedenken|concerns, doubts|сомнения, опасения|Ich habe Bedenken.|I have concerns.|C1|w||
+die Begeisterung|enthusiasm|восторг, увлечённость|Sie spricht mit Begeisterung.|She speaks with enthusiasm.|B2|w||
+die Behauptung|claim, assertion|утверждение|Diese Behauptung ist falsch.|This claim is wrong.|B2|w||
+die Belastung|burden, strain|нагрузка, бремя|Die Arbeit ist eine große Belastung.|The work is a great strain.|B2|w||
+die Bescheidenheit|modesty|скромность|Bescheidenheit ist eine Tugend.|Modesty is a virtue.|C1|w||
+das Durchhaltevermögen|stamina, perseverance|выдержка, упорство|Für den Marathon braucht man Durchhaltevermögen.|You need stamina for the marathon.|C1|w||
+der Einblick|insight|представление, взгляд внутрь|Das Praktikum gab mir einen guten Einblick.|The internship gave me a good insight.|C1|w||
+der Einklang|harmony|согласие, гармония|Er lebt im Einklang mit der Natur.|He lives in harmony with nature.|C1|w||
+der Eigensinn|obstinacy|упрямство|Sein Eigensinn ist bekannt.|His obstinacy is well known.|C1|w||
+die Entschlossenheit|determination|решимость|Sie zeigte große Entschlossenheit.|She showed great determination.|C1|w||
+das Gutachten|expert report|экспертное заключение|Das Gutachten kostet 500 Euro.|The expert report costs 500 euros.|C1|w||
+die Hemmung|inhibition|стеснение, внутренний барьер|Er sprach ohne Hemmungen.|He spoke without inhibitions.|C1|w||
+das Hindernis|obstacle|препятствие|Das Hindernis lag mitten auf der Straße.|The obstacle was in the middle of the street.|B2|w||
+die Kluft|gap, divide|пропасть, разрыв|Die Kluft zwischen Arm und Reich wächst.|The gap between rich and poor is growing.|C1|w||
+der Leitfaden|guide|руководство, памятка|Der Leitfaden hat zehn Seiten.|The guide has ten pages.|C1|w||
+die Nachsicht|leniency|снисхождение|Ich bitte um Nachsicht.|I ask for your leniency.|C1|w||
+die Notlage|plight, emergency|бедственное положение|Er nutzte ihre Notlage aus.|He exploited her plight.|C1|w||
+der Spielraum|scope, leeway|свобода действий|Wir haben wenig Spielraum.|We have little leeway.|C1|w||
+die Überforderung|excessive demands|перегрузка, непосильность|Überforderung macht krank.|Excessive demands make you ill.|C1|w||
+die Vergeltung|retaliation|возмездие|Er sann auf Vergeltung.|He was bent on retaliation.|C1|w||
+die Verschwiegenheit|discretion, secrecy|неразглашение, умение хранить тайну|Ich verlasse mich auf deine Verschwiegenheit.|I rely on your discretion.|C1|w||
+das Versäumnis|omission, failure|упущение|Das war ein schweres Versäumnis.|That was a serious omission.|C1|w||
+der Vorrang|priority|приоритет|Sicherheit hat Vorrang.|Safety has priority.|C1|w||
+der Vorwand|pretext|предлог|Das war nur ein Vorwand.|That was only a pretext.|C1|w||
+die Willkür|arbitrariness|произвол|Das ist reine Willkür!|That is pure arbitrariness!|C1|w||
+die Zwickmühle|dilemma|безвыходное положение, дилемма|Ich stecke in einer Zwickmühle.|I am in a dilemma.|C1|w||
+ablenken|to distract|отвлекать|Lenk mich nicht ab!|Do not distract me!|B2|w||
+abschrecken|to deter|отпугивать|Der Preis schreckt viele ab.|The price deters many.|C1|w||
+anfechten|to contest, to challenge|оспаривать|Er will das Urteil anfechten.|He wants to contest the judgment.|C1|w||
+sich anmaßen|to presume|брать на себя смелость, присваивать право|Ich maße mir kein Urteil an.|I do not presume to judge.|C1|w||
+ausweichen|to avoid, to dodge|уклоняться, уступать дорогу|Er wich der Frage aus.|He dodged the question.|B2|w||
+beheben|to fix, to remedy|устранять|Der Fehler wurde behoben.|The error was fixed.|C1|w||
+beschönigen|to gloss over|приукрашивать|Du musst nichts beschönigen.|You do not have to gloss over anything.|C1|w||
+bestreiten|to deny, to dispute|отрицать, оспаривать|Er bestreitet die Tat.|He denies the act.|C1|w||
+eindämmen|to contain, to curb|сдерживать|Das Feuer wurde eingedämmt.|The fire was contained.|C1|w||
+einbüßen|to forfeit, to lose|лишиться, потерять|Er büßte viel Geld ein.|He lost a lot of money.|C1|w||
+entkräften|to invalidate, to refute|опровергать, ослаблять довод|Sie entkräftete alle Argumente.|She refuted all the arguments.|C1|w||
+erörtern|to discuss|обсуждать подробно|Wir erörtern das morgen.|We will discuss that tomorrow.|C1|w||
+gutheißen|to approve of|одобрять|Das kann ich nicht gutheißen.|I cannot approve of that.|C1|w||
+sich hinwegsetzen über|to disregard|пренебречь, не посчитаться с|Er setzt sich über alle Regeln hinweg.|He disregards all the rules.|C1|w||
+missachten|to disregard, to disobey|пренебрегать, не соблюдать|Er missachtete das Verbot.|He disregarded the ban.|C1|w||
+schlichten|to settle, to mediate|улаживать, мирить|Er schlichtete den Streit.|He settled the argument.|C1|w||
+sich sträuben gegen|to resist, to balk at|противиться|Er sträubt sich gegen Veränderungen.|He resists change.|C1|w||
+übersteigen|to exceed|превышать|Das übersteigt meine Kräfte.|That exceeds my strength.|C1|w||
+untermauern|to back up, to substantiate|подкреплять (доводами)|Er untermauerte seine These mit Zahlen.|He backed up his thesis with figures.|C1|w||
+sich verzetteln|to get bogged down|разбрасываться, распыляться|Verzettel dich nicht!|Do not get bogged down!|C1|w||
+vorenthalten|to withhold|скрывать, не давать|Man hat uns Informationen vorenthalten.|Information was withheld from us.|C1|w||
+zumuten|to expect, to ask (too much)|требовать (слишком многого)|Das kann man niemandem zumuten.|You cannot ask that of anyone.|C1|w||
+zunichtemachen|to ruin, to destroy|сводить на нет|Der Regen machte unsere Pläne zunichte.|The rain ruined our plans.|C1|w||
+abwegig|absurd, far-fetched|нелепый, далёкий от реальности|Der Gedanke ist abwegig.|The idea is absurd.|C1|w||
+ausgewogen|balanced|сбалансированный|Eine ausgewogene Ernährung ist wichtig.|A balanced diet is important.|C1|w||
+beiläufig|casual, in passing|мимоходом, между прочим|Er erwähnte es beiläufig.|He mentioned it in passing.|C1|w||
+bemerkenswert|remarkable|примечательный|Das ist eine bemerkenswerte Leistung.|That is a remarkable achievement.|C1|w||
+brisant|explosive, highly charged|острый, взрывоопасный (о теме)|Das Thema ist politisch brisant.|The topic is politically explosive.|C1|w||
+fadenscheinig|flimsy|неубедительный, шитый белыми нитками|Das ist eine fadenscheinige Ausrede.|That is a flimsy excuse.|C1|w||
+gängig|common|распространённый, ходовой|Das ist eine gängige Methode.|That is a common method.|C1|w||
+hartnäckig|persistent, stubborn|упорный, стойкий|Er hat einen hartnäckigen Husten.|He has a persistent cough.|C1|w||
+heikel|delicate, tricky|щекотливый|Das ist ein heikles Thema.|That is a delicate topic.|C1|w||
+kleinlich|petty|мелочный|Sei nicht so kleinlich!|Do not be so petty!|C1|w||
+leichtfertig|careless, rash|легкомысленный|Das war leichtfertig.|That was careless.|C1|w||
+mutmaßlich|presumed, alleged|предполагаемый|Der mutmaßliche Täter schweigt.|The alleged perpetrator remains silent.|C1|w||
+naheliegend|obvious|напрашивающийся, очевидный|Das ist die naheliegende Lösung.|That is the obvious solution.|C1|w||
+unbefangen|unselfconscious; impartial|непринуждённый; непредвзятый|Kinder fragen ganz unbefangen.|Children ask quite freely.|C1|w||
+unverzüglich|without delay|безотлагательно|Melden Sie den Unfall unverzüglich.|Report the accident without delay.|C1|w||
+verheerend|devastating|опустошительный, катастрофический|Der Sturm war verheerend.|The storm was devastating.|C1|w||
+willkürlich|arbitrary|произвольный|Die Auswahl war willkürlich.|The selection was arbitrary.|C1|w||
+zögerlich|hesitant|нерешительный|Er antwortete zögerlich.|He answered hesitantly.|C1|w||
+zweckmäßig|practical, expedient|целесообразный|Die Kleidung ist zweckmäßig.|The clothing is practical.|C1|w||
+das Dilemma|dilemma|дилемма|Er steckt in einem Dilemma.|He is in a dilemma.|C1|w||
+der Konsens|consensus|консенсус|Wir haben einen Konsens gefunden.|We have found a consensus.|C1|w||
+das Paradoxon|paradox|парадокс|Das ist ein bekanntes Paradoxon.|That is a well-known paradox.|C2|w||
+die Prämisse|premise|предпосылка, исходное положение|Die Prämisse ist falsch.|The premise is wrong.|C2|w||
+die Diskretion|discretion|деликатность, конфиденциальность|Ich bitte um Diskretion.|I ask for discretion.|C1|w||
+die Eloquenz|eloquence|красноречие|Seine Eloquenz beeindruckt.|His eloquence is impressive.|C2|w||
+die Nuance|nuance|нюанс, оттенок|Man hört jede Nuance.|You can hear every nuance.|C2|w||
+die Reminiszenz|reminiscence|воспоминание, отголосок|Der Film ist eine Reminiszenz an die Achtziger.|The film is a reminiscence of the eighties.|C2|w||
+die Farce|farce|фарс|Die Wahl war eine Farce.|The election was a farce.|C2|w||
+die Häme|malice, gloating|злорадство|Sie erntete viel Häme.|She earned a lot of malice.|C2|w||
+die Misere|misery, plight|бедственное состояние|Wie kam es zu dieser Misere?|How did this misery come about?|C2|w||
+der Habitus|habitus, demeanour|манера держаться|Sein Habitus wirkt vornehm.|His demeanour seems distinguished.|C2|w||
+der Eklat|scandal, stir|скандал, громкий случай|Bei der Feier kam es zum Eklat.|There was a scandal at the party.|C2|w||
+das Korrektiv|corrective|сдерживающая сила|Die Presse wirkt als Korrektiv.|The press acts as a corrective.|C2|w||
+die Stringenz|stringency, logical rigour|строгая логичность|Der Text hat keine Stringenz.|The text lacks stringency.|C2|w||
+die Unabwägbarkeit|imponderability|непредсказуемость, неизвестность|Das Projekt birgt Unabwägbarkeiten.|The project holds imponderables.|C2|w||
+desavouieren|to disavow, to discredit|дискредитировать|Er desavouierte seinen Kollegen.|He discredited his colleague.|C2|w||
+diskreditieren|to discredit|дискредитировать, подрывать доверие|Man wollte ihn diskreditieren.|They wanted to discredit him.|C2|w||
+echappieren|to escape, to slip away|ускользнуть|Es gelang ihm zu echappieren.|He managed to slip away.|C2|w||
+kolportieren|to spread rumours|распространять слухи|Man kolportiert, er sei krank.|It is rumoured that he is ill.|C2|w||
+konzedieren|to concede|признавать, допускать|Das muss ich dir konzedieren.|I must concede that to you.|C2|w||
+lancieren|to launch|запускать, вбрасывать|Die Firma lanciert ein neues Produkt.|The company is launching a new product.|C2|w||
+mäandern|to meander|петлять, блуждать|Der Fluss mäandert durch das Tal.|The river meanders through the valley.|C2|w||
+monieren|to criticise, to complain about|критиковать, указывать на недостаток|Sie monierte den Lärm.|She complained about the noise.|C2|w||
+nivellieren|to level out|уравнивать, сглаживать|Man will die Unterschiede nivellieren.|They want to level out the differences.|C2|w||
+perpetuieren|to perpetuate|увековечивать, закреплять|Das perpetuiert das Problem.|That perpetuates the problem.|C2|w||
+reüssieren|to succeed|преуспеть|Er reüssierte als Maler.|He succeeded as a painter.|C2|w||
+sondieren|to sound out, to explore|зондировать, прощупывать|Wir sondieren die Lage.|We are sounding out the situation.|C2|w||
+suggerieren|to suggest, to imply|внушать, наводить на мысль|Die Werbung suggeriert Glück.|The advertising suggests happiness.|C2|w||
+tangieren|to affect, to concern|затрагивать|Das tangiert mich nicht.|That does not affect me.|C2|w||
+ventilieren|to consider, to air|обсуждать, взвешивать|Die Idee wurde lange ventiliert.|The idea was considered for a long time.|C2|w||
+apodiktisch|apodictic, categorical|категоричный|Sein Ton ist apodiktisch.|His tone is categorical.|C2|w||
+despektierlich|disrespectful|непочтительный|Das war eine despektierliche Bemerkung.|That was a disrespectful remark.|C2|w||
+dezidiert|decided, firm|решительный, твёрдый|Sie hat eine dezidierte Meinung.|She has a firm opinion.|C2|w||
+ephemer|ephemeral|эфемерный, мимолётный|Ruhm ist ephemer.|Fame is ephemeral.|C2|w||
+frugal|frugal|скромный, простой (о еде)|Es gab ein frugales Essen.|There was a frugal meal.|C2|w||
+idiosynkratisch|idiosyncratic|своеобразный, сугубо личный|Sein Stil ist idiosynkratisch.|His style is idiosyncratic.|C2|w||
+inhärent|inherent|присущий|Das Risiko ist dem Projekt inhärent.|The risk is inherent in the project.|C2|w||
+kontingent|contingent|случайный, не необходимый|Geschichte ist kontingent.|History is contingent.|C2|w||
+kryptisch|cryptic|загадочный, непонятный|Seine Nachricht war kryptisch.|His message was cryptic.|C2|w||
+larmoyant|lachrymose, whiny|слезливый|Der Film ist larmoyant.|The film is whiny.|C2|w||
+obskur|obscure, dubious|тёмный, сомнительный|Das Angebot wirkt obskur.|The offer seems dubious.|C2|w||
+ostentativ|ostentatious|демонстративный|Er gähnte ostentativ.|He yawned ostentatiously.|C2|w||
+profan|mundane|обыденный, приземлённый|Der Grund ist ganz profan.|The reason is quite mundane.|C2|w||
+rigide|rigid|жёсткий, негибкий|Die Regeln sind rigide.|The rules are rigid.|C2|w||
+sakrosankt|sacrosanct|неприкосновенный|Das Wochenende ist mir sakrosankt.|The weekend is sacrosanct to me.|C2|w||
+subtil|subtle|тонкий, едва уловимый|Der Unterschied ist subtil.|The difference is subtle.|C1|w||
+virulent|virulent; acute|острый, злободневный|Das Problem ist wieder virulent.|The problem is acute again.|C2|w||
+volatil|volatile|изменчивый, нестабильный|Die Preise sind volatil.|Prices are volatile.|C2|w||
+bisweilen|at times|порой|Bisweilen irrt auch er.|At times even he is wrong.|C2|w||
+gemeinhin|commonly|обычно, как правило|Das nennt man gemeinhin Glück.|That is commonly called luck.|C2|w||
+schlechterdings|utterly, absolutely|просто, решительно|Das ist schlechterdings unmöglich.|That is utterly impossible.|C2|w||
+vermeintlich|supposed|мнимый, предполагаемый|Der vermeintliche Fehler war keiner.|The supposed mistake was none.|C1|w||
+zuweilen|sometimes|иногда, порой|Zuweilen regnet es tagelang.|Sometimes it rains for days.|C2|w||
+sich auf den Weg machen|to set off|отправиться в путь|Wir machen uns jetzt auf den Weg.|We are setting off now.|B2|e||
+Bescheid wissen|to know, to be informed|быть в курсе, знать|Weißt du schon Bescheid?|Do you already know?|B2|e||
+eine Rolle spielen|to play a role|играть роль|Geld spielt keine Rolle.|Money plays no role.|B2|e||
+in Anspruch nehmen|to make use of; to take up|пользоваться; отнимать (время)|Das nimmt viel Zeit in Anspruch.|That takes up a lot of time.|B2|e||
+im Klaren sein über|to be aware of|ясно понимать|Ich bin mir über das Risiko im Klaren.|I am aware of the risk.|C1|e||
+Klartext reden|to speak plainly|говорить прямо|Lass uns Klartext reden.|Let us speak plainly.|C1|e||
+Maßstäbe setzen|to set standards|задавать планку|Das Spiel hat Maßstäbe gesetzt.|The game set standards.|C1|e||
+den Ton angeben|to call the tune|задавать тон|Hier gibt sie den Ton an.|She calls the tune here.|C1|e||
+auf der Strecke bleiben|to fall by the wayside|остаться за бортом|Die Freizeit bleibt auf der Strecke.|Leisure falls by the wayside.|C1|e||
+aus dem Stegreif|off the cuff|экспромтом|Er hielt die Rede aus dem Stegreif.|He gave the speech off the cuff.|C1|e||
+sich im Kreis drehen|to go round in circles|ходить по кругу|Wir drehen uns im Kreis.|We are going round in circles.|C1|e||
+unter Druck setzen|to put under pressure|давить на кого-то|Setz mich nicht unter Druck!|Do not put me under pressure!|B2|e||
+ans Licht kommen|to come to light|выйти наружу|Die Wahrheit kam ans Licht.|The truth came to light.|C1|e||
+im Raum stehen|to be unresolved, to be in the air|висеть в воздухе (о вопросе)|Die Frage steht noch im Raum.|The question is still in the air.|C1|e||
+die Weichen stellen|to set the course|определить дальнейший путь|Heute stellen wir die Weichen.|Today we are setting the course.|C1|e||
+das Nachsehen haben|to lose out|остаться ни с чем|Am Ende hatte er das Nachsehen.|In the end he lost out.|C2|e||
+jemandem auf den Leim gehen|to be taken in by someone|попасться на удочку|Ich bin ihm auf den Leim gegangen.|I was taken in by him.|C2|e||
+ins Hintertreffen geraten|to fall behind|отстать, оказаться в хвосте|Die Mannschaft geriet ins Hintertreffen.|The team fell behind.|C2|e||
+jemandem den Rang ablaufen|to outstrip someone|обойти, затмить кого-то|Sie lief ihm den Rang ab.|She outstripped him.|C2|e||
+etwas im Keim ersticken|to nip something in the bud|пресечь в зародыше|Der Streit wurde im Keim erstickt.|The argument was nipped in the bud.|C2|e||

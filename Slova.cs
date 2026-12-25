@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.7.1.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -1362,8 +1362,8 @@ static class Dict
     {
         w = w.ToLowerInvariant(); string s = Page("ru", w); var b = Regex.Match(s, "(?:база|основа)\\s*=\\s*([а-яё-]+)"); if (b.Success && !s.Contains("перев-блок")) { w = b.Groups[1].Value; s = Page("ru", w); }
         Func<string, List<string>> tr = l => { var m = Regex.Match(s, "(?:^|\\|)\\s*" + l + "\\s*=([^\n]*?)(?=\n|\\|\\s*[a-z-]{2,}(?:\\.[a-z]+)?\\s*=)", RegexOptions.Multiline); return m.Success ? Regex.Matches(m.Groups[1].Value, "\\[\\[([^\\]|#]+)").Cast<Match>().Select(x => x.Groups[1].Value.Trim()).Where(x => x != "").ToList() : new List<string>(); };
-        var de = tr("de"); string en = Join(tr("en"), 2), d = de.FirstOrDefault() ?? "", ex = "", kind = "wiki"; if (s == "" && w.Contains(' ')) return null; if (d == "") { d = Machine(w, "ru", "de"); kind = "mix"; } if (d == "" && en == "") return null;
-        if (d != "" && !d.Contains(' ')) try { var r = German(d); if (r != null) { ex = (string)r["exDe"]; d = (string)r["de"]; if (en == "") en = (string)r["en"]; } } catch (WebException) { }
+        var de = tr("de"); if (de.Count == 0) de = Regex.Matches(s, "\\{\\{(?:t\\+?|перев|пер)\\|de\\|([^|}]+)").Cast<Match>().Select(x => x.Groups[1].Value.Trim()).ToList(); string en = Join(tr("en"), 2), d = de.FirstOrDefault() ?? "", ex = "", kind = "wiki"; if (s == "" && w.Contains(' ')) return null; if (d == "") { d = Machine(w, "ru", "de"); kind = "mix"; } if (d == "" && en == "") return null;
+        if (d != "" && !d.Contains(' ')) try { var r = German(d); if (r != null) { ex = (string)r["exDe"]; d = (string)r["de"]; if (en == "") en = (string)r["en"]; string r1 = ((string)r["ru"]).Split(',')[0].Trim(); if (r1 != "" && (s == "" || r1 != w && w.Length > 3 && r1.Length > 3 && r1.Substring(0, 3) == w.Substring(0, 3) && !((string)r["ru"]).Split(',').Any(x => x.Trim() == w))) w = (string)r["ru"]; } } catch (WebException) { }
         if (en == "") { en = Machine(w, "ru", "en"); kind = "mix"; }
         return R(d, en, w, ex, kind, "");
     }
