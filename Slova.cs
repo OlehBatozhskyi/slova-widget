@@ -130,9 +130,10 @@ static class Store
     }
     static void Safe(Action a) { try { a(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
 
+    public static bool Fresh;
     public static void Init()
     {
-        Directory.CreateDirectory(Dir);
+        Fresh = !File.Exists(SetFile) && !File.Exists(StudyFile); Directory.CreateDirectory(Dir);
         if (!File.Exists(OwnFile))
             File.WriteAllText(OwnFile, "# Мои слова. Формат:  немецкий | английский | русский | пример на немецком | пример на английском\r\n# Лишнее можно не писать, например:  der Apfel | apple | яблоко\r\n", Utf);
         Safe(() =>
@@ -473,6 +474,15 @@ class Backdrop
         float p = (1 - x) * (1 - y), q = x * (1 - y), r = (1 - x) * y, s = x * y; var l = bl;
         o[0] = l[i] * p + l[i + e] * q + l[j] * r + l[j + e] * s; o[1] = l[i + 1] * p + l[i + e + 1] * q + l[j + 1] * r + l[j + e + 1] * s; o[2] = l[i + 2] * p + l[i + e + 2] * q + l[j + 2] * r + l[j + e + 2] * s;
     }
+    // Оттенок стекла, те же числа, что в index.html
+    static float TR, TG, TB, TA;
+    public static void Tone(string k)
+    {
+        float[] t = k == "sky" ? new[] { .25f, .62f, 1, .5f } : k == "violet" ? new[] { .56f, .40f, 1, .5f } : k == "rose" ? new[] { 1, .40f, .62f, .46f } : k == "amber" ? new[] { 1, .66f, .24f, .46f } : k == "mint" ? new[] { .20f, .84f, .62f, .46f } : k == "graphite" ? new[] { .62f, .65f, .70f, .8f } : new float[4];
+        TR = t[0]; TG = t[1]; TB = t[2]; TA = t[3];
+    }
+    static float Toned(float q, float g, int c, bool light)
+    { float t = c == 0 ? TR : c == 1 ? TG : TB, k = Math.Max(TR * .3f + TG * .59f + TB * .11f, .05f), r = light ? (1 + (t - 1) * .42f) * (g * .9f + .12f) : t / k * g * .9f + t * .045f; return q + (Math.Min(1, r) - q) * TA; }
     public Bitmap Glass(Rectangle at, RectangleF box, float rad, bool light, float S)
     {
         int W = at.Width, H = at.Height, ox = at.X - R.X, oy = at.Y - R.Y; var o = new int[W * H]; float hw = box.Width / 2, hh = box.Height / 2, cx = box.X + hw, cy = box.Y + hh, lw = 26 * S, cut = 26 * S, shK = 1 / (7 * S * 8), shA = light ? 0.16f : 0.34f;
@@ -486,7 +496,7 @@ class Backdrop
                 {
                     Soft3(x + ox, y + oy, col); float r0 = col[0] / 255, g0 = col[1] / 255, b0 = col[2] / 255; g = r0 * 0.3f + g0 * 0.59f + b0 * 0.11f; float lim0 = light || g <= 0.3f ? 1 : 0.3f / g; int v = 255 << 24;
                     for (int c = 0; c < 3; c++)
-                    { q = (g + ((c == 0 ? r0 : c == 1 ? g0 : b0) - g) * 1.35f) * lim0; q = light ? q + (0.985f - q) * 0.72f : q * 0.513f + (c == 0 ? 0.0368f : c == 1 ? 0.0414f : 0.0529f) + 0.03f; q += top; v |= (int)((q < 0 ? 0 : q > 1 ? 1 : q) * 255 + 0.5f) << (16 - 8 * c); }
+                    { q = (g + ((c == 0 ? r0 : c == 1 ? g0 : b0) - g) * 1.35f) * lim0; q = light ? q + (0.985f - q) * 0.72f : q * 0.513f + (c == 0 ? 0.0368f : c == 1 ? 0.0414f : 0.0529f) + 0.03f; if (TA > 0) q = Toned(q, light ? g * lim0 * 0.28f + 0.709f : g * lim0 * 0.513f + 0.071f, c, light); q += top; v |= (int)((q < 0 ? 0 : q > 1 ? 1 : q) * 255 + 0.5f) << (16 - 8 * c); }
                     o[row + x] = v; continue;
                 }
                 float sh = 0, a = d >= 0.7f ? 0 : d <= -0.7f ? 1 : Sm(0.7f, -0.7f, d);
@@ -503,6 +513,7 @@ class Backdrop
                 for (int c = 0; c < 3; c++)
                 {
                     q = (g + (col[c] - g) * 1.35f) * lim; float tint = c == 0 ? 0.08f : c == 1 ? 0.09f : 0.115f; q = light ? q + (0.985f - q) * (0.42f + 0.3f * body) : q * 0.95f + (tint - q * 0.95f) * 0.46f * body + 0.03f;
+                    if (TA > 0) { float kb = light ? 0.42f + 0.3f * body : 0; q = Toned(q, light ? g * lim * (1 - kb) + 0.985f * kb : g * lim * 0.95f * (1 - 0.46f * body) + 0.09f * 0.46f * body + 0.03f, c, light); }
                     q += add; argb |= (int)((q < 0 ? 0 : q > 1 ? 1 : q) * un * 255 + 0.5f) << (16 - 8 * c);
                 }
                 o[row + x] = (int)(A * 255 + 0.5f) << 24 | argb;
@@ -749,7 +760,8 @@ class App : ApplicationContext
 
     public App()
     {
-        Store.Init(); Gaps.Start();
+        Store.Init(); Gaps.Start(); Backdrop.Tone(Store.Get("tint", "none"));
+        if (Store.Fresh) { Store.Set("hello", "0"); Store.Set("levels", "A1,A2"); greet = DateTime.UtcNow.AddSeconds(2.5); }
         tray.Icon = MakeIcon(); tray.Text = "Слова на панели задач"; tray.Visible = true;
         tray.ContextMenuStrip = new ContextMenuStrip(); tray.ContextMenuStrip.Opening += (s, e) => { BuildMenu(); e.Cancel = false; };
         tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) OpenStudy(); };
@@ -785,20 +797,42 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         if (twice) { lastClick = DateTime.MinValue; if (single != null) single.Stop(); OpenGlass(v); return; }
         lastClick = now; if (due < now.AddSeconds(2)) due = now.AddSeconds(2);
         if (single == null) single = new Timer(); single.Stop(); single.Dispose(); single = new Timer { Interval = Math.Max(120, Math.Min(260, SystemInformation.DoubleClickTime)) };
-        single.Tick += (s, e) => { single.Stop(); if (GlassOpen) return; note = ""; bool tip = v.Tip.Shown_; Go(true); if (!tip) hoverTicks = 0; }; single.Start(); // листаем, только если второго клика не было
+        single.Tick += (s, e) => { single.Stop(); if (GlassOpen) return; note = ""; bool tip = v.Tip.Shown_; Go(true); if (!tip) hoverTicks = 0; if (coach == 1) Lead(2); }; single.Start(); // листаем, только если второго клика не было
     }
     Timer single;
+    // ---- первые шаги: подсказки над словом ждут, пока действие сделают ----
+    DateTime greet = DateTime.MaxValue, coachTill; int coach; View coachAt;
+    public bool Coach { get { return coach == 2; } }
+    void Lead(int n) { if (coach == 0 && n != 1) return; coach = n; coachTill = DateTime.UtcNow.AddSeconds(n == 4 ? 9 : 120); CoachOff(); }
+    void CoachOff() { if (coachAt != null) { coachAt.Fx.Close(); coachAt = null; } }
+    public void Tour() { coach = 1; Lead(1); if (study != null) study.Close(); }
+    void CoachTick()
+    {
+        if (coach == 0) return; if (DateTime.UtcNow > coachTill) { coach = 0; CoachOff(); return; }
+        if (GlassOpen || study != null || modal) { if (coachAt != null) { coachAt.Fx.Kill(); coachAt = null; } return; }
+        var v = coachAt != null && coachAt.Bar.Shown_ ? coachAt : hover ?? views.Values.FirstOrDefault(q => q.Bar.Shown_ && q.M.Primary) ?? views.Values.FirstOrDefault(q => q.Bar.Shown_); if (v == null || v.Drag || v.Fx.Closing) return; coachAt = v;
+        bool bar = light; light = Light;
+        try
+        {
+            if (coach == 1) Tip_(v, "Нажми на слово", "Придёт следующее. Крутить можно и колёсиком.", "1 из 3");
+            else if (coach == 2) Tip_(v, "Теперь нажми дважды", "Откроется карточка этого слова. Потяни её вправо, если знаешь, и влево, если нет.", "2 из 3");
+            else if (coach == 3) Tip_(v, "Нажми на слово колёсиком", "Откроется большое окно: упражнения, список слов и настройки.", "3 из 3");
+            else Tip_(v, "Вот и всё", "Правая кнопка на слове: уже знаю его. Меню программы в значке у часов.", "");
+        }
+        finally { light = bar; }
+    }
     async void OpenGlass(View v)
     {
         if (GlassOpen) { glass.Shut(); return; }
         v.Fx.Kill(); hoverTicks = -30; due = DateTime.UtcNow.AddSeconds(Interval); glassUsed = DateTime.UtcNow;
         if (study != null) { study.Quick = true; study.Close(); await System.Threading.Tasks.Task.Delay(350); }
-        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card);
+        MakeGlass(); glass.Pop(v.M, v.Bar.Box, card); if (coach == 1 || coach == 2) popped = true;
     }
-    public void GlassClosed() { glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
+    bool popped;
+    public void GlassClosed() { if (popped) { popped = false; if (coach == 1 || coach == 2) Lead(3); } glassUsed = DateTime.UtcNow; due = DateTime.UtcNow.AddSeconds(Interval); }
     public bool Idle { get { return hover == null && study == null && !GlassOpen; } }
     Study study; volatile bool wantOpen;
-    public bool Light { get { return light; } }
+    public bool Light { get { var t = Store.Get("theme", "auto"); return t == "auto" ? light : t == "light"; } }
     // Слово на том же экране, что и окно: из него окно вырастает и в него уходит
     View Origin(Rectangle at) { var d = Screen.FromRectangle(at).DeviceName; return views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.M.Dev == d); }
     // Окно закрывают: стекло встаёт на его место и стекает в слово
@@ -811,7 +845,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         {
             if (GlassOpen) { wantOpen = true; return; }
             foreach (var q in views.Values) q.Fx.Kill(); hoverTicks = -30; Native.DwmFlush();
-            study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => study = null;
+            if (coach > 0) Lead(4); study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => { study = null; if (coach == 4) coachTill = DateTime.UtcNow.AddSeconds(9); };
             var v = Origin(study.Bounds); if (v == null) { study.Show(); } else { MakeGlass(); glassUsed = DateTime.UtcNow; if (!glass.Grow(v.M, v.Bar.Box, study)) study.Show(); }
             if (v == null || study.Visible && !study.Hidden_) { study.Activate(); Native.SetForegroundWindow(study.Handle); } return;
         }
@@ -822,8 +856,10 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     public void SetOpt(string key, string val)
     {
         if (key == "autostart") { Autostart = val == "1"; return; }
-        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|levels|kinds)$")) return;
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|levels|kinds|theme|tint)$")) return;
         if (key == "levels" && !Regex.IsMatch(val, "^[ABC][12](,[ABC][12])*$") || key == "kinds" && !Regex.IsMatch(val, "^[wef](,[wef])*$")) return;
+        if (key == "theme" && !Regex.IsMatch(val, "^(auto|dark|light)$") || key == "tint" && !Regex.IsMatch(val, "^(none|sky|violet|rose|amber|mint|graphite)$")) return;
+        if (key == "theme" || key == "tint") { Store.Set(key, val); Backdrop.Tone(Store.Get("tint", "none")); if (study != null) study.Theme(); return; }
         if (key.StartsWith("pos:") && val != "L" && val != "R") return;
         Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang" || key == "levels" || key == "kinds") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
     }
@@ -868,19 +904,19 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
 
     void Tick()
     {
-        tick++; UpdateTick(); if (Relaunch) return;
+        tick++; UpdateTick(); if (Relaunch) return; if (DateTime.UtcNow > greet) { greet = DateTime.MaxValue; if (study == null) wantOpen = true; } CoachTick();
         foreach (var v in views.Values) if (v.Fade < 255 && v.Bar.Shown_) { v.Fade = Math.Min(255, v.Fade + 40); v.Bar.Push((byte)v.Fade); }
         if (hover == null && !modal && !GlassOpen && DateTime.UtcNow >= due) { note = ""; Go(true); }
         if (tick % 5 == 0 && Pulse.Running == 0) Layout_();
         foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
         Native.PT p; Native.GetCursorPos(out p);
         var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
-        if (h != hover) { if (hover != null) { hover.Fx.Close(); note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
+        if (h != hover) { if (hover != null) { if (coach == 0) hover.Fx.Close(); note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
         if (hover != null)
         {
             if (++hoverTicks > 14 && glass == null && Pulse.Running == 0) MakeGlass(); // готовим карточки заранее, но не посреди анимации подсказки
             glassUsed = DateTime.UtcNow;
-            if (hoverTicks > 3 && Store.On("tip", true) && !GlassOpen) ShowTip(hover);
+            if (hoverTicks > 3 && Store.On("tip", true) && !GlassOpen && coach == 0) ShowTip(hover);
         }
         if (glass != null) { glass.Watch(); if (!glass.Open && DateTime.UtcNow - glassUsed > TimeSpan.FromMinutes(10)) { glass.Dispose(); glass = null; } }
     }
@@ -911,7 +947,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
                 v = views[m.Id] = new View(); v.Fx = new TipFx(v.Tip); v.Tip.Ghost();
                 v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) WordClick(v); else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
                 v.Bar.Dragged = (dx, end) => Dragged(v, dx, end);
-                v.Bar.Wheel = d => { note = ""; Go(d < 0); };
+                v.Bar.Wheel = d => { note = ""; Go(d < 0); if (coach == 1) Lead(2); };
             }
             v.M = m;
             bool gone = !Store.On("mon:" + m.Id, true) || m.Covered();
@@ -1038,18 +1074,22 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     // Подсказка над словом: то же жидкое стекло, что у карточек
     void ShowTip(View v)
     {
-        var sig = card.Key + note + light + card.Known; if (v.Tip.Shown_ && (string)v.Tip.Tag == sig) return; v.Tip.Tag = sig;
-        float S = v.M.S, pad = 22 * S, sh = 22 * S, sep = 16 * S, big = 21 * S, colMax = 250 * S;
-        var W1 = Paint_.Wrap(card.De, big, true, colMax); var W2 = Paint_.Wrap(card.En, big, true, colMax); if (card.De == "") W1.Clear(); if (card.En == "") W2.Clear();
+        bool bar = light; light = Light; try { Tip_(v, null, null, null); } finally { light = bar; } // у подсказки своя тема, у слова тема панели задач
+    }
+    void Tip_(View v, string title, string sub, string foot)
+    {
+        var sig = title != null ? title + light + v.Bar.Box + Store.Get("tint", "") : card.Key + note + light + card.Known + Store.Get("tint", ""); if (v.Tip.Shown_ && (string)v.Tip.Tag == sig) return; v.Tip.Tag = sig;
+        float S = v.M.S, pad = 22 * S, sh = 22 * S, sep = 16 * S, big = 21 * S, colMax = (title != null ? 340 : 250) * S; if (title != null) big = 18 * S; string De = title ?? card.De, En = title != null ? "" : card.En;
+        var W1 = Paint_.Wrap(De, big, true, colMax); var W2 = Paint_.Wrap(En, big, true, colMax); if (De == "") W1.Clear(); if (En == "") W2.Clear();
         float w1 = W1.Count == 0 ? 0 : W1.Max(t => Paint_.Width(t, big, true)), w2 = W2.Count == 0 ? 0 : W2.Max(t => Paint_.Width(t, big, true)); bool both = w1 > 0 && w2 > 0;
         float head = w1 + w2 + (both ? 2 * sep + S : 0), headH = Math.Max(W1.Count, W2.Count) * big * 1.32f;
         int seen; int.TryParse(Store.Get("hints", "0"), out seen); string last = note != "" ? note : card.Known ? "Уже знаю" : FormsOf(card);
-        if (note == "" && seen < 6) { last = "Два клика: карточки, правая кнопка: знаю"; if (!v.Tip.Shown_) Store.Set("hints", (seen + 1).ToString()); }
-        string ex = Store.Get("lang", "both") != "en" && card.ExDe != "" ? card.ExDe : card.ExEn;
+        if (title != null) last = foot; else if (note == "" && seen < 6) { last = "Два клика: карточки, правая кнопка: знаю"; if (!v.Tip.Shown_) Store.Set("hints", (seen + 1).ToString()); }
+        string ex = Store.Get("lang", "both") != "en" && card.ExDe != "" ? card.ExDe : card.ExEn; if (title != null) ex = "";
         float max = Math.Max(head, 330 * S);
         var rows = new List<Tuple<string, float, bool, Color, float>>();
         Action<string, float, bool, Color, float> add = (t, px, b, c, top) => { if (string.IsNullOrEmpty(t)) return; bool f = true; foreach (var q in Paint_.Wrap(t, px * S, b, max)) { rows.Add(Tuple.Create(q, px * S, b, c, f ? top * S : 0f)); f = false; } };
-        add(card.Ru, 16, false, C1, 3); int line = rows.Count; add(ex, 14, false, C1, 23); add(last, 12.5f, false, C2, 5);
+        if (title != null) add(sub, 14.5f, false, C1, 4); else add(card.Ru, 16, false, C1, 3); int line = title != null ? -1 : rows.Count; add(ex, 14, false, C1, 23); add(last, 12.5f, false, C2, title != null ? 10 : 5);
         float inner = Math.Max(head, rows.Count == 0 ? 0 : rows.Max(q => Paint_.Width(q.Item1, q.Item2, q.Item3)));
         int cW = (int)(inner + 2 * pad) + 1, cH = (int)(headH + rows.Sum(q => q.Item2 * 1.36f + q.Item5) + 2 * pad * 0.86f), W = cW + (int)(2 * sh), H = cH + (int)(2 * sh);
         var bx = v.Bar.Box; int x = Math.Max(v.M.R.X, Math.Min(bx.X + bx.Width / 2 - W / 2, v.M.R.Right - W)), y = bx.Y - H + (int)(12 * S); if (y < v.M.R.Y) y = bx.Bottom;
@@ -1103,7 +1143,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         it.Add(Check("Обновляться автоматически", "autoupdate"));
         it.Add("Проверить обновления (версия " + Updater.Current.ToString(3) + ")", null, (s, e) => CheckUpdate(true));
         it.Add("Выход", null, (s, e) => Quit());
-        MenuLook.Apply(tray.ContextMenuStrip, light, Mon.ScaleAtCursor());
+        MenuLook.Apply(tray.ContextMenuStrip, Light, Mon.ScaleAtCursor());
     }
     ToolStripMenuItem Check(string text, string key, bool def = true)
     { var i = new ToolStripMenuItem(text) { Checked = Store.On(key, def) }; i.Click += (s, e) => { Store.Set(key, Store.On(key, def) ? "0" : "1"); Redo(); }; return i; }
@@ -1486,6 +1526,12 @@ class Study : Form
         }
         catch (Exception) { return light ? "#005fb8" : "#60cdff"; }
     }
+    public void Theme()
+    {
+        int dark = app.Light ? 0 : 1; BackColor = app.Light ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32); int bg = ColorTranslator.ToWin32(BackColor); web.DefaultBackgroundColor = BackColor;
+        try { Native.DwmSetWindowAttribute(Handle, 20, ref dark, 4); Native.DwmSetWindowAttribute(Handle, 35, ref bg, 4); } catch (DllNotFoundException) { }
+        Post(new Dictionary<string, object> { { "t", "theme" }, { "light", app.Light } });
+    }
     public void State(Dictionary<string, object> moved) { Post(Build(app, moved)); }
     public static Dictionary<string, object> Build(App app, Dictionary<string, object> moved)
     {
@@ -1509,8 +1555,10 @@ class Study : Form
         Func<string, string> S = k => { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }; Func<string, bool> B = k => { object v; return m.TryGetValue(k, out v) && v is bool && (bool)v; };
         switch (S("cmd"))
         {
-            case "ready": ready = true; var first = Build(app, null); first["grow"] = Hidden_; Post(first); SendLook(); break;
+            case "ready": ready = true; var first = Build(app, null); first["grow"] = Hidden_; first["hello"] = Store.Get("hello", "1") == "0"; Post(first); SendLook(); break;
             case "dpr": web.ZoomFactor *= Native.GetDpiForWindow(Handle) / 96.0 / Convert.ToDouble(m["v"]); break;
+            case "hello": Store.Set("hello", "1"); break;
+            case "tour": BeginInvoke((Action)app.Tour); break;
             case "min": WindowState = FormWindowState.Minimized; break;
             case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
             case "close": BeginInvoke((Action)Close); break;
@@ -1644,7 +1692,7 @@ class Glass : Form
         catch (Exception) { }
         Native.SetWindowPos(Handle, (IntPtr)(-1), x, y, w, h, 0x10); if (!Visible) Show();
         Open = true; born = DateTime.UtcNow; Activate(); Native.SetForegroundWindow(Handle); web.Focus();
-        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key;
+        var o = Study.Build(app, null); o["t"] = "open"; o["s"] = S; o["shot"] = shot; o["w"] = w; o["h"] = h; o["ax"] = word.X + word.Width / 2 - x; o["ay"] = word.Y + word.Height / 2 - y; o["aw"] = word.Width; o["ah"] = word.Height - 8 * S; o["key"] = card.Key; o["coach"] = app.Coach;
         if (ready) Post(o); else wait = o;
     }
     // Снимок под стеклом: область от окна до слова
@@ -1659,7 +1707,7 @@ class Glass : Form
         float S = m.S; scale = S; var r = Span(m, word, win); var shot = Under(r); Growing = true; grown = false;
         Native.SetWindowPos(Handle, (IntPtr)(-1), r.X, r.Y, r.Width, r.Height, 0x10); if (!Visible) Show();
         object study; try { study = Study.J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
-        var o = new Dictionary<string, object> { { "t", "grow" }, { "back", back }, { "light", app.Light }, { "study", study }, { "s", S }, { "shot", shot }, { "w", r.Width }, { "ax", word.X + word.Width / 2 - r.X }, { "ay", word.Y + word.Height / 2 - r.Y }, { "aw", word.Width }, { "ah", word.Height - 8 * S }, { "tx", win.X + win.Width / 2.0 - r.X }, { "ty", win.Y + win.Height / 2.0 - r.Y }, { "tw", win.Width }, { "th", win.Height } };
+        var o = new Dictionary<string, object> { { "t", "grow" }, { "back", back }, { "light", app.Light }, { "set", Store.Options }, { "study", study }, { "s", S }, { "shot", shot }, { "w", r.Width }, { "ax", word.X + word.Width / 2 - r.X }, { "ay", word.Y + word.Height / 2 - r.Y }, { "aw", word.Width }, { "ah", word.Height - 8 * S }, { "tx", win.X + win.Width / 2.0 - r.X }, { "ty", win.Y + win.Height / 2.0 - r.Y }, { "tw", win.Width }, { "th", win.Height } };
         if (ready) Post(o); else wait = o;
     }
     // Если страница не ответила вовремя, окно всё равно откроется или закроется
