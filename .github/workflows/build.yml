@@ -33,7 +33,7 @@ jobs:
           Stop-Process $p; Start-Sleep 2
           $p = Start-Process ./Slova.exe -PassThru; Start-Sleep 12; Shot screen2.png
           $h = [IntPtr]::Zero; $r = New-Object W+R; $found = $false
-          while (($h = [W]::FindWindowEx([IntPtr]::Zero, $h, $null, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($h)) { [void][W]::GetWindowRect($h, [ref]$r); $found = $true; "word at $($r.L),$($r.T) - $($r.Rt),$($r.B)" } }
+          while (($h = [W]::FindWindowEx([IntPtr]::Zero, $h, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($h)) { [void][W]::GetWindowRect($h, [ref]$r); $found = $true; "word at $($r.L),$($r.T) - $($r.Rt),$($r.B)" } }
           if (-not $found) { throw 'No word on the taskbar' }
           [void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep 2; Shot screen3.png
           if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }

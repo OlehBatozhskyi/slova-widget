@@ -377,6 +377,11 @@ class Mon
         }
         return l;
     }
+    // Масштаб экрана, на котором сейчас мышь: у 4K и QHD он обычно разный
+    public static float ScaleAtCursor()
+    {
+        Native.PT p; Native.GetCursorPos(out p); var m = All().FirstOrDefault(q => q.R.Contains(p.X, p.Y)); return m == null ? 1 : m.S;
+    }
     // Есть ли над панелью окно на весь экран (игра, видео)
     public bool Covered()
     {
@@ -746,7 +751,7 @@ if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true;
         it.Add(Check("Обновляться автоматически", "autoupdate"));
         it.Add("Проверить обновления (версия " + Updater.Current.ToString(3) + ")", null, (s, e) => CheckUpdate(true));
         it.Add("Выход", null, (s, e) => Quit());
-        MenuLook.Apply(tray.ContextMenuStrip, light);
+        MenuLook.Apply(tray.ContextMenuStrip, light, Mon.ScaleAtCursor());
     }
     ToolStripMenuItem Check(string text, string key)
     { var i = new ToolStripMenuItem(text) { Checked = Store.On(key, true) }; i.Click += (s, e) => { Store.Set(key, Store.On(key, true) ? "0" : "1"); Redo(); }; return i; }
@@ -782,15 +787,15 @@ class MenuLook : ToolStripProfessionalRenderer
     Color Bg { get { return L ? Color.FromArgb(249, 249, 249) : Color.FromArgb(44, 44, 44); } }
     Color Fg { get { return L ? Color.FromArgb(27, 27, 27) : Color.White; } }
     static readonly HashSet<ToolStripDropDown> done = new HashSet<ToolStripDropDown>();
-    public static void Apply(ToolStripDropDown m, bool light)
+    public static void Apply(ToolStripDropDown m, bool light, float S)
     {
-        m.Renderer = new MenuLook(light); m.Font = new Font("Segoe UI", 9f); m.Padding = new Padding(4); m.BackColor = ((MenuLook)m.Renderer).Bg;
+        m.Renderer = new MenuLook(light); m.Font = new Font("Segoe UI", 12.5f * S, GraphicsUnit.Pixel); m.Padding = new Padding(4); m.BackColor = ((MenuLook)m.Renderer).Bg;
         var mm = m as ToolStripDropDownMenu;
         if (done.Add(m)) m.HandleCreated += (s, e) => { int r = 2; try { DwmSetWindowAttribute(m.Handle, 33, ref r, 4); } catch { } };
         foreach (ToolStripItem i in m.Items)
         {
-            i.ForeColor = ((MenuLook)m.Renderer).Fg; if (!(i is ToolStripSeparator)) i.Padding = new Padding(2, 5, 2, 5);
-            var q = i as ToolStripMenuItem; if (q != null && q.HasDropDownItems) Apply(q.DropDown, light);
+            i.ForeColor = ((MenuLook)m.Renderer).Fg; if (!(i is ToolStripSeparator)) i.Padding = new Padding(2, (int)(4 * S), 2, (int)(4 * S));
+            var q = i as ToolStripMenuItem; if (q != null && q.HasDropDownItems) Apply(q.DropDown, light, S);
         }
     }
     protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) { using (var b = new SolidBrush(Bg)) e.Graphics.FillRectangle(b, e.AffectedBounds); }
@@ -1008,7 +1013,7 @@ class Study : Form
     static readonly System.Web.Script.Serialization.JavaScriptSerializer J = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
     public Study(App a)
     {
-        app = a; Text = "Слова"; AutoScaleMode = AutoScaleMode.None; float k = Math.Max(1, DeviceDpi / 96f); var wa = Screen.FromPoint(Cursor.Position).WorkingArea;
+        app = a; Text = "Слова"; AutoScaleMode = AutoScaleMode.None; float k = Mon.ScaleAtCursor(); var wa = Screen.FromPoint(Cursor.Position).WorkingArea;
         Size = new Size((int)Math.Min(1080 * k, wa.Width * 0.95), (int)Math.Min(780 * k, wa.Height * 0.95)); MinimumSize = new Size((int)(460 * k), (int)(480 * k));
         StartPosition = FormStartPosition.Manual; Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + (wa.Height - Height) / 2);
         BackColor = app.Light ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
@@ -1016,6 +1021,16 @@ class Study : Form
         FormClosing += (s, e) => { if (ready && !closing) { closing = true; e.Cancel = true; Hide(); Flush(); } };
     }
     bool closing;
+    // Перенос на экран с другим масштабом: берём размер, который предлагает Windows
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x2E0)
+        {
+            float k = (short)((long)m.WParam & 0xFFFF) / 96f; var q = ((Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT))).ToRect();
+            MinimumSize = new Size((int)(460 * k), (int)(480 * k)); Native.SetWindowPos(Handle, IntPtr.Zero, q.X, q.Y, q.Width, q.Height, 0x4 | 0x10); m.Result = IntPtr.Zero; return;
+        }
+        base.WndProc(ref m);
+    }
     // Перед закрытием забираем у страницы последние ответы
     async void Flush() { try { await web.CoreWebView2.ExecuteScriptAsync("st&&flush()"); await System.Threading.Tasks.Task.Delay(150); } catch (Exception) { } Close(); }
     protected override void OnHandleCreated(EventArgs e)
