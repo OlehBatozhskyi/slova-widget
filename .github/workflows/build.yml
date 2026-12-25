@@ -76,15 +76,21 @@ jobs:
           if ($LASTEXITCODE) { gh release create $env:GITHUB_REF_NAME Slova.exe --title "$env:GITHUB_REF_NAME" --generate-notes } else { gh release upload $env:GITHUB_REF_NAME Slova.exe --clobber }
           exit $LASTEXITCODE
       - name: Old version updates itself
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
-          $want = (Get-Item Slova.exe).VersionInfo.FileVersion
+          $env:GH_TOKEN = '${{ github.token }}'
+          $want = (gh release view --json tagName --jq .tagName).TrimStart('v') + '.0'
+          Get-Process Slova -ErrorAction SilentlyContinue | Format-Table Id, Path
           (Get-Content Slova.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("1.0.1.0")' | Set-Content Slova.cs -Encoding utf8
           ./build.ps1
           New-Item -ItemType Directory old | Out-Null; Move-Item Slova.exe old/Slova.exe
           "before: $((Get-Item old/Slova.exe).VersionInfo.FileVersion)"
           Start-Process (Resolve-Path old/Slova.exe); Start-Sleep 50
           $got = (Get-Item old/Slova.exe).VersionInfo.FileVersion; $run = @(Get-Process Slova -ErrorAction SilentlyContinue).Count
+          Get-Content "$env:APPDATA\SlovaWidget\update.log" -ErrorAction SilentlyContinue -Encoding utf8
           "after: $got, running: $run"
+          if ($got -ne $want) {
+            try { $q = Invoke-WebRequest https://api.github.com/repos/${{ github.repository }}/releases/latest -UseBasicParsing; "rate: left $($q.Headers['X-RateLimit-Remaining'])" } catch { "rate: $($_.Exception.Message)" }
+            Get-ChildItem old | Format-Table Name, Length
+          }
           if ($got -ne $want -or $run -ne 1) { exit 1 }

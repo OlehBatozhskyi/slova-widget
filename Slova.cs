@@ -667,7 +667,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
     {
         if (restart) return; updLoud |= loud; if (checking) return;
         checking = true; nextCheck = DateTime.UtcNow.AddHours(6);
-        ThreadPool.QueueUserWorkItem(_ => { try { upd = Updater.Fetch() ? 1 : 2; } catch (Exception e) { updErr = e.Message; upd = 3; } });
+        ThreadPool.QueueUserWorkItem(_ => { int u; try { u = Updater.Fetch() ? 1 : 2; } catch (Exception e) { updErr = e.Message; u = 3; } Updater.Log(u == 1 ? "новая версия скачана" : u == 2 ? "новой версии нет" : updErr); upd = u; });
     }
     void UpdateTick()
     {
@@ -1160,6 +1160,7 @@ static class Updater
         File.Move(exe, old);
         try { File.Move(fresh, exe); } catch { File.Move(old, exe); throw; }
     }
+    public static void Log(string t) { try { File.WriteAllText(Path.Combine(Store.Dir, "update.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  версия " + Current.ToString(3) + ": " + t + "\r\n"); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
     public static void Clean() { try { File.Delete(Exe + ".old"); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
 }
 
