@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -62,6 +62,7 @@ static class Native
     [DllImport("dwmapi.dll")] public static extern int DwmEnableBlurBehindWindow(IntPtr h, ref BLUR b);
     [DllImport("dwmapi.dll")] public static extern int DwmFlush();
     [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int l, int t, int r, int b);
+    [DllImport("user32.dll")] public static extern bool SetWindowDisplayAffinity(IntPtr h, uint a);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out PT p);
@@ -1198,7 +1199,7 @@ class Study : Form
         Size = new Size((int)Math.Min(900 * k, wa.Width * 0.95), (int)Math.Min(760 * k, wa.Height * 0.95)); MinimumSize = new Size((int)(460 * k), (int)(480 * k));
         StartPosition = FormStartPosition.Manual; Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + (wa.Height - Height) / 2);
         BackColor = app.Light ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
-        web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = BackColor; Controls.Add(web); Load += (s, e) => Start();
+        web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = BackColor; Controls.Add(web); Load += (s, e) => { Look(false); Start(); };
         FormClosing += (s, e) => { if (ready && !closing) { closing = true; e.Cancel = true; Hide(); Flush(); } };
     }
     bool closing;
@@ -1212,7 +1213,7 @@ class Study : Form
             if (Native.IsZoomed(Handle)) { uint d = Native.GetDpiForWindow(Handle); r.T += Native.GetSystemMetricsForDpi(33, d) + Native.GetSystemMetricsForDpi(92, d); }
             Marshal.StructureToPtr(r, m.LParam, false); m.Result = IntPtr.Zero; return;
         }
-        if (m.Msg == 0x5) { base.WndProc(ref m); Post(new Dictionary<string, object> { { "t", "win" }, { "max", Native.IsZoomed(Handle) } }); return; }
+        if (m.Msg == 0x5) { base.WndProc(ref m); Post(new Dictionary<string, object> { { "t", "win" }, { "max", Native.IsZoomed(Handle) } }); if (ready && shot != null) { Post(Place()); if (!Screen.FromRectangle(Bounds).Bounds.Equals(seen)) Look(true); } return; }
         if (m.Msg == 0x2E0)
         {
             float k = (short)((long)m.WParam & 0xFFFF) / 96f; var q = ((Native.RECT)Marshal.PtrToStructure(m.LParam, typeof(Native.RECT))).ToRect();
@@ -1243,23 +1244,44 @@ class Study : Form
     }
     void Post(object o) { if (ready && !IsDisposed) web.CoreWebView2.PostWebMessageAsJson(J.Serialize(o)); }
     public void Toast(string t) { Post(new Dictionary<string, object> { { "t", "toast" }, { "text", t } }); }
-    // Обои рабочего стола: их преломляет стекло
-    static string Wall()
+    // Стекло показывает то, что на самом деле лежит за окном: живые обои, другие программы.
+    // На время снимка окно прячется только от захвата экрана, на самом экране оно не мигает.
+    Rectangle seen; DateTime shotAt; bool shooting; string shot;
+    async void Look(bool hide)
     {
-        var list = new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"Microsoft\Windows\Themes\TranscodedWallpaper"), Registry.GetValue(@"HKEY_CURRENT_USER\Control Panel\Desktop", "WallPaper", "") as string };
-        foreach (var f in list) try
+        if (shooting || IsDisposed || WindowState == FormWindowState.Minimized) return; shooting = true; Bitmap b = null; var m = Screen.FromRectangle(Bounds).Bounds;
+        try
         {
-            if (string.IsNullOrEmpty(f) || !File.Exists(f)) continue;
-            using (var ms = new MemoryStream(File.ReadAllBytes(f))) using (var i = Image.FromStream(ms))
-            {
-                double k = Math.Min(1, 1800.0 / Math.Max(i.Width, i.Height));
-                using (var b = new Bitmap((int)(i.Width * k), (int)(i.Height * k))) using (var o = new MemoryStream())
-                { using (var g = Graphics.FromImage(b)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.DrawImage(i, 0, 0, b.Width, b.Height); } b.Save(o, System.Drawing.Imaging.ImageFormat.Jpeg); return "data:image/jpeg;base64," + Convert.ToBase64String(o.ToArray()); }
-            }
+            if (!hide || Native.SetWindowDisplayAffinity(Handle, 0x11))
+                try
+                {
+                    if (hide) { Native.DwmFlush(); Native.DwmFlush(); }
+                    b = new Bitmap(m.Width, m.Height, System.Drawing.Imaging.PixelFormat.Format32bppRgb); using (var g = Graphics.FromImage(b)) g.CopyFromScreen(m.Location, Point.Empty, m.Size);
+                }
+                finally { if (hide) Native.SetWindowDisplayAffinity(Handle, 0); }
         }
-        catch (Exception) { }
-        return "";
+        catch (Exception) { if (b != null) { b.Dispose(); b = null; } }
+        shotAt = DateTime.UtcNow;
+        if (b != null)
+        {
+            var src = await System.Threading.Tasks.Task.Run(() =>
+            {
+                double k = Math.Min(1, 1920.0 / b.Width);
+                using (b) using (var q = new Bitmap((int)(b.Width * k), (int)(b.Height * k), System.Drawing.Imaging.PixelFormat.Format24bppRgb)) using (var o = new MemoryStream())
+                { using (var g = Graphics.FromImage(q)) { g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.DrawImage(b, 0, 0, q.Width, q.Height); } q.Save(o, System.Drawing.Imaging.ImageFormat.Jpeg); return "data:image/jpeg;base64," + Convert.ToBase64String(o.ToArray()); }
+            });
+            seen = m; shot = src; SendLook();
+        }
+        shooting = false;
     }
+    Dictionary<string, object> Place()
+    {
+        var o = PointToScreen(Point.Empty); return new Dictionary<string, object> { { "t", "pos" }, { "x", o.X - seen.X }, { "y", o.Y - seen.Y }, { "w", seen.Width }, { "h", seen.Height }, { "cw", ClientSize.Width } };
+    }
+    void SendLook() { if (!ready || shot == null) return; var o = Place(); o["t"] = "wall"; o["src"] = shot; Post(o); }
+    protected override void OnActivated(EventArgs e) { base.OnActivated(e); if ((DateTime.UtcNow - shotAt).TotalSeconds > 1.5) Look(true); }
+    protected override void OnMove(EventArgs e) { base.OnMove(e); if (ready && shot != null && WindowState != FormWindowState.Minimized) Post(Place()); }
+    protected override void OnResizeEnd(EventArgs e) { base.OnResizeEnd(e); Look(true); }
     static string Accent(bool light)
     {
         // Акцентный цвет Windows, осветлённый или затемнённый под тему
@@ -1295,7 +1317,7 @@ class Study : Form
         Func<string, string> S = k => { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }; Func<string, bool> B = k => { object v; return m.TryGetValue(k, out v) && v is bool && (bool)v; };
         switch (S("cmd"))
         {
-            case "ready": ready = true; State(null); Post(new Dictionary<string, object> { { "t", "wall" }, { "src", Wall() } }); break;
+            case "ready": ready = true; State(null); SendLook(); break;
             case "min": WindowState = FormWindowState.Minimized; break;
             case "max": WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; break;
             case "close": BeginInvoke((Action)Close); break;
