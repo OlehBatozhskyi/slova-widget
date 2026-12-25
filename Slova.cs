@@ -1,0 +1,1137 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Automation;
+using System.Windows.Forms;
+using Microsoft.Win32;
+using Timer = System.Windows.Forms.Timer;
+
+[assembly: AssemblyTitle("Слова на панели задач")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
+
+static class Native
+{
+    [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; public Rectangle ToRect() { return Rectangle.FromLTRB(L, T, R, B); } }
+    [StructLayout(LayoutKind.Sequential)] public struct PT { public int X, Y; public PT(int x, int y) { X = x; Y = y; } }
+    [StructLayout(LayoutKind.Sequential, Pack = 1)] public struct BLEND { public byte Op, Flags, Alpha, Format; }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct MONITORINFOEX { public int cb; public RECT mon, work; public int flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dev; }
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct DISPLAY_DEVICE
+    {
+        public int cb;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string name;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string desc;
+        public int state;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string id;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string key;
+    }
+    public delegate bool MonProc(IntPtr mon, IntPtr dc, IntPtr rc, IntPtr data);
+    [DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, MonProc p, IntPtr data);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFOEX mi);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool EnumDisplayDevices(string dev, int i, ref DISPLAY_DEVICE dd, int flags);
+    [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr m, int type, out int x, out int y);
+    [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr c);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder sb, int n);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int ht, uint flags);
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+    [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
+    [DllImport("user32.dll")] public static extern bool GetCursorPos(out PT p);
+    [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int size);
+    [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr h, IntPtr dc);
+    [DllImport("gdi32.dll")] public static extern IntPtr CreateCompatibleDC(IntPtr dc);
+    [DllImport("gdi32.dll")] public static extern bool DeleteDC(IntPtr dc);
+    [DllImport("gdi32.dll")] public static extern IntPtr SelectObject(IntPtr dc, IntPtr o);
+    [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr o);
+    [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool UpdateLayeredWindow(IntPtr h, IntPtr dst, ref PT pos, ref PT size, IntPtr src, ref PT srcPos, int key, ref BLEND b, int flags);
+
+    public static string ClassOf(IntPtr h) { var sb = new StringBuilder(128); GetClassName(h, sb, 128); return sb.ToString(); }
+    public static bool Cloaked(IntPtr h) { try { int v; return DwmGetWindowAttribute(h, 14, out v, 4) == 0 && v != 0; } catch { return false; } }
+}
+
+class Card
+{
+    public string De = "", En = "", Ru = "", ExDe = "", ExEn = "";
+    public bool Own, Known, Active;
+    public int Shows;
+    public string Key { get { return (De + "|" + En + "|" + (De == "" && En == "" ? Ru : "")).ToLowerInvariant(); } }
+    static string C(string s) { return (s ?? "").Replace("|", "/").Replace("\r", " ").Replace("\n", " ").Trim(); }
+    public string ToLine() { return string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn)); }
+    public static Card Parse(string line)
+    {
+        line = line.Trim().TrimStart('\uFEFF');
+        if (line == "" || line[0] == '#') return null;
+        var p = line.Split('|').Select(x => x.Trim()).ToArray();
+        Func<int, string> g = i => i < p.Length ? p[i] : "";
+        var c = new Card { De = g(0), En = g(1), Ru = g(2), ExDe = g(3), ExEn = g(4) };
+        return c.De == "" && c.En == "" ? null : c;
+    }
+}
+
+static class Store
+{
+    public static string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SlovaWidget");
+    public static string BaseFile { get { return Path.Combine(Dir, "words.txt"); } }
+    public static string OwnFile { get { return Path.Combine(Dir, "my-words.txt"); } }
+    static string ProgFile { get { return Path.Combine(Dir, "progress.txt"); } }
+    static string SetFile { get { return Path.Combine(Dir, "settings.txt"); } }
+    public static string StudyFile { get { return Path.Combine(Dir, "study.json"); } }
+    static readonly UTF8Encoding Utf = new UTF8Encoding(true);
+
+    public static List<Card> Cards = new List<Card>();
+    static DateTime stampA, stampB;
+    static Dictionary<string, string> set = new Dictionary<string, string>();
+    static readonly Random rnd = new Random();
+    static readonly List<Card> hist = new List<Card>();
+    static int hi = -1;
+    static bool takeOwn = true;
+
+    public static string Get(string k, string d) { string v; return set.TryGetValue(k, out v) ? v : d; }
+    public static bool On(string k, bool d) { return Get(k, d ? "1" : "0") == "1"; }
+    public static void Set(string k, string v)
+    {
+        set[k] = v;
+        Safe(() => File.WriteAllLines(SetFile, set.Select(x => x.Key + "=" + x.Value).ToArray(), Utf));
+    }
+    static void Safe(Action a) { try { a(); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+
+    public static void Init()
+    {
+        Directory.CreateDirectory(Dir);
+        if (!File.Exists(OwnFile))
+            File.WriteAllText(OwnFile, "# Мои слова. Формат:  немецкий | английский | русский | пример на немецком | пример на английском\r\n# Лишнее можно не писать, например:  der Apfel | apple | яблоко\r\n", Utf);
+        Safe(() =>
+        {
+            if (File.Exists(SetFile))
+                foreach (var l in File.ReadAllLines(SetFile)) { int i = l.IndexOf('='); if (i > 0) set[l.Substring(0, i).TrimStart('\uFEFF')] = l.Substring(i + 1); }
+        });
+        SyncBase();
+        Reload();
+    }
+
+    // Готовый список приходит вместе с программой. Если его правили руками, при обновлении он остаётся как есть.
+    static void SyncBase()
+    {
+        string fresh;
+        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("words.txt"))
+        using (var r = new StreamReader(s, Encoding.UTF8)) fresh = r.ReadToEnd().Replace("\r", "").Replace("\n", "\r\n");
+        Safe(() =>
+        {
+            var cur = File.Exists(BaseFile) ? File.ReadAllText(BaseFile) : null; var h = Updater.Sha(Utf.GetBytes(fresh));
+            if (cur == null || (cur != fresh && Updater.Sha(Utf.GetBytes(cur)) == Get("baseHash", ""))) { File.WriteAllText(BaseFile, fresh, Utf); cur = fresh; }
+            if (cur == fresh && Get("baseHash", "") != h) Set("baseHash", h);
+        });
+    }
+
+    static DateTime Stamp(string f) { return File.Exists(f) ? File.GetLastWriteTimeUtc(f) : DateTime.MinValue; }
+    public static void ReloadIfChanged() { if (Stamp(BaseFile) != stampA || Stamp(OwnFile) != stampB) Reload(); }
+
+    static void Reload()
+    {
+        Safe(() =>
+        {
+            var a = Stamp(BaseFile); var b = Stamp(OwnFile);
+            var map = new Dictionary<string, Card>(); var list = new List<Card>();
+            foreach (var own in new[] { true, false })
+            {
+                var f = own ? OwnFile : BaseFile;
+                if (!File.Exists(f)) continue;
+                foreach (var l in File.ReadAllLines(f))
+                {
+                    var c = Card.Parse(l);
+                    if (c == null || map.ContainsKey(c.Key)) continue;
+                    c.Own = own; map[c.Key] = c; list.Add(c);
+                }
+            }
+            if (Cards.Count > 0) SaveProgress();
+            if (File.Exists(ProgFile))
+                foreach (var l in File.ReadAllLines(ProgFile))
+                {
+                    var p = l.TrimStart('\uFEFF').Split('\t'); Card c; int n;
+                    if (p.Length == 4 && map.TryGetValue(p[0], out c) && int.TryParse(p[1], out n)) { c.Shows = n; c.Known = p[2] == "1"; c.Active = p[3] == "1"; }
+                }
+            Cards = list; stampA = a; stampB = b; hist.Clear(); hi = -1;
+        });
+    }
+
+    public static void SaveProgress()
+    {
+        Safe(() => File.WriteAllLines(ProgFile, Cards.Where(c => c.Shows > 0 || c.Known || c.Active)
+            .Select(c => c.Key + "\t" + c.Shows + "\t" + (c.Known ? 1 : 0) + "\t" + (c.Active ? 1 : 0)).ToArray(), Utf));
+    }
+
+    static bool Usable(Card c) { var l = Get("lang", "both"); return l == "de" ? c.De != "" : l == "en" ? c.En != "" : true; }
+
+    // В работе держим 20 слов: так они успевают повториться. Знакомые уходят, на их место приходят новые.
+    public static Card Next()
+    {
+        ReloadIfChanged();
+        if (hi >= 0 && hi < hist.Count - 1) return hist[++hi];
+        var all = Cards.Where(Usable).ToList();
+        if (all.Count == 0) return new Card { De = "Список слов пуст", Ru = "добавь слова через значок в трее" };
+        foreach (var c in all) if (c.Active && c.Shows >= 40) { c.Known = true; c.Active = false; }
+        while (all.Count(c => c.Active && !c.Known) < 20)
+        {
+            var fresh = all.Where(c => !c.Active && !c.Known).ToList();
+            if (fresh.Count == 0) break;
+            var side = fresh.Where(c => c.Own == takeOwn).ToList(); takeOwn = !takeOwn;
+            if (side.Count == 0) side = fresh;
+            side[rnd.Next(side.Count)].Active = true;
+        }
+        var known = all.Where(c => c.Known).ToList();
+        var pool = all.Where(c => c.Active && !c.Known).ToList();
+        if (known.Count > 0 && (pool.Count == 0 || rnd.Next(100) < Math.Min(12, known.Count))) pool = known;
+        int skip = Math.Min(8, pool.Count - 1);
+        var recent = new HashSet<Card>(hist.Skip(Math.Max(0, hist.Count - skip)));
+        var cand = pool.Where(c => !recent.Contains(c)).ToList();
+        if (cand.Count == 0) cand = pool;
+        double sum = cand.Sum(c => 1.0 / (3 + c.Shows)), x = rnd.NextDouble() * sum;
+        var pick = cand[cand.Count - 1];
+        foreach (var c in cand) { x -= 1.0 / (3 + c.Shows); if (x <= 0) { pick = c; break; } }
+        pick.Shows++;
+        hist.Add(pick); if (hist.Count > 100) hist.RemoveAt(0);
+        hi = hist.Count - 1;
+        SaveProgress();
+        return pick;
+    }
+    public static Card Prev() { if (hi > 0) hi--; return hi >= 0 ? hist[hi] : Next(); }
+    public static void ToggleKnown(Card c) { c.Known = !c.Known; c.Active = !c.Known; if (!c.Known) c.Shows = Math.Min(c.Shows, 5); SaveProgress(); }
+    public static void ResetKnown() { foreach (var c in Cards) { c.Known = false; c.Active = false; c.Shows = 0; } SaveProgress(); }
+
+    public static string ReadStudy()
+    {
+        foreach (var f in new[] { StudyFile, StudyFile + ".bak" })
+            try { if (File.Exists(f)) { var t = File.ReadAllText(f); if (t.TrimEnd().EndsWith("}")) return t; } } catch (IOException) { }
+        return "{}";
+    }
+    public static void WriteStudy(string json)
+    {
+        var tmp = StudyFile + ".tmp"; File.WriteAllText(tmp, json, Utf);
+        if (File.Exists(StudyFile)) File.Replace(tmp, StudyFile, StudyFile + ".bak"); else File.Move(tmp, StudyFile);
+    }
+    public static Dictionary<string, string> Options { get { return set.Where(x => !x.Key.StartsWith("mon:") && x.Key != "baseHash").ToDictionary(x => x.Key, x => x.Value); } }
+    // Изменить или удалить (now = null) карточку в том файле, где она лежит
+    public static bool Replace(string oldKey, Card now)
+    {
+        ReloadIfChanged();
+        if (now != null && now.Key != oldKey && Cards.Any(c => c.Key == now.Key)) return false;
+        var was = Cards.FirstOrDefault(c => c.Key == oldKey); if (was == null) return false;
+        foreach (var f in new[] { OwnFile, BaseFile })
+        {
+            var a = File.ReadAllLines(f).ToList(); bool hit = false;
+            for (int i = a.Count - 1; i >= 0; i--) { var c = Card.Parse(a[i]); if (c == null || c.Key != oldKey) continue; hit = true; if (now == null) a.RemoveAt(i); else a[i] = now.ToLine(); }
+            if (hit) File.WriteAllText(f, string.Join("\r\n", a.ToArray()) + "\r\n", Utf);
+        }
+        int n = was.Shows; bool k = was.Known, ac = was.Active; Reload();
+        if (now != null) { var c = Cards.FirstOrDefault(x => x.Key == now.Key); if (c != null) { c.Shows = n; c.Known = k; c.Active = ac; SaveProgress(); } }
+        return true;
+    }
+
+    public static int AddOwn(IEnumerable<Card> cs)
+    {
+        ReloadIfChanged();
+        var have = new HashSet<string>(Cards.Select(c => c.Key));
+        var add = cs.Where(c => (c.De != "" || c.En != "") && have.Add(c.Key)).ToList();
+        if (add.Count > 0)
+        {
+            var old = File.Exists(OwnFile) ? File.ReadAllText(OwnFile) : "";
+            File.WriteAllText(OwnFile, old + (old == "" || old.EndsWith("\n") ? "" : "\r\n") + string.Join("\r\n", add.Select(c => c.ToLine()).ToArray()) + "\r\n", Utf);
+            Reload();
+        }
+        return add.Count;
+    }
+}
+
+// Окно с прозрачностью по пикселям, которое не забирает фокус.
+class Layered : Form
+{
+    public Action<MouseEventArgs> Clicked; public Action<int> Wheel;
+    Bitmap bmp; public Rectangle Box; public bool Shown_;
+    public Layered() { FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; Text = "SlovaWidget"; }
+    protected override bool ShowWithoutActivation { get { return true; } }
+    protected override CreateParams CreateParams
+    { get { var p = base.CreateParams; p.Style = unchecked((int)0x80000000); p.ExStyle = 0x80000 | 0x80 | 0x08000000 | 0x8; return p; } }
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x21) { m.Result = (IntPtr)3; return; }
+        if (m.Msg == 0x20A) { if (Wheel != null) Wheel((short)((long)m.WParam >> 16)); return; }
+        base.WndProc(ref m);
+    }
+    protected override void OnMouseUp(MouseEventArgs e) { if (Clicked != null) Clicked(e); }
+    public void Put(Bitmap b, int x, int y, byte alpha)
+    {
+        if (bmp != null && bmp != b) bmp.Dispose();
+        bmp = b; Box = new Rectangle(x, y, b.Width, b.Height);
+#if TEST
+        if (Tests.Draw) return;
+#endif
+        Push(alpha);
+        if (!Shown_) { Native.ShowWindow(Handle, 8); Shown_ = true; Raise(); }
+    }
+    public void Push(byte alpha)
+    {
+        if (bmp == null) return;
+        IntPtr sdc = Native.GetDC(IntPtr.Zero), mdc = Native.CreateCompatibleDC(sdc), hb = bmp.GetHbitmap(Color.FromArgb(0)), old = Native.SelectObject(mdc, hb);
+        var pos = new Native.PT(Box.X, Box.Y); var size = new Native.PT(Box.Width, Box.Height); var zero = new Native.PT(0, 0);
+        var bl = new Native.BLEND { Alpha = alpha, Format = 1 };
+        Native.UpdateLayeredWindow(Handle, sdc, ref pos, ref size, mdc, ref zero, 0, ref bl, 2);
+        Native.SelectObject(mdc, old); Native.DeleteObject(hb); Native.DeleteDC(mdc); Native.ReleaseDC(IntPtr.Zero, sdc);
+    }
+    public void Raise() { Native.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x200); }
+    public void Vanish() { if (Shown_) { Native.ShowWindow(Handle, 0); Shown_ = false; } }
+}
+
+struct Seg { public string T; public Color C; public bool B; public Seg(string t, Color c, bool b) { T = t; C = c; B = b; } }
+
+static class Paint_
+{
+    static readonly StringFormat SF = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap };
+    static readonly Bitmap probe = new Bitmap(1, 1);
+    static readonly Graphics PG = Graphics.FromImage(probe);
+    static readonly string Reg = Have("Segoe UI Variable Text", "Segoe UI"), Semi = Have("Segoe UI Variable Text Semibold", "Segoe UI Semibold");
+    static string Have(string a, string b) { try { using (new FontFamily(a)) return a; } catch (ArgumentException) { return b; } }
+    static Font F(float px, bool b) { return new Font(b ? Semi : Reg, px, FontStyle.Regular, GraphicsUnit.Pixel); }
+    public static float Width(string s, float px, bool b) { using (var f = F(px, b)) return PG.MeasureString(s, f, 100000, SF).Width; }
+    public static float Width(List<Seg> l, float px) { return l.Sum(s => Width(s.T, px, s.B)); }
+    public static void Draw(Graphics g, List<Seg> l, float x, float y, float px)
+    {
+        foreach (var s in l) using (var f = F(px, s.B)) using (var br = new SolidBrush(s.C)) { g.DrawString(s.T, f, br, x, y, SF); x += Width(s.T, px, s.B); }
+    }
+    public static List<Seg> Fit(List<Seg> l, float px, float max)
+    {
+        if (Width(l, px) <= max) return l;
+        var o = new List<Seg>(); float used = 0;
+        foreach (var s in l)
+        {
+            float w = Width(s.T, px, s.B);
+            if (used + w + Width("…", px, s.B) <= max) { o.Add(s); used += w; continue; }
+            var t = s.T; while (t.Length > 0 && used + Width(t + "…", px, s.B) > max) t = t.Substring(0, t.Length - 1);
+            o.Add(new Seg(t.TrimEnd() + "…", s.C, s.B)); break;
+        }
+        return o;
+    }
+    public static List<string> Wrap(string s, float px, bool b, float max)
+    {
+        var r = new List<string>(); var cur = "";
+        foreach (var w in s.Split(' ')) { var t = cur == "" ? w : cur + " " + w; if (cur != "" && Width(t, px, b) > max) { r.Add(cur); cur = w; } else cur = t; }
+        if (cur != "") r.Add(cur); return r;
+    }
+    public static Graphics On(Bitmap b)
+    { var g = Graphics.FromImage(b); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; return g; }
+    public static GraphicsPath Round(RectangleF r, float d)
+    { var p = new GraphicsPath(); p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p; }
+}
+
+class Mon
+{
+    public string Id, Dev; public Rectangle R; public bool Primary; public float S;
+    public IntPtr Bar; public Rectangle BarR;
+    public static List<Mon> All()
+    {
+        var l = new List<Mon>();
+        Native.EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, (h, dc, rc, d) =>
+        {
+            var mi = new Native.MONITORINFOEX(); mi.cb = Marshal.SizeOf(mi);
+            if (!Native.GetMonitorInfo(h, ref mi)) return true;
+            int dx = 96, dy; try { if (Native.GetDpiForMonitor(h, 0, out dx, out dy) != 0) dx = 96; } catch { dx = 96; }
+            var dd = new Native.DISPLAY_DEVICE(); dd.cb = Marshal.SizeOf(dd);
+            string id = Native.EnumDisplayDevices(mi.dev, 0, ref dd, 1) && !string.IsNullOrEmpty(dd.id) ? dd.id : mi.dev;
+            l.Add(new Mon { Id = id.Replace("=", ""), Dev = mi.dev, R = mi.mon.ToRect(), Primary = (mi.flags & 1) != 0, S = dx / 96f });
+            return true;
+        }, IntPtr.Zero);
+        foreach (var cls in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" })
+        {
+            IntPtr h = IntPtr.Zero;
+            while ((h = Native.FindWindowEx(IntPtr.Zero, h, cls, null)) != IntPtr.Zero)
+            {
+                Native.RECT r; if (!Native.GetWindowRect(h, out r)) continue;
+                var b = r.ToRect(); var mid = new Point(b.X + b.Width / 2, b.Y + b.Height / 2);
+                // Спрятанная панель уезжает за край, поэтому ищем монитор по середине и с запасом
+                var m = l.FirstOrDefault(q => mid.X >= q.R.X && mid.X < q.R.Right && mid.Y >= q.R.Y - b.Height && mid.Y < q.R.Bottom + b.Height && q.Bar == IntPtr.Zero);
+                if (m != null) { m.Bar = h; m.BarR = b; }
+            }
+        }
+        return l;
+    }
+    // Есть ли над панелью окно на весь экран (игра, видео)
+    public bool Covered()
+    {
+        if (Bar == IntPtr.Zero) { var f = Native.GetForegroundWindow(); return f != IntPtr.Zero && Covers(f); }
+        int n = 0;
+        for (var h = Native.GetWindow(Bar, 3); h != IntPtr.Zero && n++ < 1000; h = Native.GetWindow(h, 3)) if (Covers(h)) return true;
+        return false;
+    }
+    bool Covers(IntPtr h)
+    {
+        if (!Native.IsWindowVisible(h) || Native.IsIconic(h)) return false;
+        Native.RECT r; if (!Native.GetWindowRect(h, out r)) return false;
+        if (r.L > R.Left || r.T > R.Top || r.R < R.Right || r.B < R.Bottom) return false;
+        if ((Native.GetWindowLong(h, -20) & (0x20 | 0x80 | 0x08000000)) != 0) return false; // оверлеи вроде NVIDIA
+        var c = Native.ClassOf(h);
+        if (c == "Progman" || c == "WorkerW" || c == "#32769") return false;
+        return !Native.Cloaked(h);
+    }
+}
+
+// Свободное место на панели: самый широкий промежуток правее кнопки «Пуск».
+static class Gaps
+{
+    static readonly Dictionary<IntPtr, Rectangle> found = new Dictionary<IntPtr, Rectangle>();
+    static volatile IntPtr[] want = new IntPtr[0];
+    public static void Start()
+    {
+        var t = new Thread(() => { while (true) { foreach (var h in want) { Rectangle r; try { r = Measure(h); } catch (Exception) { r = Rectangle.Empty; } lock (found) { if (r.IsEmpty) found.Remove(h); else found[h] = r; } } Thread.Sleep(2500); } });
+        t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start();
+    }
+    public static void Watch(IntPtr[] hs) { want = hs; }
+    static Rectangle Measure(IntPtr h)
+    {
+        Native.RECT nr; if (!Native.GetWindowRect(h, out nr)) return Rectangle.Empty;
+        var bar = nr.ToRect();
+        var cr = new CacheRequest(); cr.Add(AutomationElement.BoundingRectangleProperty); cr.Add(AutomationElement.AutomationIdProperty);
+        AutomationElementCollection els;
+        using (cr.Activate())
+            els = AutomationElement.FromHandle(h).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button));
+        var iv = new List<int[]>(); int start = int.MinValue;
+        foreach (AutomationElement e in els)
+        {
+            var b = e.Cached.BoundingRectangle;
+            if (b.IsEmpty || b.Width < 1 || b.Width > bar.Width / 2 || b.Bottom <= bar.Top || b.Top >= bar.Bottom) continue;
+            iv.Add(new[] { (int)b.Left, (int)b.Right });
+            if (e.Cached.AutomationId == "StartButton") start = (int)b.Right;
+        }
+        return Pick(bar, iv, start);
+    }
+    public static Rectangle Pick(Rectangle bar, List<int[]> iv, int start)
+    {
+        if (start == int.MinValue || iv.Count < 2) return Rectangle.Empty;
+        int cur = start, bl = 0, bw = 0;
+        foreach (var i in iv.OrderBy(q => q[0])) { if (i[0] > cur && i[0] - cur > bw) { bl = cur; bw = i[0] - cur; } cur = Math.Max(cur, i[1]); }
+        if (bar.Right - cur > bw) { bl = cur; bw = bar.Right - cur; }
+        return new Rectangle(bl, bar.Top, bw, bar.Height);
+    }
+    public static Rectangle For(Mon m)
+    {
+        lock (found) { Rectangle r; if (found.TryGetValue(m.Bar, out r)) return r; }
+        // Запасной вариант, если панель не отдала расположение кнопок
+        int right = m.BarR.Right - (int)(160 * m.S);
+        var tray = Native.FindWindowEx(m.Bar, IntPtr.Zero, "TrayNotifyWnd", null); Native.RECT t;
+        if (tray != IntPtr.Zero && Native.GetWindowRect(tray, out t) && t.R > t.L && t.L > m.BarR.X + m.BarR.Width / 2) right = Math.Min(right, t.L);
+        int w = (int)Math.Min(560 * m.S, m.BarR.Width * 0.25);
+        return new Rectangle(right - w, m.BarR.Y, w, m.BarR.Height);
+    }
+}
+
+class View
+{
+    public Mon M; public Layered Bar = new Layered(), Tip = new Layered();
+    public string Sig = "", Key = "", GapKey = ""; public int Fade = 255; public double Off = new Random().NextDouble(); public int Dy;
+}
+
+class App : ApplicationContext
+{
+    readonly Dictionary<string, View> views = new Dictionary<string, View>();
+    readonly NotifyIcon tray = new NotifyIcon(); readonly Timer timer = new Timer { Interval = 60 };
+    readonly Random rnd = new Random();
+    Card card; bool exEn, light; string note = ""; View hover; int tick, hoverTicks;
+    DateTime due, nextCheck = DateTime.UtcNow.AddSeconds(20); bool modal, checking, restart; public bool Relaunch;
+    volatile int upd; volatile string updErr; bool updLoud; // 1 новая версия на месте, 2 обновлений нет, 3 ошибка
+
+    public App()
+    {
+        Store.Init(); Gaps.Start();
+        tray.Icon = MakeIcon(); tray.Text = "Слова на панели задач"; tray.Visible = true;
+        tray.ContextMenuStrip = new ContextMenuStrip(); tray.ContextMenuStrip.Opening += (s, e) => { BuildMenu(); e.Cancel = false; };
+        tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) OpenStudy(); };
+        BuildMenu(); Updater.Clean();
+        if (Autostart) Autostart = true; // путь мог поменяться
+        Go(true);
+        timer.Tick += (s, e) => Tick(); timer.Start();
+if (!Store.On("greeted2", false)) { Store.Set("greeted2", "1"); wantOpen = true; }
+    }
+
+    Study study; volatile bool wantOpen;
+    public bool Light { get { return light; } }
+    public void AskOpen() { wantOpen = true; }
+    void OpenStudy()
+    {
+        if (study == null || study.IsDisposed) { study = new Study(this); study.Icon = MakeIcon(true); study.FormClosed += (s, e) => study = null; study.Show(); }
+        if (study.WindowState == FormWindowState.Minimized) study.WindowState = FormWindowState.Normal;
+        study.Activate(); Native.SetForegroundWindow(study.Handle);
+    }
+    public void Notice(string t) { if (study != null) study.Toast(t); else tray.ShowBalloonTip(5000, "Слова", t, ToolTipIcon.None); }
+    public void SetOpt(string key, string val)
+    {
+        if (key == "autostart") { Autostart = val == "1"; return; }
+        if (!Regex.IsMatch(key, "^(style|mode|lang|interval|example|drift|autoupdate|mon:.+)$")) return;
+        Store.Set(key, val.Replace("\n", "").Replace("\r", "")); if (key == "lang") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo();
+    }
+    public object[] Monitors() { int n = 1; return Mon.All().Select(m => (object)new Dictionary<string, object> { { "id", m.Id }, { "name", "Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : "") }, { "on", Store.On("mon:" + m.Id, true) } }).ToArray(); }
+    public bool AutoRun { get { return Autostart; } }
+    public void Refresh_() { Go(true); }
+
+    static Icon MakeIcon(bool big = false) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico")) return new Icon(s, big ? new Size(48, 48) : SystemInformation.SmallIconSize); }
+
+    int Interval { get { int n; return int.TryParse(Store.Get("interval", "60"), out n) && n >= 5 ? n : 60; } }
+    bool Both { get { return Store.Get("lang", "both") == "both"; } }
+
+    void Go(bool fwd)
+    {
+        var c = fwd ? Store.Next() : Store.Prev(); card = c; exEn = Store.Get("lang", "both") == "en" || (Both && rnd.Next(2) == 0);
+        due = DateTime.UtcNow.AddSeconds(Interval);
+        foreach (var v in views.Values) { v.Sig = ""; v.Fade = 60; if (hover == null) { v.Off = rnd.NextDouble(); v.Dy = rnd.Next(-2, 3); } }
+        if (hover != null) hoverTicks = 100;
+        Layout_();
+    }
+
+    public void CheckUpdate(bool loud)
+    {
+        if (restart) return; updLoud |= loud; if (checking) return;
+        checking = true; nextCheck = DateTime.UtcNow.AddHours(6);
+        ThreadPool.QueueUserWorkItem(_ => { try { upd = Updater.Fetch() ? 1 : 2; } catch (Exception e) { updErr = e.Message; upd = 3; } });
+    }
+    void UpdateTick()
+    {
+        if (upd != 0)
+        {
+            int u = upd; upd = 0; checking = false;
+            if (u == 1) { restart = true; if (study != null) Notice("Обновление готово. Оно включится, когда закроешь это окно."); }
+            else if (updLoud) Notice(u == 2 ? "У тебя последняя версия." : "Не удалось обновиться: " + updErr);
+            updLoud = false;
+        }
+        if (wantOpen) { wantOpen = false; OpenStudy(); }
+        if (restart && !modal && hover == null && study == null) { Relaunch = true; Quit(); return; }
+        if (!restart && DateTime.UtcNow >= nextCheck) { nextCheck = DateTime.UtcNow.AddHours(6); if (Store.On("autoupdate", true)) CheckUpdate(false); }
+    }
+    void Quit() { if (study != null) study.Close(); timer.Stop(); tray.Visible = false; ExitThread(); }
+
+    void Tick()
+    {
+        tick++; UpdateTick(); if (Relaunch) return;
+        foreach (var v in views.Values) if (v.Fade < 255 && v.Bar.Shown_) { v.Fade = Math.Min(255, v.Fade + 40); v.Bar.Push((byte)v.Fade); }
+        if (hover == null && !modal && DateTime.UtcNow >= due) { note = ""; Go(true); }
+        if (tick % 5 == 0) Layout_();
+        foreach (var v in views.Values) if (v.Bar.Shown_ && v.M.Bar != IntPtr.Zero && Under(v.Bar.Handle, v.M.Bar)) v.Bar.Raise();
+        Native.PT p; Native.GetCursorPos(out p);
+        var h = views.Values.FirstOrDefault(v => v.Bar.Shown_ && v.Bar.Box.Contains(p.X, p.Y));
+        if (h != hover) { if (hover != null) { hover.Tip.Vanish(); hover.Tip.Tag = null; note = ""; if (due < DateTime.UtcNow.AddSeconds(5)) due = DateTime.UtcNow.AddSeconds(5); } if (hover != null) hover.Sig = ""; hover = h; hoverTicks = 0; if (hover != null) hover.Sig = ""; Layout_(); }
+        if (hover != null && ++hoverTicks > 3) ShowTip(hover);
+    }
+
+    static bool Under(IntPtr me, IntPtr bar)
+    { int n = 0; for (var h = Native.GetWindow(me, 3); h != IntPtr.Zero && n++ < 1000; h = Native.GetWindow(h, 3)) if (h == bar) return true; return false; }
+
+    Color Text(int a) { return light ? Color.FromArgb(a, 25, 25, 25) : Color.FromArgb(a, 255, 255, 255); }
+    // Оттенки текста Windows 11: основной, вторичный, третичный, и линия-разделитель
+    Color C1 { get { return light ? Color.FromArgb(228, 0, 0, 0) : Color.FromArgb(235, 255, 255, 255); } }
+    Color C2 { get { return light ? Color.FromArgb(158, 0, 0, 0) : Color.FromArgb(185, 255, 255, 255); } }
+    Color C3 { get { return light ? Color.FromArgb(120, 0, 0, 0) : Color.FromArgb(135, 255, 255, 255); } }
+    Color Rule { get { return Text(light ? 70 : 110); } }
+
+    void Layout_()
+    {
+        if (card == null) return;
+        if (tick % 50 == 0) try { light = Convert.ToInt32(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) ?? 0) == 1; } catch { light = false; }
+        var mons = Mon.All();
+        foreach (var id in views.Keys.Where(k => mons.All(m => m.Id != k)).ToList())
+        { var v = views[id]; if (hover == v) hover = null; v.Bar.Vanish(); v.Tip.Vanish(); v.Bar.Dispose(); v.Tip.Dispose(); views.Remove(id); }
+        Gaps.Watch(mons.Where(m => m.Bar != IntPtr.Zero && Store.On("mon:" + m.Id, true)).Select(m => m.Bar).ToArray());
+        foreach (var m in mons)
+        {
+            View v;
+            if (!views.TryGetValue(m.Id, out v))
+            {
+                v = views[m.Id] = new View();
+                v.Bar.Clicked = e => { if (e.Button == MouseButtons.Left) { note = ""; Go(true); } else if (e.Button == MouseButtons.Right) Known(); else if (e.Button == MouseButtons.Middle) OpenStudy(); };
+                v.Bar.Wheel = d => { note = ""; Go(d < 0); };
+            }
+            v.M = m;
+            bool gone = !Store.On("mon:" + m.Id, true) || m.Covered();
+            Rectangle gap; bool own = m.Bar == IntPtr.Zero;
+            if (own) { int w = (int)Math.Min(560 * m.S, m.R.Width * 0.4), ht = (int)(48 * m.S); gap = new Rectangle(m.R.Right - w - (int)(16 * m.S), m.R.Bottom - ht - (int)(8 * m.S), w, ht); }
+            else
+            {
+                var vis = Rectangle.Intersect(m.BarR, m.R);
+                if (vis.Height < m.BarR.Height / 2) gone = true; // панель спряталась
+                gap = Gaps.For(m);
+            }
+            if (gap.Width < 130 * m.S) gone = true;
+            if (gone) { v.Bar.Vanish(); v.Tip.Vanish(); v.Sig = ""; if (hover == v) hover = null; continue; }
+            var sig = gap + "|" + light + "|" + m.S;
+            if (sig == v.Sig || (hover == v && v.Sig != "")) continue;
+            v.Sig = sig; Render(v, gap, own);
+        }
+    }
+
+    class Block { public List<Seg> A, B; public float PA, PB, W; }
+    static Block Blk(string a, Color ca, float pa, bool bold, string b, Color cb, float pb, float cap)
+    {
+        var k = new Block { PA = pa, PB = pb, A = new List<Seg> { new Seg(a, ca, bold) } }; k.W = Paint_.Width(k.A, pa);
+        if (!string.IsNullOrEmpty(b)) { k.B = Paint_.Fit(new List<Seg> { new Seg(b, cb, false) }, pb, Math.Max(k.W, cap)); k.W = Math.Max(k.W, Paint_.Width(k.B, pb)); }
+        return k;
+    }
+
+    // Виды: words = слова в ряд, two = слово и строка под ним, full = под каждым словом свой пример
+    List<Block> Compose(string style, string de, string en, string ru, float S)
+    {
+        float big = 14.5f * S, small = 12 * S; var l = new List<Block>(); bool ex = style != "words" && Store.On("example", true);
+        if (style == "two" && de != "" && en != "")
+        {
+            l.Add(Blk(de, C1, big, true, ru != "" ? ru : ex ? card.ExDe : "", C2, small, 230 * S));
+            l.Add(Blk(en, C1, big, true, ex ? card.ExEn : "", C2, small, 230 * S)); return l;
+        }
+        if (de != "") l.Add(Blk(de, C1, big, true, ex ? card.ExDe : "", C2, small, 230 * S));
+        if (en != "") l.Add(Blk(en, C1, big, true, ex ? card.ExEn : "", C2, small, 230 * S));
+        if (ru != "") l.Add(Blk(ru, C2, 14 * S, false, "", C2, small, 0));
+        return l;
+    }
+
+    void Render(View v, Rectangle gap, bool own)
+    {
+        float S = v.M.S, pad = 12 * S, sep = 12 * S, max = gap.Width - 2 * pad - 8 * S;
+        string lang = Store.Get("lang", "both"), de = lang == "en" ? "" : card.De, en = lang == "de" ? "" : card.En, ru = Store.Get("mode", "now") == "hover" ? "" : card.Ru;
+        if (de == "" && en == "") { de = card.De; en = card.En; }
+        List<Block> bl = null; Func<List<Block>, float> width = q => q.Sum(k => k.W) + (q.Count - 1) * (2 * sep + S);
+        var order = new[] { "full", "two", "words" }; int from = Array.IndexOf(order, Store.Get("style", DefStyle));
+        for (int i = Math.Max(0, from); i < 3 && bl == null; i++) { var q = Compose(order[i], de, en, ru, S); if (width(q) <= max) bl = q; }
+        if (bl == null)
+        {   // тесно: слово сверху, остальное под ним
+            bool two = de != "" && en != ""; var low = new List<Seg>();
+            if (two) low.Add(new Seg(en, C1, true)); if (ru != "") { if (two) low.Add(new Seg("  |  ", Rule, false)); low.Add(new Seg(ru, C2, false)); }
+            var k = new Block { PA = 14.5f * S, PB = 12.5f * S }; k.A = Paint_.Fit(new List<Seg> { new Seg(de != "" ? de : en, C1, true) }, k.PA, max); k.W = Paint_.Width(k.A, k.PA);
+            if (low.Count > 0) { k.B = Paint_.Fit(low, k.PB, max); k.W = Math.Max(k.W, Paint_.Width(k.B, k.PB)); }
+            bl = new List<Block> { k };
+        }
+        int W = (int)Math.Ceiling(width(bl) + 2 * pad), H = gap.Height;
+        var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Paint_.On(bmp))
+        {
+            if (!own) g.Clear(Color.FromArgb(1, 0, 0, 0)); // почти невидимый фон, чтобы ловить мышь
+            float m = own ? 0.5f : 4 * S;
+            if (own || hover == v) using (var p = Paint_.Round(new RectangleF(0.5f, m, W - 2, H - 2 * m - 1), 8 * S))
+                using (var br = new SolidBrush(own ? (light ? Color.FromArgb(240, 243, 243, 243) : Color.FromArgb(240, 32, 32, 32)) : light ? Color.FromArgb(150, 255, 255, 255) : Color.FromArgb(18, 255, 255, 255)))
+                using (var pen = new Pen(Text(light ? 18 : 20))) { g.FillPath(br, p); g.DrawPath(pen, p); }
+            float dy = Store.On("drift", true) && !own ? v.Dy * S * 0.7f : 0, x0 = pad;
+            for (int i = 0; i < bl.Count; i++)
+            {
+                var k = bl[i];
+                if (i > 0)
+                {
+                    float hh = (bl.Any(q => q.B != null) ? 28 : 18) * S; int lx = (int)(x0 + sep), lw = Math.Max(1, (int)Math.Round(S));
+                    using (var br = new SolidBrush(Rule)) g.FillRectangle(br, lx, (int)((H - hh) / 2 + dy), lw, (int)hh); x0 += 2 * sep + S;
+                }
+                float la = k.PA * 1.36f, lb = k.PB * 1.34f, y = (H - la - (k.B == null ? 0 : lb)) / 2 + dy;
+                Paint_.Draw(g, k.A, x0, y, k.PA); if (k.B != null) Paint_.Draw(g, k.B, x0, y + la, k.PB); x0 += k.W;
+            }
+        }
+        int slack = Math.Max(0, gap.Width - (int)(8 * S) - W);
+        int x = own ? gap.Right - W - (Store.On("drift", true) ? (int)(v.Off * 30 * S) : 0) : gap.X + (int)(4 * S) + (Store.On("drift", true) ? (int)(slack * v.Off) : slack / 2);
+        var gk = gap.ToString(); bool same = v.Key == card.Key && v.GapKey == gk && v.Bar.Shown_;
+        if (same) x = v.Bar.Box.X + (v.Bar.Box.Width - W) / 2; // та же карточка: надпись не прыгает
+        else if (hover == v && v.Bar.Shown_)
+        { // пока листаешь мышью, надпись остаётся под курсором
+            Native.PT p; Native.GetCursorPos(out p); x = v.Bar.Box.X; if (p.X < x + 4 || p.X > x + W - 4) x = p.X - W / 2;
+        }
+        if (!own) x = Math.Max(gap.X, Math.Min(x, gap.Right - W));
+        v.Key = card.Key; v.GapKey = gk;
+        v.Bar.Put(bmp, x, gap.Y, (byte)v.Fade);
+    }
+    public const string DefStyle = "two";
+
+    void Known()
+    {
+        var c = card; Store.ToggleKnown(c); var n = c.De != "" ? c.De : c.En;
+        if (c.Known) { Go(true); note = n + ": знаю, буду показывать редко"; } else { note = n + ": снова учим"; if (hover != null) hover.Tip.Tag = null; }
+    }
+
+    // Карточка в стиле всплывающих панелей Windows 11: слева немецкий, справа английский, между ними линия
+    void ShowTip(View v)
+    {
+        var sig = card.Key + note + light + card.Known; if (v.Tip.Shown_ && (string)v.Tip.Tag == sig) return; v.Tip.Tag = sig;
+        float S = v.M.S, pad = 16 * S, sh = 12 * S, colMax = 230 * S, gapc = 16 * S;
+        Func<string, string, string, List<Tuple<string, float, bool, Color, float>>> col = (cap, w, ex) =>
+        {
+            var o = new List<Tuple<string, float, bool, Color, float>>(); if (w == "") return o;
+            o.Add(Tuple.Create(cap, 12 * S, false, C3, 0f));
+            Action<string, float, bool, Color, float> add = (t, px, b, c, tp) => { if (t == "") return; bool f = true; foreach (var q in Paint_.Wrap(t, px * S, b, colMax)) { o.Add(Tuple.Create(q, px * S, b, c, f ? tp * S : 0f)); f = false; } };
+            add(w, 20, true, C1, 2); add(ex, 13, false, C2, 6); return o;
+        };
+        var cols = new[] { col("Немецкий", card.De, card.ExDe), col("Английский", card.En, card.ExEn) }.Where(q => q.Count > 0).ToList();
+        var cw = cols.Select(q => q.Max(r => Paint_.Width(r.Item1, r.Item2, r.Item3))).ToList();
+        Func<List<Tuple<string, float, bool, Color, float>>, float> ht = q => q.Sum(r => r.Item2 * 1.36f + r.Item5);
+        string[] hint = note != "" ? new[] { note } : new[] { card.Known ? "Уже знаю. Правая кнопка: снова учить" : "Клик: дальше     Правая: знаю     Колёсико: открыть окно" };
+        float inner = Math.Max(cw.Sum() + (cols.Count - 1) * (2 * gapc + S), Paint_.Width(hint[0], 12 * S, false));
+        inner = Math.Max(inner, Math.Min(Paint_.Width(card.Ru, 16 * S, true), 320 * S));
+        var ru = Paint_.Wrap(card.Ru, 16 * S, true, inner + 1); float top = cols.Count == 0 ? 0 : cols.Max(ht), foot = 36 * S;
+        float ruH = card.Ru == "" ? 0 : 12 * S + S + 10 * S + ru.Count * 16 * S * 1.36f;
+        int cW = (int)(inner + 2 * pad) + 1, cH = (int)(pad + top + ruH + 14 * S + foot), W = cW + (int)(2 * sh), H = cH + (int)(2 * sh);
+        var bmp = new Bitmap(W, H, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        using (var g = Paint_.On(bmp))
+        {
+            for (int i = 10; i > 0; i--) using (var p = Paint_.Round(new RectangleF(sh - i * S, sh - i * S + 3 * S, cW + 2 * i * S - 1, cH + 2 * i * S - 3 * S), (16 + 2 * i) * S)) using (var br = new SolidBrush(Color.FromArgb(light ? 3 : 7, 0, 0, 0))) g.FillPath(br, p);
+            using (var p = Paint_.Round(new RectangleF(sh + 0.5f, sh + 0.5f, cW - 1, cH - 1), 16 * S))
+            {
+                using (var br = new SolidBrush(light ? Color.FromArgb(255, 249, 249, 249) : Color.FromArgb(255, 44, 44, 44))) g.FillPath(br, p);
+                g.SetClip(p); using (var br = new SolidBrush(light ? Color.FromArgb(255, 238, 238, 238) : Color.FromArgb(255, 32, 32, 32))) g.FillRectangle(br, sh, sh + cH - foot, cW, foot + 1); g.ResetClip();
+                using (var pen = new Pen(Text(light ? 28 : 34))) g.DrawPath(pen, p);
+            }
+            float x0 = sh + pad, y0 = sh + pad;
+            for (int i = 0; i < cols.Count; i++)
+            {
+                if (i > 0) { using (var br = new SolidBrush(Rule)) g.FillRectangle(br, (int)(x0 + gapc), (int)(y0 + 3 * S), Math.Max(1, (int)Math.Round(S)), (int)(top - 4 * S)); x0 += 2 * gapc + S; }
+                float y = y0; foreach (var r in cols[i]) { y += r.Item5; Paint_.Draw(g, new List<Seg> { new Seg(r.Item1, r.Item4, r.Item3) }, x0, y, r.Item2); y += r.Item2 * 1.36f; }
+                x0 += cw[i];
+            }
+            if (card.Ru != "")
+            {
+                float y = y0 + top + 12 * S; using (var br = new SolidBrush(Text(light ? 24 : 30))) g.FillRectangle(br, sh + pad, (int)y, inner, Math.Max(1, (int)Math.Round(S)));
+                y += 11 * S; foreach (var q in ru) { Paint_.Draw(g, new List<Seg> { new Seg(q, C1, true) }, sh + pad, y, 16 * S); y += 16 * S * 1.36f; }
+            }
+            Paint_.Draw(g, new List<Seg> { new Seg(hint[0], C2, false) }, sh + pad, sh + cH - foot + (foot - 12 * S * 1.36f) / 2, 12 * S);
+        }
+        var bx = v.Bar.Box; int x = bx.X + bx.Width / 2 - W / 2;
+        x = Math.Max(v.M.R.X, Math.Min(x, v.M.R.Right - W));
+        int yy = bx.Y - H; if (yy < v.M.R.Y) yy = bx.Bottom;
+        v.Tip.Put(bmp, x, yy, 255);
+    }
+
+    // ---- меню ----
+    void BuildMenu()
+    {
+        var it = tray.ContextMenuStrip.Items; it.Clear();
+        it.Add("Карточки и упражнения", null, (s, e) => OpenStudy());
+        it.Add(new ToolStripSeparator());
+        it.Add("Добавить слово…", null, (s, e) => Modal(() => new AddForm()));
+        it.Add("Импорт из Anki (.txt)…", null, (s, e) => Import());
+        it.Add("Открыть мои слова", null, (s, e) => Process.Start("notepad.exe", "\"" + Store.OwnFile + "\""));
+        it.Add("Открыть готовый список", null, (s, e) => Process.Start("notepad.exe", "\"" + Store.BaseFile + "\""));
+        it.Add(new ToolStripSeparator());
+        it.Add(Radio("Вид", "style", DefStyle, "two", "Слово, под ним перевод", "full", "С примером под каждым словом", "words", "Только слова в одну строку"));
+        it.Add(Radio("Перевод", "mode", "now", "now", "Сразу видно", "hover", "По наведению мыши"));
+        it.Add(Radio("Языки", "lang", "both", "both", "Немецкий и английский", "de", "Только немецкий", "en", "Только английский"));
+        it.Add(Radio("Менять слово каждые", "interval", "60", "15", "15 секунд", "30", "30 секунд", "60", "1 минуту", "120", "2 минуты", "300", "5 минут"));
+        it.Add(Check("Показывать пример", "example"));
+        it.Add(Check("Сдвигать надпись (защита OLED)", "drift"));
+        var ms = new ToolStripMenuItem("Экраны"); int n = 1;
+        foreach (var m in Mon.All()) ms.DropDownItems.Add(Check("Экран " + n++ + ": " + m.R.Width + "×" + m.R.Height + (m.Primary ? " (основной)" : ""), "mon:" + m.Id));
+        it.Add(ms);
+        it.Add(new ToolStripSeparator());
+        int k = Store.Cards.Count(c => c.Known);
+        it.Add("Начать всё заново (знакомых: " + k + " из " + Store.Cards.Count + ")", null, (s, e) => { if (MessageBox.Show("Сбросить отметки «знаю» и счётчики у всех слов?", "Слова", MessageBoxButtons.YesNo) == DialogResult.Yes) { Store.ResetKnown(); Go(true); } });
+        var au = new ToolStripMenuItem("Запускать вместе с Windows") { Checked = Autostart }; au.Click += (s, e) => Autostart = !Autostart; it.Add(au);
+        it.Add(Check("Обновляться автоматически", "autoupdate"));
+        it.Add("Проверить обновления (версия " + Updater.Current.ToString(3) + ")", null, (s, e) => CheckUpdate(true));
+        it.Add("Выход", null, (s, e) => Quit());
+        MenuLook.Apply(tray.ContextMenuStrip, light);
+    }
+    ToolStripMenuItem Check(string text, string key)
+    { var i = new ToolStripMenuItem(text) { Checked = Store.On(key, true) }; i.Click += (s, e) => { Store.Set(key, Store.On(key, true) ? "0" : "1"); Redo(); }; return i; }
+    ToolStripMenuItem Radio(string text, string key, string def, params string[] o)
+    {
+        var r = new ToolStripMenuItem(text);
+        for (int i = 0; i < o.Length; i += 2) { var val = o[i]; var q = new ToolStripMenuItem(o[i + 1]) { Checked = Store.Get(key, def) == val }; q.Click += (s, e) => { Store.Set(key, val); if (key == "lang") Go(true); due = DateTime.UtcNow.AddSeconds(Interval); Redo(); }; r.DropDownItems.Add(q); }
+        return r;
+    }
+    void Redo() { foreach (var v in views.Values) v.Sig = ""; Layout_(); }
+    void Modal(Func<Form> f) { if (modal) return; modal = true; try { using (var d = f()) d.ShowDialog(); } finally { modal = false; if (study != null) study.State(null); } }
+    public void Import()
+    {
+        if (modal) return; string file;
+        using (var d = new OpenFileDialog { Title = "Файл, экспортированный из Anki", Filter = "Текст из Anki (*.txt)|*.txt;*.tsv;*.csv|Все файлы|*.*" }) { if (d.ShowDialog() != DialogResult.OK) return; file = d.FileName; }
+        List<string[]> rows; try { rows = Anki.Read(file); } catch (IOException e) { MessageBox.Show(e.Message, "Слова"); return; }
+        if (rows.Count == 0) { MessageBox.Show("Карточек в файле не нашлось. В Anki выбери «Экспорт» и формат «Записи в виде простого текста (.txt)».", "Слова"); return; }
+        Modal(() => new ImportForm(rows));
+    }
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    static bool Autostart
+    {
+        get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("SlovaWidget") != null; }
+        set { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) if (value) k.SetValue("SlovaWidget", "\"" + Application.ExecutablePath + "\""); else k.DeleteValue("SlovaWidget", false); }
+    }
+}
+
+// Меню как в Windows 11: тёмное или светлое, скруглённые углы, мягкая подсветка строки
+class MenuLook : ToolStripProfessionalRenderer
+{
+    readonly bool L; MenuLook(bool light) { L = light; RoundedEdges = false; }
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);
+    Color Bg { get { return L ? Color.FromArgb(249, 249, 249) : Color.FromArgb(44, 44, 44); } }
+    Color Fg { get { return L ? Color.FromArgb(27, 27, 27) : Color.White; } }
+    static readonly HashSet<ToolStripDropDown> done = new HashSet<ToolStripDropDown>();
+    public static void Apply(ToolStripDropDown m, bool light)
+    {
+        m.Renderer = new MenuLook(light); m.Font = new Font("Segoe UI", 9f); m.Padding = new Padding(4); m.BackColor = ((MenuLook)m.Renderer).Bg;
+        var mm = m as ToolStripDropDownMenu;
+        if (done.Add(m)) m.HandleCreated += (s, e) => { int r = 2; try { DwmSetWindowAttribute(m.Handle, 33, ref r, 4); } catch { } };
+        foreach (ToolStripItem i in m.Items)
+        {
+            i.ForeColor = ((MenuLook)m.Renderer).Fg; if (!(i is ToolStripSeparator)) i.Padding = new Padding(2, 5, 2, 5);
+            var q = i as ToolStripMenuItem; if (q != null && q.HasDropDownItems) Apply(q.DropDown, light);
+        }
+    }
+    protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) { using (var b = new SolidBrush(Bg)) e.Graphics.FillRectangle(b, e.AffectedBounds); }
+    protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) { }
+    protected override void OnRenderImageMargin(ToolStripRenderEventArgs e) { }
+    protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+    {
+        if (!e.Item.Selected) return; e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using (var p = Paint_.Round(new RectangleF(3, 1, e.Item.Width - 7, e.Item.Height - 3), 8)) using (var b = new SolidBrush(L ? Color.FromArgb(238, 238, 238) : Color.FromArgb(58, 58, 58))) e.Graphics.FillPath(b, p);
+    }
+    protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e) { using (var p = new Pen(L ? Color.FromArgb(225, 225, 225) : Color.FromArgb(66, 66, 66))) e.Graphics.DrawLine(p, 0, e.Item.Height / 2, e.Item.Width, e.Item.Height / 2); }
+    protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e) { e.ArrowColor = Fg; base.OnRenderArrow(e); }
+    protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
+    {
+        var r = e.ImageRectangle; e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; float x = r.X + r.Width / 2f, y = r.Y + r.Height / 2f, k = r.Height / 16f;
+        using (var p = new Pen(Fg, 1.4f * k)) e.Graphics.DrawLines(p, new[] { new PointF(x - 4.5f * k, y), new PointF(x - 1.5f * k, y + 3 * k), new PointF(x + 4.5f * k, y - 3.5f * k) });
+    }
+}
+
+static class Anki
+{
+    static string Clean(string s)
+    {
+        s = Regex.Replace(s, @"<br\s*/?>|</div>|</p>|</li>", " ", RegexOptions.IgnoreCase); s = Regex.Replace(s, "<[^>]+>", "");
+        s = Regex.Replace(s, @"\[sound:[^\]]*\]", ""); s = Regex.Replace(s, @"\{\{c\d+::(.*?)(::.*?)?\}\}", "$1");
+        return Regex.Replace(WebUtility.HtmlDecode(s), @"\s+", " ").Trim();
+    }
+    public static List<string[]> Read(string file)
+    {
+        var text = File.ReadAllText(file, Encoding.UTF8).Replace("\r\n", "\n"); char sep = '\0'; var skip = new HashSet<int>();
+        while (text.StartsWith("#"))
+        {
+            int e = text.IndexOf('\n'); var l = e < 0 ? text : text.Substring(0, e); text = e < 0 ? "" : text.Substring(e + 1);
+            int c = l.IndexOf(':'); if (c < 0) continue; var k = l.Substring(1, c - 1).Trim().ToLowerInvariant(); var v = l.Substring(c + 1); int n;
+            if (k == "separator") { var q = v.Trim().ToLowerInvariant(); sep = q == "tab" ? '\t' : q == "comma" ? ',' : q == "semicolon" ? ';' : q == "pipe" ? '|' : q == "colon" ? ':' : q == "space" ? ' ' : v.Length > 0 ? v[0] : '\t'; }
+            else if (k.EndsWith("column") && int.TryParse(v.Trim(), out n)) skip.Add(n - 1);
+        }
+        if (sep == '\0') sep = text.Contains("\t") ? '\t' : text.Contains(";") ? ';' : ',';
+        var rows = new List<string[]>(); var row = new List<string>(); var sb = new StringBuilder(); bool quo = false, begin = true;
+        Action field = () => { row.Add(sb.ToString()); sb.Clear(); begin = true; };
+        Action line = () => { field(); var f = row.Where((x, i) => !skip.Contains(i)).Select(Clean).ToArray(); if (f.Any(x => x != "")) rows.Add(f); row.Clear(); };
+        for (int i = 0; i < text.Length; i++)
+        {
+            char ch = text[i];
+            if (quo) { if (ch == '"') { if (i + 1 < text.Length && text[i + 1] == '"') { sb.Append('"'); i++; } else quo = false; } else sb.Append(ch); }
+            else if (ch == '"' && begin) { quo = true; begin = false; }
+            else if (ch == sep) field(); else if (ch == '\n') line(); else { sb.Append(ch); begin = false; }
+        }
+        if (sb.Length > 0 || row.Count > 0) line();
+        return rows;
+    }
+    // 0 не брать, 1 немецкий, 2 английский, 3 русский, 4 пример нем., 5 пример англ.
+    public static int[] Guess(List<string[]> rows)
+    {
+        int n = rows.Max(r => r.Length); var o = new int[n]; var used = new HashSet<int>();
+        for (int i = 0; i < n; i++)
+        {
+            var v = rows.Take(300).Where(r => i < r.Length && r[i] != "").Select(r => r[i]).ToList(); if (v.Count == 0) continue;
+            Func<Func<string, bool>, double> part = f => v.Count(f) / (double)v.Count;
+            int g; bool lng = v.Average(x => x.Split(' ').Length) > 4;
+            if (part(x => Regex.IsMatch(x, @"\p{IsCyrillic}")) > 0.5) g = lng && used.Contains(3) ? 0 : 3;
+            else
+            {
+                bool de = part(x => Regex.IsMatch(x, @"[äöüßÄÖÜ]|^(der|die|das|ein|sich)\b|\b(ist|und|nicht|ich|der|die|das)\b")) > 0.25;
+                g = lng ? (de ? 4 : 5) : de ? 1 : 2;
+            }
+            if (g != 0 && used.Add(g)) o[i] = g;
+        }
+        return o;
+    }
+    public static List<Card> Make(List<string[]> rows, int[] map)
+    {
+        return rows.Select(r =>
+        {
+            Func<int, string> g = k => { int i = Array.IndexOf(map, k); return i >= 0 && i < r.Length ? r[i] : ""; };
+            return new Card { De = g(1), En = g(2), Ru = g(3), ExDe = g(4), ExEn = g(5) };
+        }).ToList();
+    }
+}
+
+class Dlg : Form
+{
+    protected TableLayoutPanel P = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, Padding = new Padding(12), Location = new Point(0, 0) };
+    protected Dlg(string title)
+    {
+        SuspendLayout(); AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
+        Text = title; Font = new Font("Segoe UI", 9.5f); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = MinimizeBox = false; TopMost = true;
+        StartPosition = FormStartPosition.CenterScreen; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Controls.Add(P);
+    }
+    protected void Row(string label, Control c) { P.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, MaximumSize = new Size(330, 0), Margin = new Padding(3, 6, 12, 6) }); P.Controls.Add(c); }
+    protected void Wide(Control c) { P.Controls.Add(c); P.SetColumnSpan(c, 2); }
+    protected static Button Btn(string t, EventHandler h) { var b = new Button { Text = t, AutoSize = true, Padding = new Padding(8, 3, 8, 3) }; b.Click += h; return b; }
+}
+
+class AddForm : Dlg
+{
+    readonly TextBox[] t = new TextBox[5]; readonly Label info = new Label { AutoSize = true, MaximumSize = new Size(440, 0), Margin = new Padding(3, 6, 3, 6) };
+    public AddForm() : base("Добавить слово")
+    {
+        var n = new[] { "Немецкий", "Английский", "Русский", "Пример (нем.)", "Пример (англ.)" };
+        for (int i = 0; i < 5; i++) { t[i] = new TextBox { Width = 320, Margin = new Padding(3, 5, 3, 5) }; Row(n[i], t[i]); }
+        info.Text = "Впиши слово на любом языке и нажми «Перевести»: пустые поля заполнятся из интернета (MyMemory). Проверь перевод перед сохранением."; Wide(info);
+        var f = new FlowLayoutPanel { AutoSize = true };
+        Button tr = null; tr = Btn("Перевести", (s, e) => Fill(tr)); f.Controls.Add(tr);
+        var ok = Btn("Сохранить", (s, e) => Save()); f.Controls.Add(ok); AcceptButton = ok; Wide(f); ResumeLayout(true);
+    }
+    void Save()
+    {
+        var c = new Card { De = t[0].Text.Trim(), En = t[1].Text.Trim(), Ru = t[2].Text.Trim(), ExDe = t[3].Text.Trim(), ExEn = t[4].Text.Trim() };
+        if (c.De == "" && c.En == "") { info.Text = "Нужно немецкое или английское слово."; return; }
+        try { if (Store.AddOwn(new[] { c }) == 0) { info.Text = "Такое слово уже есть в списке."; return; } } catch (Exception e) { info.Text = "Не сохранилось: " + e.Message; return; }
+        foreach (var x in t) x.Clear(); t[0].Focus(); info.Text = "Сохранено. Можно вписать следующее.";
+    }
+    void Fill(Button b)
+    {
+        var codes = new[] { "de", "en", "ru" }; int from = Array.FindIndex(t, 0, 3, x => x.Text.Trim() != "");
+        if (from < 0) { info.Text = "Сначала впиши слово в одно из трёх полей."; return; }
+        var word = t[from].Text.Trim(); var need = Enumerable.Range(0, 3).Where(i => t[i].Text.Trim() == "").ToArray(); if (need.Length == 0) return;
+        b.Enabled = false; info.Text = "Ищу перевод…";
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            var res = new Dictionary<int, string>(); string err = null;
+            try { foreach (var i in need) res[i] = Net.Translate(word, codes[from], codes[i]); } catch (Exception e) { err = e.Message; }
+            try { BeginInvoke((Action)(() => { b.Enabled = true; foreach (var r in res) if (t[r.Key].Text.Trim() == "") t[r.Key].Text = r.Value; info.Text = err != null ? "Перевод не получен: " + err : "Готово. Проверь перевод и артикль, потом сохрани."; })); } catch (InvalidOperationException) { }
+        });
+    }
+}
+
+static class Net
+{
+    public static string Parse(string json)
+    {
+        var st = Regex.Match(json, "\"responseStatus\"\\s*:\\s*\"?(\\d+)"); var m = Regex.Match(json, "\"translatedText\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+        if (!st.Success || st.Groups[1].Value != "200" || !m.Success) throw new Exception("сервис перевода не ответил или на сегодня лимит, попробуй позже.");
+        return WebUtility.HtmlDecode(Regex.Unescape(m.Groups[1].Value.Replace("\\/", "/"))).Trim();
+    }
+    public static string Translate(string w, string a, string b)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        using (var c = new WebClient { Encoding = Encoding.UTF8 }) return Parse(c.DownloadString("https://api.mymemory.translated.net/get?q=" + Uri.EscapeDataString(w) + "&langpair=" + a + "%7C" + b));
+    }
+}
+
+class Release_ { public Version V; public string Url, Sha; public long Size; }
+
+// Обновление из выпусков на GitHub: скачать, сверить контрольную сумму, подменить файл, перезапуститься.
+static class Updater
+{
+    public const string Repo = "OlehBatozhskyi/slova-widget";
+    public static Version Current { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
+    public static string Exe { get { return Application.ExecutablePath; } }
+    public static string Sha(byte[] b) { using (var h = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant(); }
+    public static Release_ Parse(string json)
+    {
+        var d = (Dictionary<string, object>)new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(json);
+        var v = Version.Parse(((string)d["tag_name"]).TrimStart('v')); v = new Version(v.Major, v.Minor, Math.Max(0, v.Build), 0);
+        foreach (Dictionary<string, object> a in (object[])d["assets"])
+        {
+            if ((string)a["name"] != "Slova.exe") continue;
+            object g; var dg = a.TryGetValue("digest", out g) ? g as string : null; var url = (string)a["browser_download_url"];
+            if (dg == null || !dg.StartsWith("sha256:") || !url.StartsWith("https://github.com/" + Repo + "/")) break;
+            return new Release_ { V = v, Url = url, Sha = dg.Substring(7).ToLowerInvariant(), Size = Convert.ToInt64(a["size"]) };
+        }
+        throw new Exception("в выпуске нет подходящего файла.");
+    }
+    static WebClient Client() { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; var c = new WebClient { Encoding = Encoding.UTF8 }; c.Headers[HttpRequestHeader.UserAgent] = "SlovaWidget"; return c; }
+    // true, если новая версия уже лежит на месте старой и нужен перезапуск
+    public static bool Fetch()
+    {
+        Release_ r; using (var c = Client()) r = Parse(c.DownloadString("https://api.github.com/repos/" + Repo + "/releases/latest"));
+        if (r.V <= Current) return false;
+        byte[] b; using (var c = Client()) b = c.DownloadData(r.Url);
+        if (b.LongLength != r.Size || Sha(b) != r.Sha) throw new Exception("файл скачался с ошибкой, попробую позже.");
+        Swap(Exe, b); return true;
+    }
+    public static void Swap(string exe, byte[] b)
+    {
+        string fresh = exe + ".new", old = exe + ".old";
+        File.WriteAllBytes(fresh, b); if (File.Exists(old)) File.Delete(old);
+        File.Move(exe, old);
+        try { File.Move(fresh, exe); } catch { File.Move(old, exe); throw; }
+    }
+    public static void Clean() { try { File.Delete(Exe + ".old"); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+}
+
+class ImportForm : Dlg
+{
+    public ImportForm(List<string[]> rows) : base("Импорт из Anki")
+    {
+        var g = Anki.Guess(rows); var cb = new ComboBox[g.Length];
+        Wide(new Label { AutoSize = true, MaximumSize = new Size(560, 0), Text = "Карточек в файле: " + rows.Count + ". Проверь, где какой язык:", Margin = new Padding(3, 3, 3, 8) });
+        for (int i = 0; i < g.Length; i++)
+        {
+            cb[i] = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 200 };
+            cb[i].Items.AddRange(new object[] { "Не брать", "Немецкий", "Английский", "Русский", "Пример (нем.)", "Пример (англ.)" }); cb[i].SelectedIndex = g[i];
+            var ex = rows.Where(r => i < r.Length && r[i] != "").Take(2).Select(r => r[i].Length > 60 ? r[i].Substring(0, 60) + "…" : r[i]).ToArray();
+            Row(ex.Length == 0 ? "(пусто)" : string.Join("\n", ex), cb[i]);
+        }
+        var info = new Label { AutoSize = true, MaximumSize = new Size(560, 0) }; Wide(info);
+        Wide(Btn("Импортировать", (s, e) =>
+        {
+            var map = cb.Select(x => x.SelectedIndex).ToArray();
+            if (!map.Contains(1) && !map.Contains(2)) { info.Text = "Укажи, где немецкое или английское слово."; return; }
+            if (map.Where(x => x > 0).GroupBy(x => x).Any(q => q.Count() > 1)) { info.Text = "Один и тот же язык выбран дважды."; return; }
+            try { int n = Store.AddOwn(Anki.Make(rows, map)); MessageBox.Show(this, "Добавлено: " + n + ". Повторы пропущены.", "Слова"); Close(); } catch (Exception x) { info.Text = "Не сохранилось: " + x.Message; }
+        }));
+        ResumeLayout(true);
+    }
+}
+
+// Окно с карточками и упражнениями. Внутри страница index.html, данные ей отдаёт эта часть.
+class Study : Form
+{
+    readonly App app; readonly Microsoft.Web.WebView2.WinForms.WebView2 web = new Microsoft.Web.WebView2.WinForms.WebView2(); bool ready;
+    static readonly System.Web.Script.Serialization.JavaScriptSerializer J = new System.Web.Script.Serialization.JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+    public Study(App a)
+    {
+        app = a; Text = "Слова"; AutoScaleMode = AutoScaleMode.None; float k = Math.Max(1, DeviceDpi / 96f); var wa = Screen.FromPoint(Cursor.Position).WorkingArea;
+        Size = new Size((int)Math.Min(1080 * k, wa.Width * 0.95), (int)Math.Min(780 * k, wa.Height * 0.95)); MinimumSize = new Size((int)(460 * k), (int)(480 * k));
+        StartPosition = FormStartPosition.Manual; Location = new Point(wa.X + (wa.Width - Width) / 2, wa.Y + (wa.Height - Height) / 2);
+        BackColor = app.Light ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
+        web.Dock = DockStyle.Fill; web.DefaultBackgroundColor = BackColor; Controls.Add(web); Load += (s, e) => Start();
+        FormClosing += (s, e) => { if (ready && !closing) { closing = true; e.Cancel = true; Hide(); Flush(); } };
+    }
+    bool closing;
+    // Перед закрытием забираем у страницы последние ответы
+    async void Flush() { try { await web.CoreWebView2.ExecuteScriptAsync("st&&flush()"); await System.Threading.Tasks.Task.Delay(150); } catch (Exception) { } Close(); }
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e); int dark = app.Light ? 0 : 1, bg = ColorTranslator.ToWin32(BackColor);
+        try { Native.DwmSetWindowAttribute(Handle, 20, ref dark, 4); Native.DwmSetWindowAttribute(Handle, 35, ref bg, 4); } catch (DllNotFoundException) { }
+    }
+    async void Start()
+    {
+        try
+        {
+            Libs.Loader();
+            var env = await Microsoft.Web.WebView2.Core.CoreWebView2Environment.CreateAsync(null, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "web"));
+            await web.EnsureCoreWebView2Async(env); var c = web.CoreWebView2;
+            c.Settings.AreDefaultContextMenusEnabled = false; c.Settings.AreDevToolsEnabled = false; c.Settings.IsStatusBarEnabled = false; c.Settings.IsZoomControlEnabled = true; c.Settings.IsGeneralAutofillEnabled = false; c.Settings.AreBrowserAcceleratorKeysEnabled = false;
+            bool first = true; c.NavigationStarting += (s, e) => { if (!first) e.Cancel = true; first = false; }; c.NewWindowRequested += (s, e) => e.Handled = true;
+            c.WebMessageReceived += (s, e) => { try { Got((Dictionary<string, object>)J.DeserializeObject(e.WebMessageAsJson)); } catch (Exception x) { Toast("Ошибка: " + x.Message); } };
+            using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html")) using (var r = new StreamReader(st, Encoding.UTF8)) c.NavigateToString(r.ReadToEnd());
+        }
+        catch (Exception x)
+        {
+            Controls.Clear(); Controls.Add(new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, ForeColor = app.Light ? Color.Black : Color.White, Font = new Font("Segoe UI", 11), Text = "Окно не открылось: нужен компонент Microsoft Edge WebView2.\nОбычно он уже есть в Windows 11.\n\n" + x.Message });
+        }
+    }
+    void Post(object o) { if (ready && !IsDisposed) web.CoreWebView2.PostWebMessageAsJson(J.Serialize(o)); }
+    public void Toast(string t) { Post(new Dictionary<string, object> { { "t", "toast" }, { "text", t } }); }
+    static string Accent(bool light)
+    {
+        // Акцентный цвет Windows, осветлённый или затемнённый под тему
+        try
+        {
+            int v = Convert.ToInt32(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\DWM", "AccentColor", unchecked((int)0xFFD47800)) ?? unchecked((int)0xFFD47800));
+            double r = v & 255, g = (v >> 8) & 255, b = (v >> 16) & 255; double lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            if (!light && lum < 0.62) { double t = (0.62 - lum) / (1 - lum); r += (255 - r) * t; g += (255 - g) * t; b += (255 - b) * t; }
+            if (light && lum > 0.42) { double t = 0.42 / lum; r *= t; g *= t; b *= t; }
+            return "#" + ((int)r).ToString("x2") + ((int)g).ToString("x2") + ((int)b).ToString("x2");
+        }
+        catch (Exception) { return light ? "#005fb8" : "#60cdff"; }
+    }
+    public void State(Dictionary<string, object> moved)
+    {
+        Store.ReloadIfChanged(); object study; try { study = J.DeserializeObject(Store.ReadStudy()); } catch (ArgumentException) { study = new Dictionary<string, object>(); }
+        Post(new Dictionary<string, object> { { "t", "state" }, { "study", study }, { "set", Store.Options }, { "mons", app.Monitors() }, { "version", Updater.Current.ToString(3) }, { "autostart", app.AutoRun }, { "light", app.Light }, { "accent", Accent(app.Light) }, { "moved", moved },
+            { "cards", Store.Cards.Select(c => new Dictionary<string, object> { { "key", c.Key }, { "de", c.De }, { "en", c.En }, { "ru", c.Ru }, { "exDe", c.ExDe }, { "exEn", c.ExEn }, { "own", c.Own }, { "known", c.Known }, { "active", c.Active } }).ToArray() } });
+    }
+    void Got(Dictionary<string, object> m)
+    {
+        Func<string, string> S = k => { object v; return m.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }; Func<string, bool> B = k => { object v; return m.TryGetValue(k, out v) && v is bool && (bool)v; };
+        var card = Store.Cards.FirstOrDefault(c => c.Key == S("key"));
+        switch (S("cmd"))
+        {
+            case "ready": ready = true; State(null); break;
+            case "study": Store.WriteStudy(S("data")); break;
+            case "active": if (card != null && !card.Known) { card.Active = true; Store.SaveProgress(); } break;
+            case "known": if (card != null && card.Known != B("on")) Store.ToggleKnown(card); break;
+            case "set": app.SetOpt(S("key"), S("val")); break;
+            case "reset": Store.ResetKnown(); app.Refresh_(); State(null); break;
+            case "import": BeginInvoke((Action)app.Import); break;
+            case "update": Toast("Проверяю…"); app.CheckUpdate(true); break;
+            case "folder": Process.Start("explorer.exe", "\"" + Store.Dir + "\""); break;
+            case "card":
+                var old = S("old"); var now = B("del") ? null : new Card { De = S("de"), En = S("en"), Ru = S("ru"), ExDe = S("exDe"), ExEn = S("exEn") };
+                if (now != null) now = Card.Parse(now.ToLine());
+                bool ok = old == "" ? now != null && Store.AddOwn(new[] { now }) == 1 : Store.Replace(old, now);
+                State(ok && old != "" && now != null ? new Dictionary<string, object> { { "from", old }, { "to", now.Key } } : null); app.Refresh_();
+                Toast(!ok ? "Такое слово уже есть в списке." : now == null ? "Удалено" : "Сохранено"); break;
+            case "translate":
+                string w = S("word"), from = S("from"); var need = S("need").Split(',');
+                ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    var o = new Dictionary<string, object> { { "t", "tr" } }; try { foreach (var n in need) o[n] = Net.Translate(w, from, n); } catch (Exception x) { o["err"] = x.Message; }
+                    try { BeginInvoke((Action)(() => Post(o))); } catch (InvalidOperationException) { }
+                }); break;
+        }
+    }
+}
+
+// Библиотеки окна лежат внутри exe и распаковываются рядом с данными при первом запуске
+static class Libs
+{
+    static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlovaWidget", "lib-1.0.2792.45");
+    static byte[] Res(string n) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) { if (s == null) return null; var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); } }
+    public static void Hook() { AppDomain.CurrentDomain.AssemblyResolve += (o, e) => { var b = Res(new AssemblyName(e.Name).Name + ".dll"); return b == null ? null : Assembly.Load(b); }; }
+    public static void Loader()
+    {
+        Directory.CreateDirectory(Dir); var f = Path.Combine(Dir, "WebView2Loader.dll"); var b = Res("WebView2Loader.dll");
+        if (!File.Exists(f) || Updater.Sha(File.ReadAllBytes(f)) != Updater.Sha(b)) File.WriteAllBytes(f, b);
+        Microsoft.Web.WebView2.Core.CoreWebView2Environment.SetLoaderDllFolderPath(Dir);
+    }
+}
+
+static class Program
+{
+    [STAThread]
+    static void Main(string[] a)
+    {
+        Libs.Hook(); Run(a); // Run отдельно: библиотеки окна должны искаться уже после Hook
+    }
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static void Run(string[] a)
+    {
+        try { Native.SetProcessDpiAwarenessContext((IntPtr)(-4)); } catch (EntryPointNotFoundException) { } catch (DllNotFoundException) { }
+        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+#if TEST
+        if (Tests.Run(a)) return;
+#endif
+        bool again = false;
+        using (var open = new EventWaitHandle(false, EventResetMode.AutoReset, "SlovaWidget.open"))
+        using (var mx = new Mutex(false, "SlovaWidget.single"))
+        {
+            bool mine; try { mine = mx.WaitOne(a.Contains("--updated") ? 10000 : 0); } catch (AbandonedMutexException) { mine = true; }
+            if (!mine) { open.Set(); return; } // уже запущен: просим его открыть окно
+            var app = new App(); if (a.Contains("--open")) app.AskOpen();
+            var w = ThreadPool.RegisterWaitForSingleObject(open, (o, t) => app.AskOpen(), null, -1, false);
+            Application.Run(app); w.Unregister(null); again = app.Relaunch; mx.ReleaseMutex();
+        }
+        if (again) Process.Start(Updater.Exe, "--updated");
+    }
+}

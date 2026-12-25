@@ -1,0 +1,143 @@
+# Формат строки:  немецкий | английский | русский | пример на немецком | пример на английском
+# Примеры и любой из языков можно не писать, просто оставь место между чертами пустым.
+# Файл можно править в Блокноте: после сохранения виджет подхватит его сам.
+die Voraussetzung | requirement | условие, предпосылка | Gute Deutschkenntnisse sind eine Voraussetzung für die Stelle. | Good German is a requirement for the job.
+die Vereinbarung | agreement | договорённость, соглашение | Wir haben eine schriftliche Vereinbarung getroffen. | We made a written agreement.
+die Frist | deadline | срок, крайний срок | Die Frist endet am Freitag. | The deadline is on Friday.
+die Rechnung | invoice, bill | счёт | Ich schicke dem Kunden heute die Rechnung. | I will send the client the invoice today.
+der Auftrag | order, job | заказ, поручение | Wir haben einen neuen Auftrag bekommen. | We got a new order.
+der Kunde | customer | клиент | Der Kunde ist mit dem Entwurf zufrieden. | The customer is happy with the design.
+der Entwurf | draft, design | проект, эскиз, набросок | Der erste Entwurf ist fertig. | The first draft is ready.
+das Angebot | offer | предложение | Das Angebot gilt nur bis Montag. | The offer is only valid until Monday.
+der Vertrag | contract | договор | Lies den Vertrag, bevor du unterschreibst. | Read the contract before you sign.
+die Unterschrift | signature | подпись | Hier fehlt noch deine Unterschrift. | Your signature is still missing here.
+die Bewerbung | application | заявление о приёме на работу | Sie hat ihre Bewerbung online geschickt. | She sent her application online.
+das Vorstellungsgespräch | job interview | собеседование | Morgen habe ich ein Vorstellungsgespräch. | I have a job interview tomorrow.
+die Erfahrung | experience | опыт | Er hat viel Erfahrung mit Holz. | He has a lot of experience with wood.
+die Verantwortung | responsibility | ответственность | Wer trägt hier die Verantwortung? | Who has the responsibility here?
+die Fähigkeit | skill, ability | способность, умение | Zeichnen ist eine nützliche Fähigkeit. | Drawing is a useful skill.
+die Entscheidung | decision | решение | Das war eine schwierige Entscheidung. | That was a difficult decision.
+die Lösung | solution | решение (проблемы) | Wir suchen eine einfache Lösung. | We are looking for a simple solution.
+die Ursache | cause | причина | Die Ursache des Fehlers ist unbekannt. | The cause of the error is unknown.
+die Auswirkung | effect, impact | последствие, влияние | Der Lärm hat Auswirkungen auf die Gesundheit. | Noise has an effect on health.
+der Vorteil | advantage | преимущество | Ein großer Vorteil ist der niedrige Preis. | A big advantage is the low price.
+der Nachteil | disadvantage | недостаток | Jede Methode hat einen Nachteil. | Every method has a disadvantage.
+die Möglichkeit | possibility, opportunity | возможность | Es gibt noch eine andere Möglichkeit. | There is another possibility.
+der Zusammenhang | connection, context | связь, контекст | Ich sehe hier keinen Zusammenhang. | I see no connection here.
+der Unterschied | difference | разница | Was ist der Unterschied zwischen den beiden? | What is the difference between the two?
+das Ergebnis | result | результат | Das Ergebnis hat uns überrascht. | The result surprised us.
+die Erwartung | expectation | ожидание | Der Film hat meine Erwartungen erfüllt. | The film met my expectations.
+der Fortschritt | progress | прогресс | Du machst große Fortschritte. | You are making great progress.
+die Herausforderung | challenge | вызов, сложная задача | Das neue Projekt ist eine Herausforderung. | The new project is a challenge.
+die Gewohnheit | habit | привычка | Das ist nur eine schlechte Gewohnheit. | It is just a bad habit.
+die Umgebung | surroundings, environment | окружение, окрестности | Das Gebäude passt gut in die Umgebung. | The building fits its surroundings well.
+die Umwelt | environment | окружающая среда | Plastik schadet der Umwelt. | Plastic harms the environment.
+das Gebäude | building | здание | Das Gebäude hat fünf Stockwerke. | The building has five floors.
+der Grundriss | floor plan | план помещения | Auf dem Grundriss fehlt eine Tür. | A door is missing on the floor plan.
+das Fundament | foundation | фундамент | Das Fundament ist aus Beton. | The foundation is made of concrete.
+die Baustelle | construction site | стройка | Auf der Baustelle braucht man einen Helm. | You need a helmet on the construction site.
+der Balken | beam | балка | Der Balken trägt das ganze Dach. | The beam carries the whole roof.
+die Dämmung | insulation | утепление, изоляция | Eine gute Dämmung spart Energie. | Good insulation saves energy.
+das Treppenhaus | staircase | лестничная клетка | Im Treppenhaus ist das Licht kaputt. | The light in the staircase is broken.
+der Maßstab | scale | масштаб | Der Plan ist im Maßstab 1:100 gezeichnet. | The plan is drawn at a scale of 1:100.
+die Fläche | area, surface | площадь, поверхность | Wie groß ist die Fläche des Zimmers? | How big is the area of the room?
+das Werkzeug | tool | инструмент | Ohne Werkzeug geht das nicht. | It does not work without a tool.
+die Genehmigung | permit, approval | разрешение | Für den Umbau braucht man eine Genehmigung. | You need a permit for the renovation.
+die Vorschrift | regulation | предписание, правило | Die Vorschriften sind sehr streng. | The regulations are very strict.
+die Sicherheit | safety, security | безопасность | Die Sicherheit steht an erster Stelle. | Safety comes first.
+der Schaden | damage | ущерб, повреждение | Die Versicherung bezahlt den Schaden. | The insurance pays for the damage.
+die Versicherung | insurance | страховка | Hast du eine Versicherung? | Do you have insurance?
+die Steuer | tax | налог | Auf den Preis kommt noch die Steuer. | Tax is added to the price.
+die Einnahmen | income, revenue | доходы | Die Einnahmen sind dieses Jahr gestiegen. | Income has gone up this year.
+die Ausgaben | expenses | расходы | Ich schreibe alle Ausgaben auf. | I write down all my expenses.
+das Gewerbe | trade, business | предпринимательская деятельность | Er hat ein Gewerbe angemeldet. | He registered a business.
+die Behörde | public authority | государственное ведомство | Die Behörde hat noch nicht geantwortet. | The authority has not replied yet.
+der Antrag | application, request | заявление | Ich muss noch einen Antrag stellen. | I still have to submit an application.
+die Bescheinigung | certificate | справка | Die Schule braucht eine Bescheinigung. | The school needs a certificate.
+der Termin | appointment | назначенная встреча, запись | Ich habe um zehn Uhr einen Termin. | I have an appointment at ten.
+die Besprechung | meeting | совещание | Die Besprechung dauert eine Stunde. | The meeting takes one hour.
+der Vorschlag | suggestion | предложение, идея | Das ist ein guter Vorschlag. | That is a good suggestion.
+die Meinung | opinion | мнение | Was ist deine Meinung dazu? | What is your opinion on that?
+der Eindruck | impression | впечатление | Er hat einen guten Eindruck gemacht. | He made a good impression.
+die Beziehung | relationship | отношения | Sie haben eine enge Beziehung. | They have a close relationship.
+das Vertrauen | trust | доверие | Vertrauen braucht Zeit. | Trust takes time.
+die Rücksicht | consideration | внимание к другим, учёт чужих интересов | Nimm bitte Rücksicht auf die Nachbarn. | Please show consideration for the neighbours.
+die Geduld | patience | терпение | Für diese Arbeit braucht man Geduld. | You need patience for this work.
+der Mut | courage | смелость | Mir fehlt der Mut zu fragen. | I do not have the courage to ask.
+die Angst | fear | страх | Sie hat keine Angst vor Hunden. | She has no fear of dogs.
+der Streit | argument | ссора, спор | Nach dem Streit haben sie nicht geredet. | They did not talk after the argument.
+die Aufmerksamkeit | attention | внимание | Vielen Dank für Ihre Aufmerksamkeit. | Thank you for your attention.
+das Verhalten | behaviour | поведение | Sein Verhalten war seltsam. | His behaviour was strange.
+das Gerät | device | устройство, прибор | Schalte das Gerät bitte aus. | Please turn off the device.
+der Bildschirm | screen | экран | Der Bildschirm bleibt schwarz. | The screen stays black.
+die Einstellung | setting | настройка; отношение к чему-то | Ändere die Einstellung im Menü. | Change the setting in the menu.
+der Zweck | purpose | цель, назначение | Welchen Zweck hat dieser Knopf? | What is the purpose of this button?
+beantragen | to apply for | подавать заявление на что-то | Er möchte ein Visum beantragen. | He wants to apply for a visa.
+beeinflussen | to influence | влиять | Das Wetter beeinflusst meine Laune. | The weather influences my mood.
+berücksichtigen | to take into account | учитывать | Wir müssen die Kosten berücksichtigen. | We have to take the costs into account.
+sich bewerben | to apply (for a job) | подавать заявку, устраиваться | Ich bewerbe mich um ein Praktikum. | I am applying for an internship.
+vereinbaren | to arrange | договариваться | Können wir einen Termin vereinbaren? | Can we arrange an appointment?
+verschieben | to postpone | переносить, откладывать | Wir müssen das Treffen verschieben. | We have to postpone the meeting.
+ablehnen | to reject, to decline | отклонять, отказывать | Sie hat das Angebot abgelehnt. | She declined the offer.
+zustimmen | to agree | соглашаться | Ich stimme dir zu. | I agree with you.
+vermeiden | to avoid | избегать | Diesen Fehler kann man vermeiden. | You can avoid this mistake.
+verhindern | to prevent | предотвращать | Der Helm verhindert Verletzungen. | The helmet prevents injuries.
+verursachen | to cause | вызывать, причинять | Der Sturm hat große Schäden verursacht. | The storm caused a lot of damage.
+verbessern | to improve | улучшать | Ich will mein Englisch verbessern. | I want to improve my English.
+entwickeln | to develop | развивать, разрабатывать | Sie entwickeln ein neues Spiel. | They are developing a new game.
+erstellen | to create | создавать, составлять | Kannst du eine Liste erstellen? | Can you create a list?
+gestalten | to design, to shape | оформлять | Er gestaltet Webseiten. | He designs websites.
+umsetzen | to put into practice | воплощать, реализовывать | Wir setzen die Idee nächste Woche um. | We will put the idea into practice next week.
+durchführen | to carry out | проводить, выполнять | Die Firma führt eine Umfrage durch. | The company is carrying out a survey.
+überprüfen | to check | проверять | Bitte überprüfen Sie Ihre Daten. | Please check your details.
+feststellen | to notice, to determine | обнаруживать, устанавливать | Ich habe festgestellt, dass etwas fehlt. | I noticed that something is missing.
+behaupten | to claim | утверждать | Er behauptet, nichts zu wissen. | He claims to know nothing.
+erklären | to explain | объяснять | Kannst du mir das erklären? | Can you explain that to me?
+beschreiben | to describe | описывать | Beschreiben Sie das Bild. | Describe the picture.
+vergleichen | to compare | сравнивать | Vergleiche die Preise, bevor du kaufst. | Compare the prices before you buy.
+empfehlen | to recommend | рекомендовать | Welches Buch kannst du empfehlen? | Which book can you recommend?
+versprechen | to promise | обещать | Sie hat versprochen zu kommen. | She promised to come.
+sich erinnern an | to remember | помнить, вспоминать | Ich erinnere mich nicht an seinen Namen. | I do not remember his name.
+sich gewöhnen an | to get used to | привыкать к | Man gewöhnt sich an alles. | You get used to everything.
+verzichten auf | to do without | отказываться от, обходиться без | Ich kann auf Zucker verzichten. | I can do without sugar.
+sich verlassen auf | to rely on | полагаться на | Du kannst dich auf mich verlassen. | You can rely on me.
+abhängen von | to depend on | зависеть от | Das hängt vom Wetter ab. | That depends on the weather.
+gehören | to belong | принадлежать | Wem gehört diese Jacke? | Who does this jacket belong to?
+ausreichen | to be enough | хватать, быть достаточным | Das Geld reicht nicht aus. | The money is not enough.
+erreichen | to reach, to achieve | достигать; дозвониться | Wir haben unser Ziel erreicht. | We reached our goal.
+aufhören | to stop | прекращать | Hör bitte damit auf! | Please stop that!
+aufgeben | to give up | сдаваться, бросать | Gib nicht so schnell auf. | Do not give up so quickly.
+ausprobieren | to try out | пробовать | Ich möchte etwas Neues ausprobieren. | I want to try out something new.
+ersetzen | to replace | заменять | Wir müssen das alte Fenster ersetzen. | We have to replace the old window.
+beschädigen | to damage | повреждать | Das Paket wurde beschädigt. | The parcel was damaged.
+zuverlässig | reliable | надёжный | Sie ist eine zuverlässige Kollegin. | She is a reliable colleague.
+selbstständig | independent, self-employed | самостоятельный | Er arbeitet sehr selbstständig. | He works very independently.
+erforderlich | required | необходимый | Eine Anmeldung ist erforderlich. | Registration is required.
+verfügbar | available | доступный, имеющийся | Das Produkt ist wieder verfügbar. | The product is available again.
+gültig | valid | действительный | Der Ausweis ist noch gültig. | The ID card is still valid.
+notwendig | necessary | необходимый | Das ist wirklich nicht notwendig. | That is really not necessary.
+sinnvoll | useful, sensible | разумный, имеющий смысл | Es ist sinnvoll, früh anzufangen. | It is sensible to start early.
+ausführlich | detailed | подробный | Er gab eine ausführliche Antwort. | He gave a detailed answer.
+eindeutig | clear, unambiguous | однозначный | Die Regel ist eindeutig. | The rule is clear.
+ähnlich | similar | похожий | Unsere Ideen sind sehr ähnlich. | Our ideas are very similar.
+unterschiedlich | different | разный | Die Zimmer sind unterschiedlich groß. | The rooms are different sizes.
+gemeinsam | common; together | общий; вместе | Wir haben ein gemeinsames Ziel. | We have a common goal.
+üblich | usual | обычный, принятый | Das ist hier so üblich. | That is usual here.
+vorsichtig | careful | осторожный | Sei vorsichtig, der Boden ist nass. | Be careful, the floor is wet.
+neugierig | curious | любопытный | Kinder sind von Natur aus neugierig. | Children are naturally curious.
+anstrengend | exhausting | утомительный | Der Tag war sehr anstrengend. | The day was exhausting.
+gemütlich | cosy | уютный | Das Café ist klein und gemütlich. | The café is small and cosy.
+trotzdem | nevertheless, still | всё равно, тем не менее | Es regnet, aber wir gehen trotzdem raus. | It is raining, but we are still going out.
+deshalb | that is why | поэтому | Ich war krank, deshalb blieb ich zu Hause. | I was ill, that is why I stayed at home.
+allerdings | however | однако, правда | Das Zimmer ist schön, allerdings teuer. | The room is nice; however, it is expensive.
+obwohl | although | хотя | Er kam, obwohl er müde war. | He came although he was tired.
+außerdem | besides, also | кроме того | Es ist spät, und außerdem bin ich müde. | It is late, and besides, I am tired.
+inzwischen | in the meantime, by now | тем временем, уже | Inzwischen wohnt sie in Köln. | By now she lives in Cologne.
+wahrscheinlich | probably | вероятно | Wahrscheinlich kommt er später. | He will probably come later.
+offensichtlich | obviously | очевидно | Er hat es offensichtlich vergessen. | He obviously forgot it.
+ungefähr | about, approximately | примерно | Es dauert ungefähr eine Stunde. | It takes about an hour.
+mindestens | at least | как минимум | Du brauchst mindestens zwei Tage. | You need at least two days.
+kaum | hardly | едва, почти не | Ich kann dich kaum hören. | I can hardly hear you.
+plötzlich | suddenly | внезапно | Plötzlich ging das Licht aus. | Suddenly the light went out.
+zunächst | first, at first | сначала | Zunächst brauchen wir einen Plan. | First we need a plan.
+rechtzeitig | in time | вовремя | Wir sind rechtzeitig angekommen. | We arrived in time.

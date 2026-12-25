@@ -1,0 +1,56 @@
+using System; using System.Collections.Generic; using System.Drawing; using System.IO; using System.Linq; using System.Windows.Forms;
+static class Tests {
+ public static bool Draw;
+ static object Fld(object o,string n){ return o.GetType().GetField(n,(System.Reflection.BindingFlags)52).GetValue(o); }
+ static void Call(object o,string n,params object[] a){ o.GetType().GetMethod(n,(System.Reflection.BindingFlags)52).Invoke(o,a); }
+ static void SetF(object o,string n,object v){ o.GetType().GetField(n,(System.Reflection.BindingFlags)52).SetValue(o,v); }
+ static void Sheet(){
+   Draw=true; Store.Dir=Path.Combine(Path.GetTempPath(),"sh"+DateTime.Now.Ticks); Store.Init();
+   var app=System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(App)); SetF(app,"note","");
+   var sheet=new Bitmap(1300,1500); int y=10; using(var g=Graphics.FromImage(sheet)){ g.Clear(Color.FromArgb(90,110,120));
+   Action<string,string,int,float,bool,bool> bar=(key,mode,w,S,lt,noBar)=>{ Store.Set("mode",mode); SetF(app,"light",lt); SetF(app,"card",Store.Cards.First(c=>c.De==key)); int h=(int)(48*S);
+     g.FillRectangle(new SolidBrush(lt?Color.FromArgb(238,238,238):Color.FromArgb(44,44,44)),10,y,w,h); var v=new View{M=new Mon{S=S,R=new Rectangle(0,0,1300,1500)}}; Call(app,"Render",v,new Rectangle(10,y,w,h),noBar); g.DrawImageUnscaled((Bitmap)Fld(v.Bar,"bmp"),v.Bar.Box.X,v.Bar.Box.Y); y+=h+10; if(v.Bar.Box.Right>10+w||v.Bar.Box.X<10) Ok(false,"overflow "+key); };
+   foreach(var st in new[]{"two","full","words"}){ Store.Set("style",st); bar("die Voraussetzung","now",680,1,false,false); bar("der Kunde","now",680,1,false,false); }
+   Store.Set("style","two"); var hv=new View{M=new Mon{S=1,R=new Rectangle(0,0,1300,1500)}}; SetF(app,"hover",hv); SetF(app,"card",Store.Cards.First(c=>c.De=="der Kunde")); g.FillRectangle(new SolidBrush(Color.FromArgb(44,44,44)),10,y,680,48); Call(app,"Render",hv,new Rectangle(10,y,680,48),false); g.DrawImageUnscaled((Bitmap)Fld(hv.Bar,"bmp"),hv.Bar.Box.X,y); y+=58; SetF(app,"hover",null);
+   bar("das Vorstellungsgespräch","now",350,1,false,false); bar("die Rücksicht","now",150,1,false,false); bar("obwohl","now",560,1,true,false); bar("der Mut","now",900,1.5f,false,false); bar("zuverlässig","hover",560,1,false,true);
+   int x=10; foreach(var k in new[]{"die Voraussetzung","die Rücksicht","sich gewöhnen an"}){ SetF(app,"light",k=="die Rücksicht"); SetF(app,"card",Store.Cards.First(c=>c.De==k)); var v=new View{M=new Mon{S=1,R=new Rectangle(0,0,1300,1500)}}; v.Bar.Box=new Rectangle(x+100,1000,200,48); Call(app,"ShowTip",v); var b=(Bitmap)Fld(v.Tip,"bmp"); g.DrawImageUnscaled(b,x,y); x+=b.Width+20; }
+   } sheet.Save("sheet.png"); foreach(var c in Store.Cards) { SetF(app,"card",c); foreach(var w in new[]{130,300,680}){ var v=new View{M=new Mon{S=1}}; Call(app,"Render",v,new Rectangle(0,0,w,48),false); if(v.Bar.Box.Right>w) Ok(false,"overflow "+c.De+" "+w);} } Ok(true,"all cards rendered"); }
+ static void Ok(bool b,string n){ if(!b)Environment.ExitCode=1; Console.WriteLine((b?"ok   ":"FAIL ")+n); }
+ public static bool Run(string[] a){
+  if(a.Length>0&&a[0]=="bars"){ // поддельные панели задач на двух экранах
+    var fs=new List<Form>(); foreach(var s in Mon.All()){ var f=new FakeBar(s.Primary?"Shell_TrayWnd":"Shell_SecondaryTrayWnd",new Rectangle(s.R.X,s.R.Bottom-48,s.R.Width,48)); fs.Add(f);} Application.Run(); return true; }
+  if(a.Length>0&&a[0]=="draw"){ Sheet(); return true; }
+  if(a.Length>0&&a[0]=="add"){ Store.Init(); Application.Run(new AddForm()); return true; }
+  if(a.Length>0&&a[0]=="imp"){ Store.Init(); Application.Run(new ImportForm(Anki.Read(a[1]))); return true; }
+  if(a.Length>0&&a[0]=="unit"){
+    Store.Dir=Path.Combine(Path.GetTempPath(),"sl"+DateTime.Now.Ticks); Store.Init();
+    Ok(Store.Cards.Count==140,"140 cards: "+Store.Cards.Count);
+    var seen=new Dictionary<string,int>(); string last=""; bool rep=false; for(int i=0;i<200;i++){var c=Store.Next(); if(c.Key==last)rep=true; last=c.Key; int n; seen.TryGetValue(c.Key,out n); seen[c.Key]=n+1;}
+    Ok(seen.Count<=22&&!rep,"pool stays small, no direct repeats: "+seen.Count);
+    var k=Store.Next(); Store.ToggleKnown(k); int kn=0; for(int i=0;i<300;i++) if(Store.Next()==k)kn++; Ok(k.Known,"known; shown again "+kn+"/300");
+    for(int i=0;i<8000;i++)Store.Next(); Ok(Store.Cards.All(c=>c.Known),"all get learned eventually");
+    Ok(Store.AddOwn(new[]{new Card{De="der Test|x",En="test",Ru="тест"}})==1&&Store.Cards.Any(c=>c.Own&&c.De=="der Test/x"),"add own"); Ok(Store.Cards.Count(c=>c.Known)==140,"progress survives reload");
+    var t=Path.Combine(Store.Dir,"a.txt"); File.WriteAllText(t,"#separator:tab\n#html:true\n#deck column:1\n#tags column:5\nMeine\tdie <b>Tür</b>[sound:x.mp3]\tдверь\t\"Die T&uuml;r ist\nnicht \"\"offen\"\" und klemmt.\"\ttag1\nMeine\tder Tisch\tстол\t\tt\n");
+    var r=Anki.Read(t); var g=Anki.Guess(r); Ok(r.Count==2&&string.Join(",",g)=="1,3,4","anki guess "+string.Join(",",g)); var m=Anki.Make(r,g); Ok(m[0].De=="die Tür"&&m[0].ExDe=="Die Tür ist nicht \"offen\" und klemmt.","anki clean: "+m[0].ToLine());
+    File.WriteAllText(t,"apple;яблоко\nto go;идти\n"); r=Anki.Read(t); Ok(string.Join(",",Anki.Guess(r))=="2,3","anki english deck");
+    Ok(Net.Parse("{\"responseData\":{\"translatedText\":\"\\u0434\\u043e\\u043c\",\"match\":1},\"responseStatus\":200}")=="дом","translate parse"); bool th=false; try{Net.Parse("{\"responseData\":{\"translatedText\":\"MYMEMORY WARNING\"},\"responseStatus\":\"429\"}");}catch{th=true;} Ok(th,"limit is an error, not a translation");
+    var bar=new Rectangle(0,1392,2560,48); var iv=new List<int[]>{new[]{10,110},new[]{935,965},new[]{970,1200},new[]{1210,1640},new[]{2320,2345},new[]{2350,2550}}; Ok(Gaps.Pick(bar,iv,965)==new Rectangle(1640,1392,680,48),"gap like on the screenshot: "+Gaps.Pick(bar,iv,965));
+    var js="{\"tag_name\":\"v9.2.0\",\"assets\":[{\"name\":\"Slova.exe\",\"size\":3,\"digest\":\"sha256:AB\",\"browser_download_url\":\"https://github.com/"+Updater.Repo+"/releases/download/v9.2.0/Slova.exe\"}]}";
+    var rl=Updater.Parse(js); Ok(rl.V==new Version(9,2,0,0)&&rl.V>Updater.Current&&rl.Sha=="ab","release parse"); th=false; try{Updater.Parse(js.Replace("sha256:AB","x"));}catch{th=true;} Ok(th,"no checksum, no update");
+    var ex=Path.Combine(Store.Dir,"q.exe"); File.WriteAllText(ex,"old"); Updater.Swap(ex,new byte[]{65}); Ok(File.ReadAllText(ex)=="A"&&File.ReadAllText(ex+".old")=="old","swap");
+    File.AppendAllText(Store.BaseFile,"die Probe | rehearsal | репетиция\r\n"); Store.Init(); Ok(Store.Cards.Any(c=>c.De=="die Probe"),"edited list is kept");
+    File.WriteAllText(Store.BaseFile,"x | y | z"); Store.Set("baseHash",Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z"))); Store.Init(); Ok(Store.Cards.Count(c=>!c.Own)==140,"untouched list is refreshed");
+    var k0=Store.Cards.First(c=>c.De=="der Kunde"); k0.Known=true; Ok(Store.Replace(k0.Key,new Card{De="der Kunde",En="client",Ru="клиент"})&&Store.Cards.Any(c=>c.En=="client"&&c.Known)&&Store.Cards.All(c=>c.En!="customer"),"edit keeps progress");
+    Ok(!Store.Replace(Store.Cards.First(c=>c.De=="der Kunde").Key,Store.Cards.First(c=>c.De=="der Mut")),"no duplicate by edit"); Ok(Store.Replace(Store.Cards.First(c=>c.De=="der Kunde").Key,null)&&Store.Cards.All(c=>c.De!="der Kunde"),"delete");
+    Store.WriteStudy("{\"a\":1}"); Store.WriteStudy("{\"a\":2}"); Ok(Store.ReadStudy()=="{\"a\":2}","study saved"); File.WriteAllText(Store.StudyFile,"{\"a"); Ok(Store.ReadStudy()=="{\"a\":1}","broken study file falls back");
+    return true; }
+  return false; } }
+class FakeBar:Form{ string cls; Rectangle r; public FakeBar(string c,Rectangle q){cls=c;r=q;nw=new Nw(c,q);} Nw nw;
+ class Nw:NativeWindow{ public Nw(string c,Rectangle r){ Reg(c); H=CreateWindowEx(0x8|0x80,c,"",0x90000000,r.X,r.Y,r.Width,r.Height,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero); } public IntPtr H; }
+ delegate IntPtr WP(IntPtr h,uint m,IntPtr w,IntPtr l); static WP dp=DefWindowProc; 
+ [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential,CharSet=System.Runtime.InteropServices.CharSet.Unicode)] struct WC{public uint s;public WP p;public int a,b;public IntPtr i,ic,cu,br;public string mn,cn;}
+ [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr DefWindowProc(IntPtr h,uint m,IntPtr w,IntPtr l);
+ [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)] static extern ushort RegisterClass(ref WC c);
+ [System.Runtime.InteropServices.DllImport("gdi32.dll")] static extern IntPtr CreateSolidBrush(int c);
+ [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr CreateWindowEx(int ex,string c,string t,uint st,int x,int y,int w,int h,IntPtr p,IntPtr m,IntPtr i,IntPtr l);
+ static void Reg(string c){ var w=new WC{p=dp,cn=c,br=CreateSolidBrush(0x2c2c2c)}; RegisterClass(ref w);} }
