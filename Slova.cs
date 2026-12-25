@@ -19,7 +19,7 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Слова на панели задач")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8", FrameworkDisplayName = ".NET Framework 4.8")]
 
 static class Native
@@ -987,7 +987,7 @@ if (Store.Get("layout", "") != "2") { Store.Set("layout", "2"); Store.Set("drift
         var on = set.Split(','); var d = Hw.Now; var l = new List<Block>(); float big = 14.5f * S, small = 12 * S; Color hot = light ? Color.FromArgb(255, 176, 62, 0) : Color.FromArgb(255, 255, 178, 92); Func<double, string> gb = x => x.ToString("0.0", CultureInfo.GetCultureInfo("ru")) + " ГБ";
         Action<string, string, string, string, double> dev = (key, kt, kl, name, lim) =>
         {
-            var a = new List<Seg>(); var t = Hw.Num(d, key, "temp"); if (on.Contains(kt)) a.Add(new Seg(N(t, "°"), t >= lim ? hot : C1, true)); if (on.Contains(kl)) a.Add(new Seg((a.Count > 0 ? "  " : "") + N(Hw.Num(d, key, "load"), " %"), C1, true)); if (key == "gpu" && on.Contains("vr")) { var m = Hw.Num(d, key, "mem"); a.Add(new Seg((a.Count > 0 ? "  " : "") + (m == null ? "– ГБ" : gb(m.Value)), C1, true)); }
+            var a = new List<Seg>(); var t = Hw.Num(d, key, "temp"); if (on.Contains(kt) && (t != null || !on.Contains(kl) && !(key == "gpu" && on.Contains("vr")))) a.Add(new Seg(N(t, "°"), t >= lim ? hot : C1, true)); if (on.Contains(kl)) a.Add(new Seg((a.Count > 0 ? "  " : "") + N(Hw.Num(d, key, "load"), " %"), C1, true)); if (key == "gpu" && on.Contains("vr")) { var m = Hw.Num(d, key, "mem"); a.Add(new Seg((a.Count > 0 ? "  " : "") + (m == null ? "– ГБ" : gb(m.Value)), C1, true)); }
             if (a.Count == 0) return; var b = new Block { PA = big, PB = small, A = a }; b.W = Paint_.Width(a, big); if (names) { b.B = new List<Seg> { new Seg(name, C2, false) }; b.W = Math.Max(b.W, Paint_.Width(b.B, small)); } l.Add(b);
         };
         dev("cpu", "ct", "cl", "Процессор", 90); dev("gpu", "gt", "gl", "Видеокарта", 85);
@@ -1432,7 +1432,7 @@ static class Dict
     {
         var o = new List<string>(); var ipa = new List<string[]>();
         foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}")) { var p = m.Groups[1].Value.Split('|'); var t = p.FirstOrDefault(x => x.StartsWith("/")); var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? ""; if (t != null) ipa.Add(new[] { Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British)\\b") && Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "" : Regex.IsMatch(a, "\\b(RP|UK|SSB|SSBE|British|England)\\b") ? "брит." : Regex.IsMatch(a, "\\b(GA|GenAm|US|American)\\b") ? "амер." : a == "" ? "" : "?", t }); }
-        var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "") ?? ipa.FirstOrDefault();
+        var uk = ipa.FirstOrDefault(x => x[0] == "брит."); var us = ipa.FirstOrDefault(x => x[0] == "амер."); var any = ipa.FirstOrDefault(x => x[0] == "");
         if (uk != null && us != null && uk[1] == us[1] || uk == null && us == null) { if (any != null) o.Add("ipa\t\t" + (uk ?? any)[1]); } else { if (uk != null) o.Add("ipa\tбрит.\t" + uk[1]); if (us != null) o.Add("ipa\tамер.\t" + us[1]); }
         string pos = "", gloss = null; var ru = new List<string[]>(); var syn = new List<string>(); var def = new List<string>();
         foreach (var l in s.Split('\n'))
@@ -1440,7 +1440,7 @@ static class Dict
             var hd = Regex.Match(l, "^(===+)\\s*([^=]+?)\\s*===+\\s*$"); if (hd.Success) { if (Regex.IsMatch(hd.Groups[2].Value, "^(Noun|Verb|Adjective|Adverb|Preposition|Conjunction|Pronoun|Interjection|Phrase|Prepositional phrase|Determiner|Particle)$")) pos = hd.Groups[2].Value; gloss = null; continue; }
             var tt = Regex.Match(l, "^\\{\\{(?:trans-top|trans-top-also|trans-top-see)\\|(.*)\\}\\}\\s*$"); if (tt.Success) { gloss = Clean(Regex.Replace(tt.Groups[1].Value, "\\{\\{[a-z]+\\|en\\|([^{}|]*)[^{}]*\\}\\}", "$1").Split('|').FirstOrDefault(x => !Regex.IsMatch(x, "^[a-z0-9]+=")) ?? ""); continue; }
             if (l.StartsWith("{{trans-bottom")) { gloss = null; continue; }
-            if (gloss != null && Regex.IsMatch(l, "^\\*\\s*Russian:")) { var t = Join(Regex.Matches(l, "\\{\\{tt?\\+?\\|ru\\|([^|}]+)").Cast<Match>().Select(x => x.Groups[1].Value), 3); if (t != "" && !ru.Any(x => x[0] == pos && x[2] == t)) ru.Add(new[] { pos, gloss.Length > 90 ? gloss.Substring(0, 88) + "…" : gloss, t }); continue; }
+            if (gloss != null && Regex.IsMatch(l, "^\\*\\s*Russian:")) { var t = Join(Regex.Matches(Regex.Replace(l, "\\[\\[(?:[^\\]|]*\\|)?([^\\]|]*)\\]\\]", "$1"), "\\{\\{tt?\\+?\\|ru\\|([^|}]+)").Cast<Match>().Select(x => x.Groups[1].Value), 3); if (t != "" && !ru.Any(x => x[0] == pos && x[2] == t)) ru.Add(new[] { pos, gloss.Length > 90 ? gloss.Substring(0, 88) + "…" : gloss, t }); continue; }
             var sy = Regex.Match(l, "\\{\\{syn(?:onyms)?\\|en\\|([^{}]*)\\}\\}"); if (sy.Success && (!verb || pos == "Verb")) syn.AddRange(sy.Groups[1].Value.Split('|').Where(x => x != "" && !x.Contains("=") && !x.Contains(":")).Select(x => Clean(x.Split('#')[0])).Where(x => x.Length > 1 && x.Length < 30));
             if (Regex.IsMatch(l, "^#\\s") && (!verb || pos == "Verb")) { var t = Clean(l.Substring(1)); if (t.Length > 8 && t.Length < 160) def.Add(t); }
         }
@@ -2019,7 +2019,7 @@ static class Hw
         if (t != null) c["temp"] = t.V; var w = Best(rows, "W", cpuP); if (w != null) c["power"] = w.V;
         if (!g.ContainsKey("temp")) { var gt = Best(rows, "°C", new[] { "^GPU temperature$", "^GPU Core$" }); if (gt != null) g["temp"] = gt.V; } var hs = Best(rows, "°C", new[] { "Hot ?Spot" }); if (hs != null) g["hot"] = hs.V;
         var ms = new MEM { len = 64 }; var ram = new Dictionary<string, object>(); if (GlobalMemoryStatusEx(ref ms)) { ram["total"] = ms.total / 1073741824.0; ram["used"] = (ms.total - ms.avail) / 1073741824.0; ram["load"] = (double)ms.load; }
-        var d = new Dictionary<string, object> { { "t", "hw" }, { "cpu", c }, { "ram", ram }, { "src", src }, { "disks", Disks() }, { "more", rows.Where(x => x.V > 0 && x != t).GroupBy(x => x.Group).Select(x => (object)new Dictionary<string, object> { { "g", x.Key }, { "rows", x.Take(40).Select(q => (object)new object[] { q.Label, Show(q.V, q.Unit) }).ToArray() } }).Take(14).ToArray() } }; if (g.Count > 0) d["gpu"] = g;
+        var d = new Dictionary<string, object> { { "t", "hw" }, { "cpu", c }, { "ram", ram }, { "src", src }, { "disks", Disks() }, { "more", rows.Where(x => x.V > 0 && x != t).GroupBy(x => x.Group).Select(x => (object)new Dictionary<string, object> { { "g", x.Key }, { "rows", x.Take(40).Select(q => (object)new object[] { q.Label, Show(q.V, q.Unit) }).ToArray() } }).Take(14).ToArray() } }; if (g.ContainsKey("temp") || g.ContainsKey("memTotal")) d["gpu"] = g;
         foreach (var k in new[] { "cpu", "gpu", "ram" }) { object o; if (!d.TryGetValue(k, out o)) continue; Remember(k, (Dictionary<string, object>)o); } return d;
     }
     public static string Show(double v, string u) { return (u == "°C" ? Math.Round(v) + "°" : u == "RPM" ? Math.Round(v) + " об/мин" : Math.Round(v, v < 10 ? 1 : 0).ToString(CultureInfo.GetCultureInfo("ru")) + " Вт"); }
