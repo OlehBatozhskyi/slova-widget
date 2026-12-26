@@ -1,63 +1,4 @@
-// ---- импорт: слова уходят в ChatGPT с готовым промптом, ответ возвращается карточками ----
-const importPrompt = (
-  words,
-) => `Сделай из моих слов карточки для программы «Слова». Я говорю по-русски и учу немецкий (${levels("de").join(", ")}) и английский (${levels("en").join(", ")}).
-
-Одна карточка это одна строка. В строке ровно 6 полей, между ними вертикальная черта:
-немецкий | английский | русский | пример на немецком | пример на английском | перевод примера на русский
-
-Правила:
-- Слова могут быть на любом языке, остальные два добавь сам. Опечатки исправь.
-- Немецкие существительные с артиклем в единственном числе (der Vertrag). Глаголы в начальной форме, возвратные с sich, с нужным предлогом (sich bewerben um). Английские глаголы с to.
-- В русском поле от одного до трёх самых частых значений через запятую.
-- Пример: короткое живое предложение на 5–10 слов, в нём есть само слово. Немецкий и английский примеры значат одно и то же.
-- Внутри полей не ставь вертикальную черту.
-- Если я написал тему, а не слова, подбери слова сам: столько, сколько я прошу, а без числа 20.
-- В ответе только один блок кода со строками карточек. Без заголовка, нумерации и пояснений.
-
-Образец строки:
-der Vertrag | contract | договор | Ich habe den Vertrag gestern unterschrieben. | I signed the contract yesterday. | Я вчера подписал договор.
-
-Мои слова:
-${words}`;
-
-const CYR = /[а-яё]/i;
-// Понимает ответ с чертой, таблицу Markdown и строки через табуляцию; лишний текст вокруг пропускает
-function parseCards(text) {
-  const cards = [],
-    bad = [];
-  const seen = new Set();
-  for (let line of text.replace(/\r/g, "").split("\n")) {
-    line = line.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "").trim();
-    if (!line || /^```/.test(line) || line[0] == "#" || /^[|\s:–—-]+$/.test(line)) continue;
-    const sep = line.includes("|") ? "|" : line.includes("\t") ? "\t" : "";
-    if (!sep) continue;
-    if (sep == "|") line = line.replace(/^\|/, "").replace(/\|$/, "");
-    const f = line.split(sep).map((x) => {
-      x = x.replace(/\*\*|`/g, "").trim();
-      return /^[-–—]$/.test(x) ? "" : x;
-    });
-    if (/^(немецк|deutsch$|german$|de$)/i.test(f[0])) continue;
-    let [de = "", en = "", ru = "", exDe = "", exEn = "", exRu = ""] = f;
-    // Два поля: слово и перевод
-    if (f.length == 2) {
-      const [w, r] = CYR.test(f[0]) ? [f[1], f[0]] : f;
-      const eng = /^to\s/i.test(w) || (st.o.lang == "en" && !/^(der|die|das|sich)\s|[äöüß]/i.test(w));
-      [de, en, ru] = eng ? ["", w, r] : [w, "", r];
-    }
-    if (/^to\s/i.test(de) && !/^to\s/i.test(en)) [de, en] = [en, de];
-    if ((!de && !en) || !CYR.test(ru) || CYR.test(de + en)) {
-      bad.push(f.join(" | "));
-      continue;
-    }
-    const key = (de + "|" + en).toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    cards.push({ de, en, ru, exDe, exEn, exRu });
-  }
-  return { cards, bad };
-}
-
+// ---- окно импорта ----
 let imp = null;
 function importer() {
   const D = $("#dlg");
@@ -106,9 +47,12 @@ function importer() {
 function importDraw() {
   const { cards, bad } = parseCards($("#ia").value);
   const bare = (w) => w.toLowerCase().replace(/^(der|die|das|sich|to)\s+/, "");
-  const have = new Set(S.cards.map((c) => bare(c.de || c.en)));
+  // Своё слово без разбора дополняется, остальные уже известные по умолчанию не берём
+  const have = new Map(S.cards.map((c) => [bare(c.de || c.en), c])),
+    was = (c) => have.get(bare(c.de || c.en)),
+    fills = (c) => c.info && was(c) && was(c).own && !was(c).inf;
   imp.cards = cards;
-  imp.off = new Set(cards.map((c, i) => (have.has(bare(c.de || c.en)) ? i : -1)).filter((i) => i >= 0));
+  imp.off = new Set(cards.map((c, i) => (was(c) && !fills(c) ? i : -1)).filter((i) => i >= 0));
   const old = new Set(imp.off);
   const btn = $("#y", $("#dlg"));
   const count = () => {
@@ -118,6 +62,7 @@ function importDraw() {
   };
   const info = [
     cards.length && "Нажми на строку, чтобы не брать её",
+    cards.some(fills) && "дополню свои: " + cards.filter(fills).length,
     old.size && "уже есть: " + old.size,
     bad.length && "не понял строк: " + bad.length,
   ].filter(Boolean);
@@ -153,9 +98,13 @@ function clipGot(text) {
   importDraw();
   FX.play("place");
 }
-function addedGot(n) {
+function addedGot(n, full) {
   if ($("#dlg").classList.contains("imp")) shutDlg();
-  toast(n ? "Добавлено: " + plural(n, "слово", "слова", "слов") : "Все эти слова уже есть");
+  const w = (k) => plural(k, "слово", "слова", "слов");
+  toast(
+    [n && "Добавлено: " + w(n), full && "расписано подробно: " + w(full)].filter(Boolean).join(", ") ||
+      "Все эти слова уже есть",
+  );
   if (n && page == "words") {
     const f = $("#f");
     f.value = "own";

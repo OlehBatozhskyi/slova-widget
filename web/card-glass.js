@@ -198,7 +198,7 @@ function frame(now) {
     growStep(dt);
     return;
   }
-  if (fly && (fly.a <= 0 || still)) {
+  if (fly && (fly.a <= 0 || fly.m <= 0 || still)) {
     fly.el.remove();
     fly = null;
   }
@@ -245,9 +245,9 @@ function draw() {
   let bmin = 1;
   for (let i = 0; i < 4; i++) put(3 + i, 0, 0, 1, 1, 1, 0, 0);
   if (fly) {
-    put(7, fly.x, fly.y, Math.max(CW * fl2(fly), 3), CH, 36, fly.r, cl(fly.a));
+    put(7, fly.x, fly.y, Math.max(CW * fl2(fly), 3), CH, 36, fly.r, cl(fly.a) * fly.m);
     fly.el.style.transform = tf(fly.x, fly.y, fly.r, 1, fly.ry, 1, 1);
-    fly.el.style.opacity = cl(fly.a * 1.3);
+    fly.el.style.opacity = cl(fly.a * 1.3) * fly.m;
     fly.el.classList.toggle("turn", Math.cos(fly.ry) < 0);
   } else put(7, 0, 0, 1, 1, 1, 0, 0);
   tn.fill(0);
@@ -314,7 +314,28 @@ function paint(bmin, look = 0) {
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D, texB);
   gl.activeTexture(gl.TEXTURE0);
+  // Рисуем только там, где есть стекло и его тень: размер окна на скорость не влияет
+  let x0 = 1e9,
+    y0 = 1e9,
+    x1 = -1e9,
+    y1 = -1e9;
+  for (let i = 0; i < 8; i++) {
+    if (pr[i * 4 + 2] < 0.004) continue;
+    const [x, y, w, h] = bx.subarray(i * 4, i * 4 + 4),
+      c = Math.abs(Math.cos(pr[i * 4 + 1])),
+      s = Math.abs(Math.sin(pr[i * 4 + 1])),
+      a = w * c + h * s + 72,
+      b = w * s + h * c + 72;
+    x0 = Math.min(x0, x - a);
+    x1 = Math.max(x1, x + a);
+    y0 = Math.min(y0, y - b);
+    y1 = Math.max(y1, y + b);
+  }
+  if (x1 < x0) return;
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(Math.floor(x0 * d), Math.floor(rh - y1 * d), Math.ceil((x1 - x0) * d) + 1, Math.ceil((y1 - y0) * d) + 1);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disable(gl.SCISSOR_TEST);
 }
 // Карточка замерла: ставим её ровно по пикселям экрана и без 3D, иначе видеокарта размывает буквы
 const snap = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio,

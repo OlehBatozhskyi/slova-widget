@@ -377,12 +377,12 @@ class Study : Form
         Post(new Dictionary<string, object> { { "t", "theme" }, { "light", app.Light } });
     }
 
-    public void State(Dictionary<string, object> moved)
+    public void State(object moved)
     {
         Post(Build(app, moved));
     }
 
-    public static Dictionary<string, object> Build(App app, Dictionary<string, object> moved)
+    public static Dictionary<string, object> Build(App app, object moved)
     {
         Store.ReloadIfChanged();
         object study;
@@ -424,6 +424,7 @@ class Study : Form
                         { "kind", c.Kind },
                         { "fam", c.Family },
                         { "note", c.Note },
+                        { "inf", c.Info.Length > 0 ? c.Info : null },
                         { "own", c.Own },
                         { "known", c.Known },
                         { "active", c.Active },
@@ -466,6 +467,10 @@ class Study : Form
 
     // Пока открыт импорт, скопированный ответ подхватывается сам, стоит вернуться в окно
     bool clip;
+    public bool Importing
+    {
+        get { return clip; }
+    }
 
     void ReadClip()
     {
@@ -592,6 +597,8 @@ class Study : Form
                     .Select(d =>
                     {
                         Func<string, string> g = k => d.ContainsKey(k) ? d[k] as string ?? "" : "";
+                        object inf;
+                        d.TryGetValue("info", out inf);
                         return Card.Parse(
                             new Card
                             {
@@ -601,15 +608,23 @@ class Study : Form
                                 ExDe = g("exDe"),
                                 ExEn = g("exEn"),
                                 ExRu = g("exRu"),
+                                Info = inf is object[] ? ((object[])inf).Select(x => x as string ?? "").ToArray() : new string[0],
                             }.ToLine()
                         );
                     })
                     .Where(c => c != null)
                     .ToList();
-                int added = Store.AddOwn(list);
-                State(null);
+                var done = Store.Enrich(list);
+                State(done.Moved);
                 app.Refresh_();
-                Post(new Dictionary<string, object> { { "t", "added" }, { "n", added } });
+                Post(
+                    new Dictionary<string, object>
+                    {
+                        { "t", "added" },
+                        { "n", done.Added },
+                        { "full", done.Full.Count },
+                    }
+                );
                 break;
             case "chat":
                 Process.Start("https://chatgpt.com/");

@@ -20,6 +20,7 @@ async function show(m) {
   const k = innerWidth / m.w;
   A = { x: m.ax * k, y: m.ay * k, w: m.aw * k, h: m.ah * k };
   HOME = { x: cl(A.x, CW / 2 + 40, innerWidth - CW / 2 - 40), y: A.y - A.h / 2 - 26 - CH / 2 };
+  EDGE = m.edge || [false, false];
   $$(".c").forEach((e) => e.remove());
   fly = null;
   drag = null;
@@ -162,7 +163,10 @@ function recv(m) {
   } else if (m.t == "trex") exGot(m);
   else if (m.t == "hw") hwLive(m);
   else if (m.t == "noted") noted(m);
-  else if (m.t == "grow") grow(m);
+  else if (m.t == "full") {
+    movedRec(m.moved);
+    noteFull();
+  } else if (m.t == "grow") grow(m);
   else if (m.t == "melt" && gm) {
     gm.melt = true;
     kick();

@@ -147,7 +147,26 @@ function flip() {
   }
   kick();
 }
+// Сколько места от карточки до края окна. Где край окна это край экрана, там не ограничиваем: карточка просто уходит за экран
+let EDGE = [false, false];
+const HALF = 235, // половина наклонённой карточки с тенью
+  room = (s) => (EDGE[s > 0 ? 1 : 0] ? 1e4 : (s > 0 ? innerWidth - HOME.x : HOME.x) - HALF),
+  // Чем дальше тянешь, тем туже: карточка не доезжает до края
+  pullX = (dx) => {
+    const a = Math.abs(dx),
+      s = Math.sign(dx),
+      from = 100,
+      more = Math.max(room(s) * 0.62 - from, 30);
+    return a <= from || room(s) > 9e3 ? dx : s * (from + more * (1 - Math.exp((from - a) / more)));
+  },
+  // Улетая, тает раньше, чем коснётся края
+  melt = (x) => {
+    const d = x - HOME.x,
+      r = room(d);
+    return r > 9e3 ? 1 : cl((r - Math.abs(d)) / (r * 0.38));
+  };
 function toss(vx, vy, tint) {
+  if (room(vx) < 9e3) vx = cl(vx, -1300, 1300); // путь короткий, слишком быстрый полёт не разглядеть
   const f = {
     el: cur.el,
     x: X.x + DX.x,
@@ -159,15 +178,18 @@ function toss(vx, vy, tint) {
     vx,
     vy,
     a: 1.25,
+    m: 1,
     tint,
     step(h) {
       this.x += this.vx * h;
+      this.vx *= Math.exp(-3.5 * h);
       this.y += this.vy * h;
       this.vy += 900 * h;
       this.r += this.vx * 0.0011 * h;
       this.rv += (-150 * (this.ry - this.rt) - 17 * this.rv) * h;
       this.ry += this.rv * h;
       this.a -= h * 3.1;
+      this.m = melt(this.x);
     },
   };
   if (fly) fly.el.remove();
@@ -292,7 +314,7 @@ addEventListener("pointermove", (e) => {
   drag.px = e.clientX;
   drag.py = e.clientY;
   drag.t = n;
-  DX.x = DX.t = dx;
+  DX.x = DX.t = pullX(dx);
   DY.x = DY.t = dy * 0.45;
   DX.v = drag.vx;
   DY.v = drag.vy * 0.45;

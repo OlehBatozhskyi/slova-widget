@@ -638,6 +638,45 @@ static class Tests
                 string.Join("|", Inbox.Split(" Kran, though;  der  Bagger.\r\nkran\n,x")) == "Kran|though|der Bagger",
                 "notes are split"
             );
+            var bare = Card.Parse("der Baukran | crane | кран");
+            var ownEn = Card.Parse("| scaffoldy | леса");
+            Store.AddOwn(new[] { bare, ownEn });
+            var tail =
+                " | des Baukrans, die Baukräne | - | - | Bau + Kran | - | Der Kran steht. = Кран стоит. / Er fällt. = Он падает. | crane: ещё и журавль";
+            var ans = Inbox.Answer(
+                "Вот:\r\n```\r\nder Baukran | crane | кран, подъёмник | Der Baukran hebt. | The crane lifts. | Кран поднимает."
+                    + tail
+                    + "\r\ndas Gerüsty | scaffoldy | строительные леса | A. | B. | В."
+                    + tail
+                    + "\r\nder Neuling | novice | новичок | A. | B. | В."
+                    + tail
+                    + "\r\n```\r\nпросто | текст"
+            );
+            Ok(ans.Count == 3 && ans[0].Info.Length == 7 && ans[0].Info[1] == "", "chat answer is read");
+            Ok(
+                Inbox.Answer("a | b | c").Count == 0
+                    && Inbox.Answer("Сделай из моих слов карточки\n" + bare.ToLine() + tail).Count == 0,
+                "other text is ignored"
+            );
+            Store.WriteStudy("{\"rec\":{\"|scaffoldy|#en\":{\"i\":3}},\"o\":{}}");
+            var fill = Store.Enrich(ans);
+            Store.MoveStudy(fill.Moved);
+            var bk = Store.Cards.First(c => c.De == "der Baukran");
+            Ok(
+                fill.Added == 1
+                    && fill.Full.Count == 2
+                    && fill.Moved.Count == 1
+                    && bk.Ru == "кран, подъёмник"
+                    && bk.ExRu == "Кран поднимает."
+                    && bk.Info[6].StartsWith("crane")
+                    && Store.ReadStudy().Contains("das gerüsty|scaffoldy|#en"),
+                "own words are filled in, progress moves"
+            );
+            Ok(Store.Enrich(ans).Full.Count == 0 && Store.Enrich(ans).Added == 0, "second answer changes nothing");
+            Store.Replace(bk.Key, Card.Parse("der Baukran | tower crane | кран"));
+            Ok(Store.Cards.First(c => c.De == "der Baukran").Info.Length == 7, "editing keeps the details");
+            foreach (var c in Store.Cards.Where(c => c.Own && c.Info.Length > 0).Select(c => c.Key).ToArray())
+                Store.Replace(c, null);
             Inbox.Add(new[] { "Kran", "though" });
             Inbox.Add(new[] { "kran" });
             Inbox.Remove("KRAN");

@@ -147,7 +147,8 @@ class Glass : Form
         Unguard();
         float S = m.S;
         scale = S;
-        int w = (int)(560 * S),
+        // Широкое окно, чтобы карточку можно было тянуть в стороны и она не обрезалась
+        int w = Math.Min((int)((hw == null && !note ? 1100 : 560) * S), m.R.Width),
             h = (int)(740 * S) + word.Height,
             x = word.X + word.Width / 2 - w / 2,
             y = word.Bottom - h;
@@ -194,6 +195,7 @@ class Glass : Form
         o["aw"] = word.Width;
         o["ah"] = word.Height - 8 * S;
         o["key"] = card.Key;
+        o["edge"] = new[] { x <= m.R.X, x + w >= m.R.Right };
         o["ex"] = ex;
         o["coach"] = app.Coach;
         if (note)
@@ -466,6 +468,9 @@ class Glass : Form
                 break;
             case "note":
                 app.Note(m["text"] as string);
+                break;
+            case "chat":
+                app.AskChat(m["text"] as string);
                 break;
             case "unnote":
                 app.Unnote(m["key"] as string);

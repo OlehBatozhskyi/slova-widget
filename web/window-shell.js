@@ -155,7 +155,7 @@ function recv(m) {
   else if (m.t == "pos") G.pos(m);
   else if (m.t == "win") G.kick(500);
   else if (m.t == "clip") clipGot(m.text);
-  else if (m.t == "added") addedGot(m.n);
+  else if (m.t == "added") addedGot(m.n, m.full);
   else if (m.t == "wiki") wikiGot(m);
   else if (m.t == "trex") exGot(m);
   else if (m.t == "look") {
@@ -183,17 +183,7 @@ function recv(m) {
       st.o = setup(st.o);
     }
     look(m.light, S.set.tint);
-    if (m.moved && m.moved.from != m.moved.to) {
-      for (const l of ["de", "en"]) {
-        const a = m.moved.from + "#" + l,
-          b = m.moved.to + "#" + l;
-        if (st.rec[a]) {
-          st.rec[b] = st.rec[a];
-          delete st.rec[a];
-        }
-      }
-      save();
-    }
+    movedRec(m.moved);
     if (first) go(m.hello ? "hello" : "home");
     else if (page == "words" && PAGES.words.draw) PAGES.words.draw();
     else if (page == "set" || page == "home") {

@@ -17,6 +17,7 @@ class Card
         Note = "",
         ExRu = "",
         LevelEn = "";
+    public string[] Info = new string[0]; // разбор слова из чата, те же поля, что в info.txt после самого слова
     public bool Own,
         Known,
         Active,
@@ -35,10 +36,12 @@ class Card
     public string ToLine()
     {
         var a = string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn));
-        if (Level == "" && ExRu == "")
+        if (Level == "" && ExRu == "" && Info.Length == 0)
             return a;
         a = string.Join(" | ", a, C(Level), C(Kind), C(Family), C(Note), C(LevelEn));
-        return ExRu == "" ? a : a + " | " + C(ExRu);
+        if (ExRu != "" || Info.Length > 0)
+            a += " | " + C(ExRu);
+        return Info.Length == 0 ? a : a + " | " + string.Join(" | ", Info.Select(C));
     }
 
     public void Tags(Card c)
@@ -70,6 +73,7 @@ class Card
             Note = g(8),
             LevelEn = g(9),
             ExRu = g(10),
+            Info = p.Skip(11).Any(x => x != "") ? Enumerable.Range(11, 7).Select(g).ToArray() : new string[0],
         };
         return c.De == "" && c.En == "" ? null : c;
     }
@@ -432,7 +436,11 @@ static class Store
         {
             var o = Cards.FirstOrDefault(c => c.Key == oldKey);
             if (o != null)
+            {
                 now.Tags(o);
+                if (now.Info.Length == 0)
+                    now.Info = o.Info;
+            }
         }
         if (now != null && now.Key != oldKey && Cards.Any(c => c.Key == now.Key))
             return false;
@@ -475,6 +483,91 @@ static class Store
             }
         }
         return true;
+    }
+
+    // Ответ чата: новые слова добавляются, а свои, записанные без разбора, дополняются
+    public class Filled
+    {
+        public int Added;
+        public List<Card> Full = new List<Card>();
+        public List<Dictionary<string, object>> Moved = new List<Dictionary<string, object>>();
+    }
+
+    public static Filled Enrich(IEnumerable<Card> cs)
+    {
+        ReloadIfChanged();
+        var r = new Filled();
+        var fresh = new List<Card>();
+        foreach (var c in cs)
+        {
+            var h = c.Info.Length == 0 ? null : Cards.FirstOrDefault(x => x.Own && x.Info.Length == 0 && Same(x, c));
+            if (h == null)
+            {
+                fresh.Add(c);
+                continue;
+            }
+            bool keep = h.ExDe != "" && h.ExEn != "" || h.ExRu != "";
+            var now = new Card
+            {
+                De = h.De != "" ? h.De : c.De,
+                En = h.En != "" ? h.En : c.En,
+                Ru = string.Join(
+                    ", ",
+                    (h.Ru + "," + c.Ru)
+                        .Split(',')
+                        .Select(x => x.Trim())
+                        .Where(x => x != "")
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Take(4)
+                ),
+                ExDe = keep ? h.ExDe : c.ExDe,
+                ExEn = keep ? h.ExEn : c.ExEn,
+                ExRu = keep ? h.ExRu : c.ExRu,
+                Info = c.Info,
+            };
+            var was = h.Key;
+            if (!Replace(was, now))
+                continue;
+            r.Full.Add(now);
+            if (was != now.Key)
+                r.Moved.Add(new Dictionary<string, object> { { "from", was }, { "to", now.Key } });
+        }
+        r.Added = AddOwn(fresh);
+        return r;
+    }
+
+    // Большое окно закрыто: прогресс карточек со сменившимся ключом переносим прямо в файле
+    public static void MoveStudy(List<Dictionary<string, object>> moved)
+    {
+        if (moved.Count == 0)
+            return;
+        try
+        {
+            var st = Study.J.DeserializeObject(ReadStudy()) as Dictionary<string, object>;
+            object o;
+            if (st == null || !st.TryGetValue("rec", out o) || !(o is Dictionary<string, object>))
+                return;
+            var rec = (Dictionary<string, object>)o;
+            foreach (var m in moved)
+            foreach (var l in new[] { "#de", "#en" })
+            {
+                object v;
+                if (!rec.TryGetValue(m["from"] + l, out v))
+                    continue;
+                rec.Remove(m["from"] + l);
+                rec[m["to"] + l] = v;
+            }
+            WriteStudy(Study.J.Serialize(st));
+        }
+        catch (ArgumentException) { }
+        catch (IOException) { }
+    }
+
+    static bool Same(Card a, Card b)
+    {
+        return a.Key == b.Key
+            || a.De != "" && Inbox.Bare(a.De) == Inbox.Bare(b.De)
+            || (a.De == "" || b.De == "") && a.En != "" && Inbox.Bare(a.En) == Inbox.Bare(b.En);
     }
 
     public static int AddOwn(IEnumerable<Card> cs)

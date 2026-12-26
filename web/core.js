@@ -164,6 +164,19 @@ const INFO = {};
   const p = l.split("|");
   if (p.length == 8) INFO[p[0]] = p;
 });
+// Разбор слова: готовый из набора или свой, полученный из чата
+const infoOf = (c) => INFO[c.de] || (c.inf && [c.de, ...c.inf]);
+// У карточки сменился ключ (дописали второй язык): её прогресс переезжает
+function movedRec(list) {
+  for (const { from, to } of [].concat(list || []))
+    if (from != to)
+      for (const l of ["de", "en"])
+        if (st.rec[from + "#" + l]) {
+          st.rec[to + "#" + l] = st.rec[from + "#" + l];
+          delete st.rec[from + "#" + l];
+          save();
+        }
+}
 const XR = {};
 /*EX*/ "".split("\n").forEach((l) => {
   const p = l.split("|");
@@ -312,6 +325,10 @@ function sents(c, l) {
   const own = l == "de" ? c.exDe : c.exEn,
     a = (SBY[c.key] || []).filter((s) => s.l == l);
   if (own && !a.some((s) => s.t == own)) a.unshift({ l, t: own, ru: exRu(c, own), w: {} });
+  // Ещё примеры из чата
+  if (l == "de" && c.inf && c.inf[5])
+    for (const [t, ru] of pairsOf(c.inf[5]))
+      if (t && ru && !a.some((s) => s.t == t)) a.push({ l, t: t.trim(), ru: ru.trim(), w: {} });
   return a
     .map((s) => {
       const w = weakIn(s, c.key);
@@ -387,7 +404,7 @@ function enForms(c) {
 }
 function enNote(c) {
   const x = XR[c.de],
-    p = INFO[c.de],
+    p = infoOf(c),
     v = isVerb(c) ? enBase(c).slice(3) : "";
   let n = (x && x[5]) || (p && p[7]) || "";
   if (v && n.startsWith(v + ", ")) n = n.replace(/^[a-z ,;]+\. /, "");
@@ -401,7 +418,7 @@ const exPair = (x, c) => {
 // Всё о слове: свой разбор, а чего в нём нет, добирается из Викисловаря. Английская карточка рассказывает про английское слово, немецкое в конце
 function infoHTML(c, l) {
   l = l || (c.de ? "de" : "en");
-  const p = INFO[c.de],
+  const p = infoOf(c),
     nt = enNote(c),
     fo = enForms(c);
   if (l == "en" && c.en) {

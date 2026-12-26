@@ -16,7 +16,13 @@ RClick; Start-Sleep 4; $noted = $false
 for ($n = 0; $n -lt 5 -and -not $noted; $n++) { [Windows.Forms.SendKeys]::SendWait('Schubkarre, contract, xqzvw{ENTER}'); $noted = Until { (Has inbox.txt Schubkarre) -or (Has my-words.txt Schubkarre) } 4 }
 if (-not $noted) { Shot note1.png; throw 'The word was not noted' }
 $tr = Until { Has my-words.txt Schubkarre } 15; Start-Sleep 3; Shot note1.png; "noted: attempt $n, translated $tr"   # перевод зависит от чужих сайтов, без него выпуск не держим
-[Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 3
+# подробный разбор: кнопка в той же панели, потом ответ чата в буфере
+[void][W]::SetCursorPos($wx, $top - 133); Start-Sleep -Milliseconds 400; Click; Start-Sleep 1; Shot note2.png
+$sent = Until { try { [Windows.Forms.Clipboard]::GetText().Length -gt 1500 } catch { $false } } 12; Start-Sleep 5; Shot note3.png
+$t = [string]::new([char[]](0x442,0x430,0x447,0x43A,0x430)); [Windows.Forms.Clipboard]::SetText("die Schubkarre | wheelbarrow | $t | Die Schubkarre ist voll. | The wheelbarrow is full. | $t. | der Schubkarre, die Schubkarren | - | - | schieben + Karre | - | Die Schubkarre rollt. = $t. | wheelbarrow: $t")
+$full = Until { Has my-words.txt 'die Schubkarren' } 10; Start-Sleep 1; Shot note4.png; "noted: prompt $sent, details $full"; if (-not ($sent -and $full)) { throw 'The chat answer was not picked up' }
+Get-Process msedge, chrome, firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
+Away; Start-Sleep 3; [void][W]::SetCursorPos($wx, $wy); Start-Sleep 1
 Click; Start-Sleep 5; Shot screen5.png   # клик: карточка
 [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
 [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
