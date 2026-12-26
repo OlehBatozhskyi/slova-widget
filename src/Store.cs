@@ -263,8 +263,12 @@ static class Store
         });
     }
 
+    public static bool Paused; // тесты листают десятки тысяч слов, им запись на диск не нужна
+
     public static void SaveProgress()
     {
+        if (Paused)
+            return;
         Safe(
             () =>
                 File.WriteAllLines(

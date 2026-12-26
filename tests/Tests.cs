@@ -404,8 +404,13 @@ static class Tests
                 if (Store.Next() == k)
                     kn++;
             Ok(k.Known, "known; shown again " + kn + "/300");
-            for (int i = 0; i < 90000; i++)
+            Store.Paused = true;
+            foreach (var c in Store.Cards) // слово выучено после 40 показов, первые 37 одинаковые
+                c.Shows = Math.Max(c.Shows, 37);
+            for (int i = 0; i < 12000; i++)
                 Store.Next();
+            Store.Paused = false;
+            Store.SaveProgress();
             Ok(Store.Cards.All(c => c.Known), "all get learned eventually");
             { // чужие датчики: раскладка памяти как у самих программ
                 Action<byte[], int, byte[]> wr = (d, at, s) => Array.Copy(s, 0, d, at, s.Length);

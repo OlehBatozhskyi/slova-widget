@@ -1,8 +1,10 @@
+# Сборка один раз, проверки параллельно, выпуск только после всех проверок
 name: build
 on:
   push:
     branches: [main]
     tags: ['v*']
+    paths-ignore: ['README.md', 'tools/**']
 permissions:
   contents: write
 jobs:
@@ -13,12 +15,31 @@ jobs:
       - name: Build
         shell: pwsh
         run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: |
+            Slova.exe
+            test.exe
       - name: Tests
         shell: pwsh
         run: |
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           ./test.exe unit; if ($LASTEXITCODE) { exit 1 }
           ./test.exe draw; if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-build
+          path: sheet.png
+          if-no-files-found: ignore
+  # Живой словарь зависит от чужих сайтов, поэтому выпуск он не держит
+  dictionary:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: app }
       - name: Dictionary lookup
         shell: pwsh
         continue-on-error: true
@@ -27,139 +48,85 @@ jobs:
           ./test.exe net gemächlich Haus ging Anträge gift "to forgive" went happiness Schmetterling подозрение счастье книги "Guten Morgen, wie geht es dir" "how much does it cost" "мне нужна помощь" Vereinbarng "sich freuen" beschweren water house run beautiful "to water" Umgebungstemperatur schlau любить быстро красивый "как тебя зовут" "Ich habe keine Ahnung" зеркалоо
           ./test.exe hw
           ./test.exe neten "to improve" "to look forward to" "to get" "to be wrong" advice "to wait for" delay thorough "to advise against" embarrassing "to calm down" remedy "to be about"
-      - name: Run on a real desktop
+  first-run:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - name: first-run
         shell: powershell
-        run: |
-          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Add-Type 'using System; using System.Runtime.InteropServices; public static class W { public struct R { public int L, T, Rt, B; }
-            [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
-            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e); }'
-          function Click { [W]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(4,0,0,0,[IntPtr]::Zero) }
-          function RClick { [W]::mouse_event(8,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(16,0,0,0,[IntPtr]::Zero) }
-          function Shot($n) { $b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\$n") }
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader'
-          $env:SLOVA_FPS = '1'
-          $p = Start-Process ./Slova.exe -ArgumentList '--open' -PassThru; Start-Sleep 15; Shot screen1.png
-          if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
-          # путь новичка: знакомство, потом подсказки над словом
-          function Bar { $q = New-Object W+R; $k = [IntPtr]::Zero; $o = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60 -and $q.T -gt 900) { $o = @((($q.L + $q.Rt) / 2), (($q.T + $q.B) / 2)) } } }; if (-not $o) { throw 'No word' }; $o }
-          1..4 | ForEach-Object { [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; if ($_ -lt 4) { Shot "hello$_.png" } }
-          Start-Sleep 3; Shot coach1.png; $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep 1; Click; Start-Sleep 5; Shot coach2.png
-          [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 300; Click; Start-Sleep 4; Shot coach3.png
-          $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep -Milliseconds 300; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 4; Shot coach4.png
-          $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep 1; [W]::mouse_event(0x20,0,0,0,[IntPtr]::Zero); [W]::mouse_event(0x40,0,0,0,[IntPtr]::Zero); Start-Sleep 7; Shot coach5.png
-          [Windows.Forms.SendKeys]::SendWait('%{F4}'); Start-Sleep 5; Shot coach6.png; Start-Sleep 9; Shot coach7.png
-          Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
-          if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
-          Stop-Process $p; Start-Sleep 2
-          # страница в масштабе 150% на экране 100%: программа должна это исправить
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader --force-device-scale-factor=1.5'
-          $p = Start-Process ./Slova.exe -PassThru; Start-Sleep 12; Shot screen2.png
-          $h = [IntPtr]::Zero; $r = New-Object W+R; $found = $false
-          while (($h = [W]::FindWindowEx([IntPtr]::Zero, $h, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($h)) { [void][W]::GetWindowRect($h, [ref]$r); $found = $true; "word at $($r.L),$($r.T) - $($r.Rt),$($r.B)" } }
-          if (-not $found) { throw 'No word on the taskbar' }
-          [void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep -Milliseconds 420; Shot tip1.png; Start-Sleep 3; Shot screen3.png
-          $lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | Select-Object -Expand Name; "desktop: $($lnk -join ', ')"; if ($lnk -notcontains ([string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)) + '.lnk')) { 'no shortcut' }
-          function Word { $q = New-Object W+R; $k = [IntPtr]::Zero; $best = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60) { $best = @($q.L, $q.Rt, $q.T) } } }; $best }
-          $wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
-          [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep -Milliseconds 170; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # правая кнопка: другое слово
-          RClick; Start-Sleep 5; [Windows.Forms.SendKeys]::SendWait('Schubkarre, contract, xqzvw{ENTER}'); Start-Sleep 9; Shot note1.png; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 3   # правая кнопка: запись слов
-          Click; Start-Sleep 5; Shot screen5.png   # клик: карточка
-          [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
-          [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
-          [void][W]::SetCursorPos($wx, $wy); Start-Sleep -Milliseconds 300; [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero)
-          for ($x = $wx; $x -gt 380; $x -= 40) { [void][W]::SetCursorPos($x, $wy); Start-Sleep -Milliseconds 15 }
-          [W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 1; [void][W]::SetCursorPos(900, 500); Start-Sleep 2; Shot screen7.png
-          $w = Word; "after drag: $($w -join ',')"; if ($w[1] -gt 760) { throw 'Word did not move left of Start' }
-          if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
-          # колёсико: большое окно вырастает из слова, закрываясь, стекает обратно
-          [void][W]::SetCursorPos(($w[0] + $w[1]) / 2, $w[2] + 20); Start-Sleep 3; [W]::mouse_event(0x20,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(0x40,0,0,0,[IntPtr]::Zero)
-          1..5 | ForEach-Object { Shot "grow$_.png" }; Start-Sleep 5; Shot grow6.png
-          $big = [IntPtr]::Zero; $t = [string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)); $big = [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $t)
-          if ($big -eq [IntPtr]::Zero) { throw 'The big window did not open' }
-          [void][W]::GetWindowRect($big, [ref]$r); [void][W]::SetCursorPos($r.Rt - 24, $r.T + 18); Start-Sleep 1; Shot grow7.png; Click
-          1..4 | ForEach-Object { Shot "sink$_.png" }; Start-Sleep 3; Shot sink5.png
-          if ([W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $t) -ne [IntPtr]::Zero) { throw 'The big window did not close' }
-          Start-Process ./Slova.exe; Start-Sleep 7; Shot screen8.png; Start-Sleep 3; Shot screen9.png                 # второй запуск открывает большое окно
-          Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
-          Get-Content "$env:APPDATA\SlovaWidget\fps.log" -ErrorAction SilentlyContinue | ForEach-Object { "fps: $_" }
-          Get-ChildItem "$env:APPDATA\SlovaWidget" | Format-Table Name, Length
-          if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
-          Stop-Process $p
-      - name: Sensors on the taskbar
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Add-Type 'using System; using System.Runtime.InteropServices; public static class W { public struct R { public int L, T, Rt, B; }
-            [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
-            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e); }'
-          function Shot($n) { $b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\$n") }
-          function Click { [W]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(4,0,0,0,[IntPtr]::Zero) }
-          Get-Process Slova -ErrorAction SilentlyContinue | Stop-Process; Start-Sleep 2; $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader'
-          $f = "$env:APPDATA\SlovaWidget\settings.txt"; $s = @(Get-Content $f -Encoding utf8 | Where-Object { $_ -notlike 'pos:*' -and $_ -notlike 'sens:*' -and $_ -notlike 'drift=*' }) + 'sens:*=ct,cl,gt,gl,rm' + 'drift=1'; [IO.File]::WriteAllLines($f, $s)
-          $p = Start-Process ./Slova.exe -PassThru; Start-Sleep 14; Shot sens1.png
-          $h = [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, 'SlovaSensors'); $r = New-Object W+R; [void][W]::GetWindowRect($h, [ref]$r); "sensors at $($r.L),$($r.T) - $($r.Rt),$($r.B), visible $([W]::IsWindowVisible($h))"; if (-not [W]::IsWindowVisible($h)) { throw 'No sensors' }
-          [void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep 4; Shot sens0.png; Click; Start-Sleep 9; Shot sens2.png
-          [void][W]::SetCursorPos(1500, 300); Start-Sleep -Milliseconds 300; Click; Start-Sleep 3; Shot sens3.png
-          "sensors at 0 noted: $(Get-Content "$env:APPDATA\SlovaWidget\my-words.txt" -Encoding utf8 | Where-Object { $_ -like '*Schubkarre*' })"
-          # импорт: ответ чата в буфере подхватывается, когда возвращаешься в окно
-          Start-Process ./Slova.exe; Start-Sleep 8; $t = [string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)); $big = [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $t); [void][W]::GetWindowRect($big, [ref]$r); $cx = [int](($r.L + $r.Rt) / 2); "window $($r.L),$($r.T) - $($r.Rt),$($r.B)"
-          [void][W]::SetCursorPos($r.Rt - 30, $r.B - 40); Start-Sleep -Milliseconds 300; Click; Start-Sleep 1; [void][W]::SetCursorPos($cx - 16, $r.T + 35); Start-Sleep -Milliseconds 400; Click; Start-Sleep 2; Shot sens4.png; [void][W]::SetCursorPos($cx + 172, $r.T + 104); Start-Sleep -Milliseconds 400; Click; Start-Sleep 2; Shot sens7.png
-          $ru = [string]::new([char[]](0x442,0x430,0x447,0x43A,0x430)); [Windows.Forms.Clipboard]::SetText("die Schubkarre | wheelbarrow | $ru | Die Schubkarre ist voll. | The wheelbarrow is full. | $ru.`r`nder Kran | crane | $ru`r`nder Bagger | digger | $ru")
-          [void][W]::SetCursorPos(1880, 200); Start-Sleep -Milliseconds 300; Click; Start-Sleep 1; [void][W]::SetCursorPos($r.L + 60, $r.T + 14); Start-Sleep -Milliseconds 300; Click; Start-Sleep 2; Shot sens5.png
-          $by = $r.T + 607; [void][W]::SetCursorPos($cx + 196, $by); Start-Sleep -Milliseconds 400; Click; Start-Sleep 3; Shot sens6.png
-          $own = Get-Content "$env:APPDATA\SlovaWidget\my-words.txt" -Encoding utf8 -ErrorAction SilentlyContinue | Where-Object { $_ -like '*Bagger*' }; if (-not $own) { throw "Import did not add words" }; "sensors at 0 import: $([bool]$own) $((''+$own).Split('|').Count) columns"
-          if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }; "cpu time $($p.TotalProcessorTime.TotalSeconds) s"; Stop-Process $p
+        run: ./.github/ci/first-run.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: check
+          name: check-first-run
+          path: |
+            screen*.png
+            hello*.png
+            coach*.png
+  word:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - name: word
+        shell: powershell
+        run: ./.github/ci/word.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-word
           path: |
             screen*.png
             tip1.png
             roll.png
-            grow*.png
-            hello*.png
-            coach*.png
-            sink*.png
-            sens*.png
             note*.png
-            sheet.png
-            Slova.exe
-      # Новый номер версии в src/AssemblyInfo.cs на main = новый выпуск
+            grow*.png
+            sink*.png
+  sensors:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app }
+      - name: sensors
+        shell: powershell
+        run: ./.github/ci/sensors.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: check-sensors
+          path: |
+            sens*.png
+  # Новый номер версии в src/AssemblyInfo.cs на main = новый выпуск
+  release:
+    needs: [build, first-run, word, sensors]
+    runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.rel.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: app }
       - name: Release
+        id: rel
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          $v = [version](Get-Item Slova.exe).VersionInfo.FileVersion; $tag = "v$($v.ToString(3))"
-          if ($env:GITHUB_REF -like 'refs/tags/*' -and $tag -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match version $v" }
-          $have = @(gh release list --limit 100 --json tagName --jq '.[].tagName'); if ($LASTEXITCODE) { throw 'Cannot list releases' }
-          if ($have -contains $tag) {
-            if ($env:GITHUB_REF -like 'refs/tags/*') { gh release upload $tag Slova.exe --clobber; if ($LASTEXITCODE) { exit 1 } } else { "$tag is already released" }
-          } else {
-            gh release create $tag Slova.exe --target $env:GITHUB_SHA --title $tag.TrimStart('v') --notes-file NOTES.md --latest
-            if ($LASTEXITCODE) { exit 1 }
-            "released $tag"; 'NEW_RELEASE=1' >> $env:GITHUB_ENV
-          }
+        run: ./.github/ci/release.ps1
+  update:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Old version updates itself
         shell: pwsh
-        run: |
-          $env:GH_TOKEN = '${{ github.token }}'
-          $want = (gh release view --json tagName --jq .tagName).TrimStart('v') + '.0'
-          Get-Process Slova -ErrorAction SilentlyContinue | Format-Table Id, Path
-          (Get-Content src/AssemblyInfo.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("1.0.1.0")' | Set-Content src/AssemblyInfo.cs -Encoding utf8
-          ./build.ps1
-          New-Item -ItemType Directory old | Out-Null; Move-Item Slova.exe old/Slova.exe
-          "before: $((Get-Item old/Slova.exe).VersionInfo.FileVersion)"
-          if ($env:NEW_RELEASE -or $env:GITHUB_REF -like 'refs/tags/*') { Start-Sleep 90 }   # GitHub не сразу показывает новый файл выпуска
-          Start-Process (Resolve-Path old/Slova.exe); Start-Sleep 50
-          $got = (Get-Item old/Slova.exe).VersionInfo.FileVersion; $run = @(Get-Process Slova -ErrorAction SilentlyContinue).Count
-          Get-Content "$env:APPDATA\SlovaWidget\update.log" -ErrorAction SilentlyContinue -Encoding utf8
-          "after: $got, running: $run"
-          if ($got -ne $want) {
-            try { $q = Invoke-WebRequest https://api.github.com/repos/${{ github.repository }}/releases/latest -UseBasicParsing; "rate: left $($q.Headers['X-RateLimit-Remaining'])" } catch { "rate: $($_.Exception.Message)" }
-            Get-ChildItem old | Format-Table Name, Length
-          }
-          if ($got -ne $want -or $run -ne 1) { exit 1 }
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/ci/update.ps1 '${{ needs.release.outputs.tag }}'

@@ -1,0 +1,17 @@
+﻿# Общее для проверок на рабочем столе: мышь, снимки экрана, поиск окон
+$ErrorActionPreference = 'Stop'
+try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type 'using System; using System.Runtime.InteropServices; public static class W { public struct R { public int L, T, Rt, B; }
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, IntPtr e); }'
+function Click { [W]::mouse_event(2,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(4,0,0,0,[IntPtr]::Zero) }
+function RClick { [W]::mouse_event(8,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(16,0,0,0,[IntPtr]::Zero) }
+function Shot($n) { $b = [Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$PWD\$n") }
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader'
+function Bar { $q = New-Object W+R; $k = [IntPtr]::Zero; $o = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60 -and $q.T -gt 900) { $o = @((($q.L + $q.Rt) / 2), (($q.T + $q.B) / 2)) } } }; if (-not $o) { throw 'No word' }; $o }
+function Word { $q = New-Object W+R; $k = [IntPtr]::Zero; $best = $null; while (($k = [W]::FindWindowEx([IntPtr]::Zero, $k, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($k)) { [void][W]::GetWindowRect($k, [ref]$q); if (($q.B - $q.T) -lt 60) { $best = @($q.L, $q.Rt, $q.T) } } }; $best }
+$title = [string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430))
+function Big { [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $title) }
+# Настройки не первого запуска: без знакомства
+function Known($lines) { $d = "$env:APPDATA\SlovaWidget"; New-Item -ItemType Directory $d -Force | Out-Null; [IO.File]::WriteAllLines("$d\settings.txt", @('layout=2') + $lines) }

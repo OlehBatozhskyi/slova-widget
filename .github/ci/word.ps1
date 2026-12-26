@@ -1,0 +1,36 @@
+﻿. "$PSScriptRoot/lib.ps1"
+$env:SLOVA_FPS = '1'
+Known @()
+# страница в масштабе 150% на экране 100%: программа должна это исправить
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--enable-unsafe-swiftshader --force-device-scale-factor=1.5'
+$p = Start-Process ./Slova.exe -PassThru; Start-Sleep 12; Shot screen2.png
+$h = [IntPtr]::Zero; $r = New-Object W+R; $found = $false
+while (($h = [W]::FindWindowEx([IntPtr]::Zero, $h, [NullString]::Value, 'SlovaWidget')) -ne [IntPtr]::Zero) { if ([W]::IsWindowVisible($h)) { [void][W]::GetWindowRect($h, [ref]$r); $found = $true; "word at $($r.L),$($r.T) - $($r.Rt),$($r.B)" } }
+if (-not $found) { throw 'No word on the taskbar' }
+[void][W]::SetCursorPos(($r.L + $r.Rt) / 2, ($r.T + $r.B) / 2); Start-Sleep -Milliseconds 420; Shot tip1.png; Start-Sleep 3; Shot screen3.png
+$lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | Select-Object -Expand Name; "desktop: $($lnk -join ', ')"; if ($lnk -notcontains ([string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)) + '.lnk')) { 'no shortcut' }
+$wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
+[W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep -Milliseconds 170; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # колёсико: другое слово
+RClick; Start-Sleep 5; [Windows.Forms.SendKeys]::SendWait('Schubkarre, contract, xqzvw{ENTER}'); Start-Sleep 9; Shot note1.png; $own = Get-Content "$env:APPDATA\SlovaWidget\my-words.txt" -Encoding utf8 | Where-Object { $_ -like '*Schubkarre*' }; "noted: $own"; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 3   # правая кнопка: запись слов
+Click; Start-Sleep 5; Shot screen5.png   # клик: карточка
+[void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
+[void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
+[void][W]::SetCursorPos($wx, $wy); Start-Sleep -Milliseconds 300; [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero)
+for ($x = $wx; $x -gt 380; $x -= 40) { [void][W]::SetCursorPos($x, $wy); Start-Sleep -Milliseconds 15 }
+[W]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 1; [void][W]::SetCursorPos(900, 500); Start-Sleep 2; Shot screen7.png
+$w = Word; "after drag: $($w -join ',')"; if ($w[1] -gt 760) { throw 'Word did not move left of Start' }
+if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
+# колёсико: большое окно вырастает из слова, закрываясь, стекает обратно
+[void][W]::SetCursorPos(($w[0] + $w[1]) / 2, $w[2] + 20); Start-Sleep 3; [W]::mouse_event(0x20,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(0x40,0,0,0,[IntPtr]::Zero)
+1..5 | ForEach-Object { Shot "grow$_.png" }; Start-Sleep 5; Shot grow6.png
+$big = Big
+if ($big -eq [IntPtr]::Zero) { throw 'The big window did not open' }
+[void][W]::GetWindowRect($big, [ref]$r); [void][W]::SetCursorPos($r.Rt - 24, $r.T + 18); Start-Sleep 1; Shot grow7.png; Click
+1..4 | ForEach-Object { Shot "sink$_.png" }; Start-Sleep 3; Shot sink5.png
+if ((Big) -ne [IntPtr]::Zero) { throw 'The big window did not close' }
+Start-Process ./Slova.exe; Start-Sleep 7; Shot screen8.png; Start-Sleep 3; Shot screen9.png                 # второй запуск открывает большое окно
+Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
+Get-Content "$env:APPDATA\SlovaWidget\fps.log" -ErrorAction SilentlyContinue | ForEach-Object { "fps: $_" }
+Get-ChildItem "$env:APPDATA\SlovaWidget" | Format-Table Name, Length
+if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
+Stop-Process $p
