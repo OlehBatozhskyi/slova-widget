@@ -117,7 +117,7 @@ jobs:
             sens*.png
             sheet.png
             Slova.exe
-      # Новый номер версии в Slova.cs на main = новый выпуск
+      # Новый номер версии в src/AssemblyInfo.cs на main = новый выпуск
       - name: Release
         shell: pwsh
         env:
@@ -139,7 +139,7 @@ jobs:
           $env:GH_TOKEN = '${{ github.token }}'
           $want = (gh release view --json tagName --jq .tagName).TrimStart('v') + '.0'
           Get-Process Slova -ErrorAction SilentlyContinue | Format-Table Id, Path
-          (Get-Content Slova.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("1.0.1.0")' | Set-Content Slova.cs -Encoding utf8
+          (Get-Content src/AssemblyInfo.cs -Raw) -replace 'AssemblyVersion\("[^"]+"\)', 'AssemblyVersion("1.0.1.0")' | Set-Content src/AssemblyInfo.cs -Encoding utf8
           ./build.ps1
           New-Item -ItemType Directory old | Out-Null; Move-Item Slova.exe old/Slova.exe
           "before: $((Get-Item old/Slova.exe).VersionInfo.FileVersion)"

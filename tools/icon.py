@@ -43,7 +43,7 @@ def make(small):
     a=sm(1,-1,sd(X,Y,N/2,N/2,452,452,232)); sh=np.exp(-np.maximum(sd(X,Y-14,N/2,N/2,452,452,232),0)/18)*.35; A=a+sh*(1-a)
     o=np.dstack([im*(a/np.maximum(A,1e-4))[...,None],A*255]); return Image.fromarray(np.clip(o,0,255).astype(np.uint8),'RGBA')
 big,sml=make(False),make(True); ims=[(sml if s<=40 else big).resize((s,s),Image.LANCZOS) for s in(16,20,24,32,40,48,64,96,128,256)]
-ims[-1].save('app.ico',format='ICO',append_images=ims[:-1],sizes=[i.size for i in ims]); big.resize((512,512),Image.LANCZOS).save('out/icon.png')
+ims[-1].save('web/app.ico',format='ICO',append_images=ims[:-1],sizes=[i.size for i in ims]); big.resize((512,512),Image.LANCZOS).save('out/icon.png')
 sheet=Image.open('desk.jpg').convert('RGB').crop((500,300,1500,720)); x=20
 for i in (big.resize((360,360),Image.LANCZOS),*[ims[k] for k in(9,6,5,3,0)]): sheet.paste(i,(x,30),i); x+=i.width+18
 bar=Image.new('RGB',(200,60),(32,32,32)); 

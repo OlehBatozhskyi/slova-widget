@@ -1,5 +1,6 @@
-import re,simplemma,collections
-W=[[t.strip() for t in l.split('|')] for l in open('words.txt',encoding='utf-8-sig') if l.strip() and l[0]!='#']
+import os,re,simplemma,collections
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
+W=[[t.strip() for t in l.split('|')] for l in open(ROOT+'data/words.txt',encoding='utf-8-sig') if l.strip() and l[0]!='#']
 PRE=['ab','an','auf','aus','bei','durch','ein','fest','her','hin','mit','nach','nieder','um','unter','vor','voraus','weg','zu','zurück','zusammen','hervor','heraus','aufrecht','bereit','hinweis']
 STOPDE={'werden','sein','haben','sich','auf','an','von','zu','in','um','mit','etwas','jemandem','jemand','die','der','das','den','dem','nicht','es','ich','dir','mir','für','eine','einen','einem','ein','und','vor','aus','mein','dein'}
 def norm(w,l): 

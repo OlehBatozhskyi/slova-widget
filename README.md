@@ -27,10 +27,17 @@
 
 ## Новая версия
 
-1. Поднять `AssemblyVersion` в `Slova.cs`.
+1. Поднять `AssemblyVersion` в `src/AssemblyInfo.cs`.
 2. На странице Releases создать выпуск с новым тегом того же номера, например `v1.2.0`. GitHub соберёт программу, прогонит тесты и приложит `Slova.exe`.
 
-Готовый список слов: `words.txt`. Разбор слов: `info.txt`. Большое окно: `index.html`. Стеклянные карточки: `glass.html`. Внутри программы лежит компонент Microsoft WebView2 (лицензия Microsoft, пакет `Microsoft.Web.WebView2`).
+### Где что лежит
+
+- `src/`: программа на C#. `App*.cs` это слово и датчики на панели (мышь, раскладка, рисунок, подсказка, меню), `Glass.cs` и `Study.cs` это окна карточек и большое окно, `Store.cs` слова и настройки, `Dict.cs` словарь, `Sensors.cs` датчики, `Updater.cs` обновления.
+- `web/`: страницы внутри окон. `core.js` общий: повторение, примеры, разбор слова. `window-*` большое окно, `card-*` стеклянные карточки. Метка `/*@core.js*/` при запуске заменяется содержимым файла.
+- `data/`: слова (`words.txt`), примеры (`ex.txt`), разбор (`info.txt`) и готовые предложения (`sent.txt`, собирает `tools/mksent.py`).
+- `tests/`: проверки, `test.exe unit` и `test.exe draw`.
+
+Оформление кода: CSharpier для C#, Prettier для `web/`. Внутри программы лежит компонент Microsoft WebView2 (лицензия Microsoft, пакет `Microsoft.Web.WebView2`).
 
 ## Поиск любого слова
 

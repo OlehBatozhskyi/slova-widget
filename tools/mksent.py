@@ -1,6 +1,6 @@
 # Собирает sent.txt: все предложения и какие карточки в них встречаются (номер карточки : номера слов)
 from link import *
-X=[l.rstrip('\n').split('|') for l in open('ex.txt')]; inf={l.split('|')[0]:l.rstrip('\n').split('|') for l in open('info.txt')}
+X=[l.rstrip('\n').split('|') for l in open(ROOT+'data/ex.txt')]; inf={l.split('|')[0]:l.rstrip('\n').split('|') for l in open(ROOT+'data/info.txt')}
 S={}
 def add(l,t,ru,own=None):
     t=t.strip(); ru=ru.strip()
@@ -18,9 +18,9 @@ for i,x in enumerate(X):
             q=p.split(' = ')
             if len(q)==2: add('de',q[0],q[1],i)
             if len(q)==3: add('de',q[0],q[2],i); add('en',q[1],q[2],i)
-for q in [*open('dense.txt'),*open('dense2.txt'),*open('dense5.txt')]:
+for q in [*open(ROOT+'tools/dense.txt'),*open(ROOT+'tools/dense2.txt'),*open(ROOT+'tools/dense5.txt')]:
     d,e,r=q.rstrip('\n').split(' = '); add('de',d,r); add('en',e,r)
-for q in [*open('dense3.txt'),*open('dense4.txt')]:
+for q in [*open(ROOT+'tools/dense3.txt'),*open(ROOT+'tools/dense4.txt')]:
     d,r=q.rstrip('\n').split(' = '); add('de',d,r)
 # приставки и суффиксы живут в тех же предложениях
 PV={'ver-':'ver','ent-':'ent','er-':'er','be-':'be'}; SEP={'ab-':'ablehnen,abwägen,abhängen von,abholen,sich abzeichnen','an-':'sich aneignen','auf-':'aufgeben,aufhören','aus-':'ausreichen,ausprobieren,ausloten,ausschöpfen,sich auswirken auf','ein-':'einräumen,einladen','um-':'umsetzen,umziehen','unter-':'unterstützen,unterbinden','über-':'überprüfen,überzeugen,überraschen','wider-':'widerlegen','durch-':'durchführen','nach-':'nachweisen','vor-':'vorbeugen','un-':'unerlässlich,unabdingbar,unumwunden','-heit, -keit':'die Gesundheit,die Krankheit,die Sicherheit,die Möglichkeit,die Fähigkeit,die Aufmerksamkeit,die Beschaffenheit,die Gelassenheit,die Gegebenheit,die Obliegenheit,die Gewohnheit','-schaft':'die Bereitschaft','-nis':'das Ergebnis,die Erkenntnis,das Missverständnis','-bar':'verfügbar,überschaubar,unabdingbar','-voll':'sinnvoll','-sam':'gemeinsam','miss-':'das Missverständnis','сложные слова':'das Bauvorhaben,der Kostenvoranschlag,der Grundriss,die Bestandsaufnahme,die Schlussfolgerung,der Anhaltspunkt','die Fugen-s':'die Bestandsaufnahme,das Vorstellungsgespräch,der Lebenslauf'}
@@ -39,7 +39,7 @@ for (l,t),(ru,m) in S.items():
 en=collections.defaultdict(set); [en[b].update(m) for (l,t),(r,m) in S.items() if l=='en' for b in m]
 A=[i for i,c in enumerate(W) if (c[9] or c[5]) in('A1','A2','B1') and c[6]!='f']; print('EN basic',len(A),'median neighbours',sorted(len(en[i]) for i in A)[len(A)//2],'few',[W[i][1] for i in A if len(en[i])<3][:40])
 keys=[(c[0]+'|'+c[1]+'|'+('' if c[0] or c[1] else c[2])).lower() for c in W]
-with open('sent.txt','w') as f:
+with open(ROOT+'data/sent.txt','w') as f:
     f.write('\t'.join(keys)+'\n')
     for (l,t),(ru,m) in S.items():
         if m: assert '|' not in t+ru; f.write('|'.join([l,t,ru,';'.join(f"{a}:{'.'.join(map(str,sorted(b)))}" for a,b in sorted(m.items()))])+'\n')

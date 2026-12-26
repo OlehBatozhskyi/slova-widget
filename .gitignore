@@ -3,3 +3,7 @@ ref/
 sheet.png
 screen*.png
 wv/
+__pycache__/
+out/
+charts.png
+sens*.png
