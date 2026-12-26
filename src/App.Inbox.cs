@@ -120,12 +120,8 @@ partial class App
         v.Fx.Kill();
         hoverTicks = -30;
         glassUsed = DateTime.UtcNow;
-        if (study != null)
-        {
-            study.Quick = true;
-            study.Close();
-            await System.Threading.Tasks.Task.Delay(350);
-        }
+        if (!await Clear())
+            return;
         MakeGlass();
         glass.Pop(v.M, v.Bar.Box, card, "", null, true);
     }

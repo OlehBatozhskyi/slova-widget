@@ -215,12 +215,8 @@ partial class App
         hoverTicks = -30;
         glassUsed = DateTime.UtcNow;
         Hw.Want(true, true);
-        if (study != null)
-        {
-            study.Quick = true;
-            study.Close();
-            await System.Threading.Tasks.Task.Delay(350);
-        }
+        if (!await Clear())
+            return;
         MakeGlass();
         Hw.Want(true, true);
         hwSent = Hw.Stamp;

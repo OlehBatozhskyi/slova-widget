@@ -49,6 +49,19 @@ static class Libs
 
 static class Program
 {
+    // Неожиданная ошибка: записываем в errors.log рядом с данными и работаем дальше, без окна Windows
+    static void Oops(Exception e)
+    {
+        try
+        {
+            var f = new FileInfo(Path.Combine(Store.Dir, "errors.log"));
+            if (!f.Exists || f.Length < 200000)
+                File.AppendAllText(f.FullName, DateTime.Now.ToString("s") + " " + e + "\r\n\r\n");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     [STAThread]
     static void Main(string[] a)
     {
@@ -89,6 +102,7 @@ static class Program
                 open.Set();
                 return;
             } // уже запущен: просим его открыть окно
+            Application.ThreadException += (o, t) => Oops(t.Exception);
             var app = new App();
             if (a.Contains("--open"))
                 app.AskOpen();

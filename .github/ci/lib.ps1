@@ -18,3 +18,12 @@ function Known($lines) { $d = "$env:APPDATA\SlovaWidget"; New-Item -ItemType Dir
 # Ждать события, а не времени: сразу дальше, как только условие выполнилось
 function Until($cond, $sec) { $e = (Get-Date).AddSeconds($sec); while (-not (& $cond)) { if ((Get-Date) -gt $e) { return $false }; Start-Sleep -Milliseconds 250 }; $true }
 function Has($file, $text) { [bool](Get-Content "$env:APPDATA\SlovaWidget\$file" -Encoding utf8 -ErrorAction SilentlyContinue | Where-Object { $_ -like "*$text*" }) }
+# Карточка (или растущее стекло) сейчас на экране: спрятанное окно стоит далеко за краем
+$cards = [string]::new([char[]](0x41A,0x430,0x440,0x442,0x43E,0x447,0x43A,0x438))
+function Card { $k = [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $cards); if ($k -eq [IntPtr]::Zero -or -not [W]::IsWindowVisible($k)) { return $false }; $q = New-Object W+R; [void][W]::GetWindowRect($k, [ref]$q); $q.L -gt -20000 }
+function Must($cond, $sec, $what) { if (-not (Until $cond $sec)) { Shot failed.png; throw $what } }
+function Away { [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click }
+function OnWord { $c = Bar; [void][W]::SetCursorPos($c[0], $c[1]); Start-Sleep -Milliseconds 100 }
+function Middle { [W]::mouse_event(0x20,0,0,0,[IntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(0x40,0,0,0,[IntPtr]::Zero) }
+# Программа жива и ни разу не ошиблась
+function Fine($p) { $e = "$env:APPDATA\SlovaWidget\errors.log"; if (Test-Path $e) { Get-Content $e -Encoding utf8; throw 'errors.log is not empty' }; if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" } }

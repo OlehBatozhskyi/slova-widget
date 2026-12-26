@@ -24,6 +24,7 @@ class Glass : Form
     Study target;
     Action covered;
     Timer guard;
+    int no; // номер показа: ответы страницы на прошлые показы не считаются
 
     public Glass(App a)
     {
@@ -39,6 +40,14 @@ class Glass : Form
         web.Dock = DockStyle.Fill;
         web.DefaultBackgroundColor = Color.Transparent;
         Controls.Add(web);
+        // Alt+F4 и подобное: карточка сворачивается, окно остаётся для следующего раза
+        FormClosing += (s, e) =>
+        {
+            if (e.CloseReason != CloseReason.UserClosing)
+                return;
+            e.Cancel = true;
+            Shut();
+        };
     }
 
     protected override bool ShowWithoutActivation
@@ -135,6 +144,7 @@ class Glass : Form
             app.OpenStudy();
             return;
         }
+        Unguard();
         float S = m.S;
         scale = S;
         int w = (int)(560 * S),
@@ -174,6 +184,7 @@ class Glass : Form
         web.Focus();
         var o = Study.Build(app, null);
         o["t"] = "open";
+        o["no"] = ++no;
         o["s"] = S;
         o["shot"] = shot;
         o["w"] = w;
@@ -250,6 +261,7 @@ class Glass : Form
         var o = new Dictionary<string, object>
         {
             { "t", "grow" },
+            { "no", ++no },
             { "back", back },
             { "light", app.Light },
             { "set", Store.Options },
@@ -272,16 +284,21 @@ class Glass : Form
             wait = o;
     }
 
-    // Если страница не ответила вовремя, окно всё равно откроется или закроется
-    void Guard(int ms, Action f)
+    void Unguard()
     {
         if (guard != null)
             guard.Dispose();
+        guard = null;
+    }
+
+    // Если страница не ответила вовремя, окно всё равно откроется или закроется
+    void Guard(int ms, Action f)
+    {
+        Unguard();
         guard = new Timer { Interval = ms };
         guard.Tick += (s, e) =>
         {
-            guard.Dispose();
-            guard = null;
+            Unguard();
             f();
         };
         guard.Start();
@@ -373,28 +390,27 @@ class Glass : Form
 
     void Post(object o)
     {
-        if (!IsDisposed)
+        if (!IsDisposed && web.CoreWebView2 != null)
             web.CoreWebView2.PostWebMessageAsJson(Study.J.Serialize(o));
     }
 
     public void Shut()
     {
-        if (Growing)
+        if (Growing || !Open || guard != null)
             return;
         wait = null;
-        if (ready)
-            Post(new Dictionary<string, object> { { "t", "close" } });
-        else
+        if (!ready)
+        {
             Gone();
+            return;
+        }
+        Post(new Dictionary<string, object> { { "t", "close" } });
+        Guard(1500, Gone);
     }
 
     void Gone()
     {
-        if (guard != null)
-        {
-            guard.Dispose();
-            guard = null;
-        }
+        Unguard();
         Growing = false;
         Open = false;
         HwMode = false;
@@ -416,6 +432,9 @@ class Glass : Form
 
     void Got(Dictionary<string, object> m)
     {
+        object n;
+        if (m.TryGetValue("no", out n) && !no.Equals(n))
+            return;
         switch ((string)m["cmd"])
         {
             case "ready":

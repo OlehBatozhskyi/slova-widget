@@ -37,5 +37,5 @@ Start-Process ./Slova.exe; Start-Sleep 7; Shot screen8.png; Start-Sleep 3; Shot 
 Get-Content "$env:APPDATA\SlovaWidget\settings.txt"
 Get-Content "$env:APPDATA\SlovaWidget\fps.log" -ErrorAction SilentlyContinue | ForEach-Object { "fps: $_" }
 Get-ChildItem "$env:APPDATA\SlovaWidget" | Format-Table Name, Length
-if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }
+Fine $p
 Stop-Process $p

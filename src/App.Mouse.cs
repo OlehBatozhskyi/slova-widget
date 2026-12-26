@@ -10,7 +10,7 @@ partial class App
     DateTime glassUsed;
     bool GlassOpen
     {
-        get { return glass != null && (glass.Open || glass.Growing); }
+        get { return glass != null && !glass.IsDisposed && (glass.Open || glass.Growing); }
     }
 
     void MakeGlass()
@@ -179,6 +179,31 @@ partial class App
         }
     }
 
+    // Карточка открывается, только когда большое окно закрылось и стекло больше не движется
+    bool clearing;
+
+    async System.Threading.Tasks.Task<bool> Clear()
+    {
+        if (clearing)
+            return false;
+        if (study == null)
+            return true;
+        clearing = true;
+        try
+        {
+            study.Quick = true;
+            study.Close();
+            for (int i = 0; i < 60 && (study != null || GlassOpen); i++)
+                await System.Threading.Tasks.Task.Delay(50);
+            await System.Threading.Tasks.Task.Delay(100);
+            return study == null && !GlassOpen;
+        }
+        finally
+        {
+            clearing = false;
+        }
+    }
+
     async void OpenGlass(View v)
     {
         if (GlassOpen)
@@ -190,12 +215,8 @@ partial class App
         hoverTicks = -30;
         due = DateTime.UtcNow.AddSeconds(Interval);
         glassUsed = DateTime.UtcNow;
-        if (study != null)
-        {
-            study.Quick = true;
-            study.Close();
-            await System.Threading.Tasks.Task.Delay(350);
-        }
+        if (!await Clear())
+            return;
         MakeGlass();
         glass.Pop(v.M, v.Bar.Box, card, Store.Get("lang", "both") != "en" && exD != "" ? exD : exE);
         if (coach == 1)

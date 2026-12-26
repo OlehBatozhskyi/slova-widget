@@ -12,4 +12,4 @@ $ru = [string]::new([char[]](0x442,0x430,0x447,0x43A,0x430)); [Windows.Forms.Cli
 [void][W]::SetCursorPos(1880, 200); Start-Sleep -Milliseconds 300; Click; Start-Sleep 1; [void][W]::SetCursorPos($r.L + 60, $r.T + 14); Start-Sleep -Milliseconds 300; Click; Start-Sleep 2; Shot sens5.png
 $by = $r.T + 607; [void][W]::SetCursorPos($cx + 196, $by); Start-Sleep -Milliseconds 400; Click; [void](Until { Has my-words.txt Bagger } 10); Start-Sleep 1; Shot sens6.png
 $own = Get-Content "$env:APPDATA\SlovaWidget\my-words.txt" -Encoding utf8 -ErrorAction SilentlyContinue | Where-Object { $_ -like '*Bagger*' }; if (-not $own) { throw "Import did not add words" }; "import: $([bool]$own) $((''+$own).Split('|').Count) columns"
-if ($p.HasExited) { throw "Slova.exe exited with $($p.ExitCode)" }; "cpu time $($p.TotalProcessorTime.TotalSeconds) s"; Stop-Process $p
+Fine $p; "cpu time $($p.TotalProcessorTime.TotalSeconds) s"; Stop-Process $p

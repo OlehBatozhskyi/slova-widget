@@ -5,8 +5,12 @@ async function rescale(s) {
   send({ cmd: "dpr", v: devicePixelRatio });
   for (let i = 0; i < 25 && Math.abs(devicePixelRatio - s) > 0.02; i++) await new Promise((r) => setTimeout(r, 16));
 }
+// Номер последнего показа: если пока готовились, попросили другое, прошлое бросаем
 async function show(m) {
+  const n = (shown = m.no || shown + 1);
   await rescale(m.s);
+  if (n != shown) return;
+  gm = null;
   S = m;
   st = m.study || {};
   st.rec = st.rec || {};
@@ -28,6 +32,7 @@ async function show(m) {
   try {
     await backdrop(m.shot);
   } catch {}
+  if (n != shown) return;
   hwOn = false;
   EMIN = CH;
   if (m.note) {
@@ -98,7 +103,16 @@ async function show(m) {
 }
 // Закрытие: текст гаснет, стопка складывается, стекло сжимается в слово на панели. Без переворотов и отскоков
 function shut() {
-  if (!vis || closing || gm) return;
+  if (closing) return;
+  if (!vis || gm) {
+    // ещё не показались: отменяем показ
+    const no = shown;
+    shown += 0.5;
+    gm = null;
+    vis = false;
+    send({ cmd: "hide", no });
+    return;
+  }
   mixShut();
   closing = true;
   FX.play("close");
@@ -118,6 +132,7 @@ function shut() {
   H.t = A.h;
   R.t = 8;
   kick();
+  shut.no = shown;
   clearTimeout(shut.t);
   shut.t = setTimeout(finish, 800);
 }
@@ -136,7 +151,7 @@ function finish() {
   });
   PK.tune(170, 17);
   draw();
-  requestAnimationFrame(() => requestAnimationFrame(() => send({ cmd: "hide" })));
+  requestAnimationFrame(() => requestAnimationFrame(() => send({ cmd: "hide", no: shut.no })));
 }
 function recv(m) {
   if (m.t == "open") show(m);

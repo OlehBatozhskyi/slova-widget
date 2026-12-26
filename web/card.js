@@ -371,7 +371,8 @@ addEventListener("dragstart", (e) => e.preventDefault());
 
 // ---- большое окно вырастает из слова и уходит в него ----
 // Здесь растёт только стекло. Само окно ждёт под ним невидимым и проступает, когда стекло на месте
-let gm = null;
+let gm = null,
+  shown = 0;
 const LK = new Sp(0, 150, 24);
 all.push(LK);
 // Свет и преломление под курсором: след чуть отстаёт от мыши, как капля
@@ -386,7 +387,11 @@ document.addEventListener("pointerleave", () => {
   if (vis) kick();
 });
 async function grow(m) {
+  const n = (shown = m.no || shown + 1);
   await rescale(m.s);
+  if (n != shown) return;
+  gm = null;
+  vis = false;
   S = m;
   st = m.study || {};
   st.o = setup(st.o);
@@ -403,6 +408,7 @@ async function grow(m) {
   try {
     await backdrop(m.shot);
   } catch {}
+  if (n != shown) return;
   X.set(a.x);
   Y.set(a.y);
   W.set(a.w);
@@ -429,14 +435,14 @@ async function grow(m) {
   W.t = b.w;
   H.t = b.h;
   LK.t = m.back ? 0 : 1;
-  gm = { back: m.back, b, a: 1, melt: false, told: false, hold: !!m.back };
+  gm = { no: n, back: m.back, b, a: 1, melt: false, told: false, hold: !!m.back };
   vis = true;
   go1 = true;
   if (m.back) {
     growDraw();
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        send({ cmd: "covered" });
+        send({ cmd: "covered", no: n });
         gm && (gm.hold = false);
         setTimeout(() => {
           go1 = true;
@@ -466,13 +472,13 @@ function growStep(dt) {
     rate();
     for (let i = 0; i < 8; i++) put(i, 0, 0, 1, 1, 1, 0, 0);
     paint(1);
-    send({ cmd: "hide" });
+    send({ cmd: "hide", no: g.no });
     return;
   }
   growDraw();
   if (!g.back && !g.told && far < 1.2) {
     g.told = true;
-    send({ cmd: "grown" });
+    send({ cmd: "grown", no: g.no });
   }
   if (g.melt || far > 0.2 || (LK.x < 0.995 && !g.back)) kick();
   else go1 = true;
