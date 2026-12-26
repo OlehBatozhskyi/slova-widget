@@ -630,6 +630,41 @@ static class Tests
                 "imported card is read back"
             );
             Ok(
+                string.Join("|", Inbox.Split(" Kran, though;  der  Bagger.\r\nkran\n,x")) == "Kran|though|der Bagger",
+                "notes are split"
+            );
+            Inbox.Add(new[] { "Kran", "though" });
+            Inbox.Add(new[] { "kran" });
+            Inbox.Remove("KRAN");
+            Ok(string.Join("|", Inbox.Read()) == "though", "inbox file");
+            Inbox.Remove("though");
+            Ok(
+                Inbox.Known("Vertrag").De == "der Vertrag"
+                    && Inbox.Known("contract").De == "der Vertrag"
+                    && Inbox.Known("Bagger") == null,
+                "note finds known words"
+            );
+            Func<string, string, Dictionary<string, object>> fd = (d, e) =>
+                new Dictionary<string, object>
+                {
+                    { "de", d },
+                    { "en", e },
+                    { "ru", "р" },
+                };
+            var two = new List<Dictionary<string, object>> { fd("die Hand", "hand"), fd("die Hand x", "hand y") };
+            Ok(
+                Inbox.Choose("Hand", two).En == "hand"
+                    && Inbox.Choose("hand", two).En == "hand y"
+                    && Inbox.Choose("x", new List<Dictionary<string, object>>()) == null,
+                "note chooses the language"
+            );
+            var wc = Store.Cards.First(c => c.Level == "C2" && c.Kind == "w");
+            var wk = wc.Key;
+            wc.Wish = true;
+            Store.SaveProgress();
+            Store.Reload();
+            Ok(Store.Cards.First(c => c.Key == wk).Wish && !Store.Cards.First(c => c.Key == wk).Active, "wish survives restart");
+            Ok(
                 Web.WindowPage().Contains("die Voraussetzung|")
                     && Web.CardPage().Contains("die Voraussetzung|")
                     && !Web.CardPage().Contains("/*@"),

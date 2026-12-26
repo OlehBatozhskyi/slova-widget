@@ -427,6 +427,7 @@ class Study : Form
                         { "own", c.Own },
                         { "known", c.Known },
                         { "active", c.Active },
+                        { "wish", c.Wish },
                     })
                     .ToArray()
             },

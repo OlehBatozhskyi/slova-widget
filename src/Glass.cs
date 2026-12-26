@@ -127,7 +127,7 @@ class Glass : Form
             Post(d);
     }
 
-    public void Pop(Mon m, Rectangle word, Card card, string ex, object hw = null)
+    public void Pop(Mon m, Rectangle word, Card card, string ex, object hw = null, bool note = false)
     {
         HwMode = hw != null;
         if (dead)
@@ -185,6 +185,8 @@ class Glass : Form
         o["key"] = card.Key;
         o["ex"] = ex;
         o["coach"] = app.Coach;
+        if (note)
+            o["note"] = true;
         if (hw != null)
         {
             o["hw"] = hw;
@@ -442,6 +444,12 @@ class Glass : Form
                 break;
             case "openwin":
                 app.AskOpen();
+                break;
+            case "note":
+                app.Note(m["text"] as string);
+                break;
+            case "unnote":
+                app.Unnote(m["key"] as string);
                 break;
             case "wiki":
                 Web.Wiki(m, this, Post);

@@ -613,3 +613,57 @@ button:focus-visible {
   transform: scaleX(var(--v));
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
+
+/* быстрая запись */
+#nw {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid var(--hl);
+  border-radius: 14px;
+  outline: none;
+  background: var(--hl);
+  color: var(--t1);
+  font:
+    600 17px/24px "Segoe UI Variable Display",
+    "Segoe UI",
+    sans-serif;
+  user-select: text;
+}
+#nw:focus {
+  border-color: var(--ln);
+}
+#nw::placeholder {
+  color: var(--t3);
+  font-weight: 400;
+}
+.info .nh {
+  margin-top: 9px;
+  color: var(--t3);
+  font-size: 13px;
+}
+.nr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+}
+.nr > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nr b {
+  display: block;
+}
+.nr button {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--hl);
+  color: var(--t1);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}

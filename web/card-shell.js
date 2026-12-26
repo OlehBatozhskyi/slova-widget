@@ -29,6 +29,11 @@ async function show(m) {
     await backdrop(m.shot);
   } catch {}
   hwOn = false;
+  EMIN = CH;
+  if (m.note) {
+    noteShow();
+    return;
+  }
   if (m.hw) {
     hwShow(m.hw);
     return;
@@ -141,6 +146,7 @@ function recv(m) {
     if (exp) fit();
   } else if (m.t == "trex") exGot(m);
   else if (m.t == "hw") hwLive(m);
+  else if (m.t == "noted") noted(m);
   else if (m.t == "grow") grow(m);
   else if (m.t == "melt" && gm) {
     gm.melt = true;

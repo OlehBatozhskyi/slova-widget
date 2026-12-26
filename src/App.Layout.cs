@@ -85,7 +85,7 @@ partial class App
                     if (e.Button == MouseButtons.Left)
                         WordClick(v);
                     else if (e.Button == MouseButtons.Right)
-                        Leaf(v, true);
+                        OpenNote(v);
                     else if (e.Button == MouseButtons.Middle)
                         OpenStudy();
                 };

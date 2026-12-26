@@ -89,11 +89,12 @@ function expand(on) {
   kick();
 }
 // Высота по содержимому, но не выше окна
+let EMIN = CH; // ниже этого панель не бывает
 function fit() {
   const h = $(".hd", inf);
   if (!h) return;
   EH = Math.max(
-    CH,
+    EMIN,
     Math.min(600, HOME.y + CH / 2 - 22, h.offsetHeight + [...bd.children].reduce((a, e) => a + e.offsetHeight, 0) + 34),
   );
   inf.style.height = EH + "px";
@@ -348,6 +349,7 @@ let lastS = 0;
 addEventListener("keydown", (e) => {
   if (!vis) return;
   const k = e.key;
+  if (k != "Escape" && e.target.closest && e.target.closest("input")) return;
   if (k == "Escape") shut();
   else if (k == " " || k == "Enter") {
     if ((e.target.closest && e.target.closest("button")) || exp) return;

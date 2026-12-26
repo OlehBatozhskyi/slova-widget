@@ -324,7 +324,7 @@ static class Dict
         foreach (Match m in Regex.Matches(s, "\\{\\{IPA\\|en\\|([^{}]*)\\}\\}"))
         {
             var p = m.Groups[1].Value.Split('|');
-            var t = p.FirstOrDefault(x => x.StartsWith("/"));
+            var t = p.Select(x => Regex.Replace(x, "<!--.*", "")).FirstOrDefault(x => x.StartsWith("/"));
             var a = p.FirstOrDefault(x => Regex.IsMatch(x, "^aa?=")) ?? "";
             if (t != null)
                 ipa.Add(

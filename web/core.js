@@ -110,6 +110,7 @@ const LV = ["A1", "A2", "B1", "B2", "C1", "C2"],
 // У каждого языка свои уровни: gegebenenfalls это C1, а if necessary всего B1
 const fits = (c, l) =>
   !c.lvl ||
+  c.wish || // записал сам через правую кнопку
   (l ? levels(l).includes(lvlOf(c, l)) && kinds().includes(c.kind || "w") : langs().some((q) => c[q] && fits(c, q)));
 const items = () =>
   S.cards.flatMap((c) =>
@@ -825,7 +826,7 @@ function nextItem() {
     const d = due.slice(0, 8);
     p = linked(d)[0] || d[0];
   } else if (nw.length) {
-    const own = nw.filter((i) => i.c.own),
+    const own = nw.filter((i) => i.c.own || i.c.wish),
       act = nw.filter((i) => i.c.active);
     const l = own.length && Math.random() < 0.35 ? own : act.length && Math.random() < 0.5 ? act : nw;
     const ln = Math.random() < 0.85 ? linked(l) : [];

@@ -19,7 +19,8 @@ class Card
         LevelEn = "";
     public bool Own,
         Known,
-        Active;
+        Active,
+        Wish;
     public int Shows;
     public string Key
     {
@@ -212,7 +213,7 @@ static class Store
             Reload();
     }
 
-    static void Reload()
+    public static void Reload()
     {
         Safe(() =>
         {
@@ -250,7 +251,8 @@ static class Store
                     {
                         c.Shows = n;
                         c.Known = p[2] == "1";
-                        c.Active = p[3] == "1";
+                        c.Active = p[3] == "1" || p[3] == "3";
+                        c.Wish = p[3] == "2" || p[3] == "3";
                     }
                 }
             Cards = list;
@@ -268,8 +270,10 @@ static class Store
                 File.WriteAllLines(
                     ProgFile,
                     Cards
-                        .Where(c => c.Shows > 0 || c.Known || c.Active)
-                        .Select(c => c.Key + "\t" + c.Shows + "\t" + (c.Known ? 1 : 0) + "\t" + (c.Active ? 1 : 0))
+                        .Where(c => c.Shows > 0 || c.Known || c.Active || c.Wish)
+                        .Select(c =>
+                            c.Key + "\t" + c.Shows + "\t" + (c.Known ? 1 : 0) + "\t" + ((c.Active ? 1 : 0) + (c.Wish ? 2 : 0))
+                        )
                         .ToArray(),
                     Utf
                 )
@@ -280,6 +284,7 @@ static class Store
     static bool Fits(Card c, bool en)
     {
         return c.Level == ""
+            || c.Wish
             || (
                 ("," + (en ? Get("levelsEn", "A2,B1") : Get("levels", "B2,C1,C2")) + ",").Contains(
                     "," + (en && c.LevelEn != "" ? c.LevelEn : c.Level) + ","
@@ -450,7 +455,8 @@ static class Store
         }
         int n = was.Shows;
         bool k = was.Known,
-            ac = was.Active;
+            ac = was.Active,
+            wi = was.Wish;
         Reload();
         if (now != null)
         {
@@ -460,6 +466,7 @@ static class Store
                 c.Shows = n;
                 c.Known = k;
                 c.Active = ac;
+                c.Wish = wi;
                 SaveProgress();
             }
         }

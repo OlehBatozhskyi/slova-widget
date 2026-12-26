@@ -98,9 +98,14 @@ const patch0 = (a, b) => {
 };
 function hwShow(d) {
   hwOn = true;
+  panelShow("Датчики", hwHTML(d));
+}
+// Стекло с одной панелью вместо карточки
+function panelShow(title, html, min) {
+  EMIN = min || CH;
   open = true;
   cur = null;
-  inf.innerHTML = `<div class="hd"><div class="t"><b>Датчики</b></div></div><div class="bd">${hwHTML(d)}</div><div class="th"></div>`;
+  inf.innerHTML = `<div class="hd"><div class="t"><b>${title}</b></div></div><div class="bd">${html}</div><div class="th"></div>`;
   bd = $(".bd", inf);
   bd.onscroll = thumb;
   IW = Math.min(400, innerWidth - 28);

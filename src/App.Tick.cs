@@ -139,6 +139,7 @@ partial class App
         UpdateTick();
         if (Relaunch)
             return;
+        InboxTick();
         if (DateTime.UtcNow > greet)
         {
             greet = DateTime.MaxValue;

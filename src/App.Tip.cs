@@ -61,7 +61,7 @@ partial class App
             last = foot;
         else if (note == "" && seen < 6)
         {
-            last = "Клик: карточка, правая кнопка: дальше";
+            last = "Клик: карточка, правая кнопка: записать слово";
             if (!v.Tip.Shown_)
                 Store.Set("hints2", (seen + 1).ToString());
         }
