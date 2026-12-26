@@ -3,8 +3,9 @@ function shutDlg() {
   const D = $("#dlg");
   if (!D.open || D.classList.contains("bye")) return;
   D.classList.add("bye");
+  if (D.classList.contains("imp")) send({ cmd: "clip", on: false });
   setTimeout(() => {
-    D.classList.remove("bye");
+    D.classList.remove("bye", "imp");
     D.close();
   }, 170);
 }
@@ -152,6 +153,8 @@ function recv(m) {
   else if (m.t == "wall") G.wall(m);
   else if (m.t == "pos") G.pos(m);
   else if (m.t == "win") G.kick(500);
+  else if (m.t == "clip") clipGot(m.text);
+  else if (m.t == "added") addedGot(m.n);
   else if (m.t == "wiki") wikiGot(m);
   else if (m.t == "trex") exGot(m);
   else if (m.t == "look") {

@@ -170,6 +170,7 @@ const XR = {};
 });
 // Пример: по нажатию снизу раскрывается перевод. Для своих слов перевод приходит из интернета
 const exRu = (c, t) => {
+    if (c.exRu && t && (t == c.exDe || t == c.exEn)) return c.exRu;
     const p = XR[c.de];
     return p && t && (t == p[1] || t == p[2]) ? p[3] : "";
   },

@@ -1016,3 +1016,277 @@ gleichermaßen | equally | в равной степени | Das gilt für alle g
 indessen | meanwhile, however | между тем, однако | Er kochte, sie las indessen. | He cooked, she read meanwhile. | C2 | w |  |  | B1
 zumal | especially since | тем более что | Bleib hier, zumal es regnet. | Stay here, especially since it is raining. | C1 | w |  |  | B1
 zwar | admittedly, it is true | хотя и, правда | Das ist zwar teuer, aber gut. | It is expensive, admittedly, but good. | B2 | w |  |  |
+die Tür | door | дверь | Mach bitte die Tür zu. | Please close the door. | A1 | w |  |  |
+das Fenster | window | окно | Kannst du das Fenster öffnen? | Can you open the window? | A1 | w |  |  |
+die Wand | wall | стена | Das Bild hängt an der Wand. | The picture is on the wall. | A1 | w |  |  |
+der Boden | floor; ground | пол; земля | Der Boden ist nass. | The floor is wet. | A2 | w |  |  |
+das Dach | roof | крыша | Das Dach ist rot. | The roof is red. | A2 | w |  |  |
+die Decke | ceiling; blanket | потолок; одеяло | Die Decke ist sehr hoch. | The ceiling is very high. | A2 | w |  |  |
+die Treppe | stairs | лестница | Die Treppe ist steil. | The stairs are steep. | A2 | w |  |  |
+das Zimmer | room | комната | Mein Zimmer ist klein. | My room is small. | A1 | w |  |  |
+der Aufzug | lift, elevator | лифт | Der Aufzug kommt gleich. | The lift is coming. | A2 | w |  |  |
+der Stuhl | chair | стул | Dieser Stuhl ist frei. | This chair is free. | A1 | w |  |  |
+der Tisch | table | стол | Das Essen steht auf dem Tisch. | The food is on the table. | A1 | w |  |  |
+das Bett | bed | кровать | Ich gehe jetzt ins Bett. | I am going to bed now. | A1 | w |  |  |
+die Küche | kitchen | кухня | Sie ist in der Küche. | She is in the kitchen. | A1 | w |  |  |
+das Handy | mobile phone | мобильный телефон | Wo ist mein Handy? | Where is my phone? | A1 | w |  |  |
+der Laden | shop, store | магазин | Der Laden macht um acht auf. | The shop opens at eight. | A1 | w |  |  |
+das Geschenk | present, gift | подарок | Das ist ein Geschenk für dich. | This is a present for you. | A1 | w |  |  |
+der Geburtstag | birthday | день рождения | Alles Gute zum Geburtstag! | Happy birthday! | A1 | w |  |  |
+die Woche | week | неделя | Nächste Woche habe ich frei. | Next week I am off. | A1 | w |  |  |
+der Monat | month | месяц | Ein Monat ist schnell vorbei. | A month passes quickly. | A1 | w |  |  |
+das Jahr | year | год | Dieses Jahr war gut. | This year was good. | A1 | w |  |  |
+gestern | yesterday | вчера | Gestern war ich krank. | Yesterday I was ill. | A1 | w |  |  |
+heute | today | сегодня | Was machst du heute? | What are you doing today? | A1 | w |  |  |
+morgen | tomorrow | завтра | Bis morgen! | See you tomorrow! | A1 | w |  |  |
+der Morgen | morning | утро | Guten Morgen! | Good morning! | A1 | w |  |  |
+der Abend | evening | вечер | Am Abend bin ich zu Hause. | In the evening I am at home. | A1 | w |  |  |
+die Nacht | night | ночь | Die Nacht war kurz. | The night was short. | A1 | w |  |  |
+die Stunde | hour; lesson | час; урок | Ich warte seit einer Stunde. | I have been waiting for an hour. | A1 | w |  |  |
+gehen | to go; to walk | идти, ходить | Ich gehe nach Hause. | I am going home. | A1 | w |  |  |
+kommen | to come | приходить | Komm herein! | Come in! | A1 | w |  |  |
+fahren | to drive; to go | ехать | Er fährt zu schnell. | He drives too fast. | A1 | w |  |  |
+sehen | to see | видеть | Ich sehe nichts. | I cannot see anything. | A1 | w |  |  |
+hören | to hear; to listen | слышать; слушать | Hörst du mich? | Can you hear me? | A1 | w |  |  |
+lesen | to read | читать | Ich lese gerade ein Buch. | I am reading a book. | A1 | w |  |  |
+schreiben | to write | писать | Schreib mir eine Nachricht! | Write me a message! | A1 | w |  |  |
+arbeiten | to work | работать | Wo arbeitest du? | Where do you work? | A1 | w |  |  |
+lernen | to learn, to study | учить, учиться | Ich lerne Englisch. | I am learning English. | A1 | w |  |  |
+wohnen | to live | жить (где-то) | Ich wohne in der Stadt. | I live in the city. | A1 | w |  |  |
+fragen | to ask | спрашивать | Darf ich etwas fragen? | May I ask something? | A1 | w |  |  |
+antworten | to answer, to reply | отвечать | Antworte mir bitte! | Please answer me! | A1 | w |  |  |
+brauchen | to need | нуждаться | Ich brauche Hilfe. | I need help. | A1 | w |  |  |
+öffnen | to open | открывать | Der Laden öffnet um neun. | The shop opens at nine. | A1 | w |  |  |
+schließen | to close, to shut | закрывать | Schließ bitte das Fenster. | Please close the window. | A1 | w |  |  |
+legen | to put, to lay | класть | Leg das Buch auf den Tisch. | Put the book on the table. | A2 | w |  |  |
+sitzen | to sit | сидеть | Hier sitzt schon jemand. | Someone is already sitting here. | A1 | w |  |  |
+stehen | to stand | стоять | Wir stehen vor dem Haus. | We are standing in front of the house. | A1 | w |  |  |
+laufen | to run; to walk | бегать; идти | Er läuft jeden Morgen. | He runs every morning. | A1 | w |  |  |
+spielen | to play | играть | Die Kinder spielen draußen. | The children are playing outside. | A1 | w |  |  |
+kochen | to cook; to boil | готовить; кипятить | Heute koche ich. | I am cooking today. | A1 | w |  |  |
+putzen | to clean | чистить, убирать | Ich putze die Küche. | I am cleaning the kitchen. | A1 | w |  |  |
+waschen | to wash | мыть, стирать | Wasch dir die Hände! | Wash your hands! | A1 | w |  |  |
+anfangen | to start, to begin | начинать | Fang schon mal an! | Go ahead and start! | A2 | w |  |  |
+anrufen | to call, to phone | звонить | Ruf mich morgen an! | Call me tomorrow! | A1 | w |  |  |
+ankommen | to arrive | прибывать | Wann kommst du an? | When do you arrive? | A2 | w |  |  |
+einkaufen | to go shopping | ходить за покупками | Wir gehen heute einkaufen. | We are going shopping today. | A1 | w |  |  |
+vergleichbar | comparable | сравнимый | Die Preise sind vergleichbar. | The prices are comparable. | B1 | w |  |  | B2
+billig | cheap | дешёвый | Das war sehr billig. | That was very cheap. | A1 | w |  |  |
+neu | new | новый | Ist das neu? | Is this new? | A1 | w |  |  |
+alt | old | старый | Wie alt bist du? | How old are you? | A1 | w |  |  |
+groß | big, large; tall | большой; высокий | Das Haus ist groß. | The house is big. | A1 | w |  |  |
+klein | small, little | маленький | Das Zimmer ist zu klein. | The room is too small. | A1 | w |  |  |
+früh | early | рано | Es ist noch früh. | It is still early. | A1 | w |  |  |
+spät | late | поздно | Es ist schon spät. | It is already late. | A1 | w |  |  |
+kalt | cold | холодный | Mir ist kalt. | I am cold. | A1 | w |  |  |
+warm | warm | тёплый | Das Wasser ist warm. | The water is warm. | A1 | w |  |  |
+hungrig | hungry | голодный | Ich bin hungrig. | I am hungry. | A1 | w |  |  |
+glücklich | happy | счастливый | Sie sieht glücklich aus. | She looks happy. | A1 | w |  |  |
+traurig | sad | грустный | Warum bist du traurig? | Why are you sad? | A1 | w |  |  |
+wütend | angry | злой, сердитый | Er ist wütend auf mich. | He is angry with me. | A2 | w |  |  |
+nett | nice, kind | милый, приятный | Das ist nett von dir. | That is nice of you. | A1 | w |  |  |
+laut | loud, noisy | громкий, шумный | Die Musik ist zu laut. | The music is too loud. | A1 | w |  |  |
+hell | bright, light | светлый, яркий | Das Zimmer ist hell. | The room is bright. | A2 | w |  |  |
+dunkel | dark | тёмный | Es wird schon dunkel. | It is getting dark. | A1 | w |  |  |
+sauber | clean | чистый | Das Hemd ist sauber. | The shirt is clean. | A1 | w |  |  |
+schmutzig | dirty | грязный | Deine Schuhe sind schmutzig. | Your shoes are dirty. | A1 | w |  |  |
+voll | full | полный | Der Bus ist voll. | The bus is full. | A1 | w |  |  |
+genug | enough | достаточно | Das ist genug. | That is enough. | A2 | w |  |  |
+zusammen | together | вместе | Wir essen zusammen. | We eat together. | A1 | w |  |  |
+fast | almost, nearly | почти | Ich bin fast fertig. | I am almost finished. | A2 | w |  |  |
+fertig | finished, ready | готовый | Bist du fertig? | Are you ready? | A1 | w |  |  |
+schon | already | уже | Ich habe schon gegessen. | I have already eaten. | A1 | w |  |  |
+noch | still; yet | ещё | Er schläft noch. | He is still sleeping. | A1 | w |  |  |
+wieder | again | снова | Bis bald, komm wieder! | See you soon, come again! | A1 | w |  |  |
+bald | soon | скоро | Bis bald! | See you soon! | A1 | w |  |  |
+zurück | back | назад | Ich bin gleich zurück. | I will be right back. | A1 | w |  |  |
+links | left | слева, налево | Die Küche ist links. | The kitchen is on the left. | A1 | w |  |  |
+rechts | right | справа, направо | Rechts sehen Sie das Museum. | On the right you can see the museum. | A1 | w |  |  |
+geradeaus | straight ahead | прямо | Gehen Sie geradeaus! | Go straight ahead! | A2 | w |  |  |
+das Wasser | water | вода | Ein Glas Wasser, bitte. | A glass of water, please. | A1 | w |  |  |
+das Licht | light | свет | Mach das Licht aus! | Turn off the light! | A1 | w |  |  |
+die Datei | file | файл | Die Datei ist zu groß. | The file is too big. | A2 | w |  |  |
+speichern | to save, to store | сохранять | Hast du die Datei gespeichert? | Did you save the file? | A2 | w |  |  |
+löschen | to delete | удалять | Lösch die alte Nachricht! | Delete the old message! | A2 | w |  |  |
+herunterladen | to download | скачивать | Ich lade die Datei herunter. | I am downloading the file. | A2 | w |  |  |
+das Passwort | password | пароль | Ich habe mein Passwort vergessen. | I have forgotten my password. | A2 | w |  |  |
+sich anmelden | to register, to log in | регистрироваться, входить | Melde dich hier an. | Log in here. | A2 | w |  |  |
+ändern | to change | менять | Ich habe meine Meinung geändert. | I have changed my mind. | A2 | w |  |  |
+passieren | to happen | случаться | Was ist passiert? | What happened? | A2 | w |  |  |
+funktionieren | to work, to function | работать (о вещах) | Das funktioniert nicht. | That does not work. | A2 | w |  |  |
+entschuldigen | to excuse, to apologise | извинять(ся) | Entschuldigen Sie bitte! | Excuse me, please! | A2 | w |  |  | B1
+hoffen | to hope | надеяться | Ich hoffe es. | I hope so. | A2 | w |  |  |
+denken | to think | думать | Was denkst du? | What do you think? | A1 | w |  |  |
+wissen | to know | знать | Ich weiß es nicht. | I do not know. | A1 | w |  |  |
+kennen | to know | знать, быть знакомым | Kennst du ihn? | Do you know him? | A1 | w |  |  |
+sagen | to say, to tell | говорить, сказать | Was hast du gesagt? | What did you say? | A1 | w |  |  |
+erzählen | to tell | рассказывать | Erzähl mir alles! | Tell me everything! | A2 | w |  |  |
+geben | to give | давать | Gib mir bitte das Salz. | Give me the salt, please. | A1 | w |  |  |
+es gibt | there is, there are | есть, имеется | Gibt es hier einen Laden? | Is there a shop here? | A1 | e |  |  |
+gefallen | to like | нравиться | Das gefällt mir. | I like that. | A2 | w |  |  |
+mögen | to like | любить, нравиться | Ich mag Kaffee. | I like coffee. | A1 | w |  |  |
+dürfen | may, to be allowed to | мочь (можно) | Darf ich hier rauchen? | May I smoke here? | A2 | w |  |  |
+müssen | must, to have to | быть должным | Ich muss los. | I have to go. | A1 | w |  |  |
+sollen | should, to be supposed to | следовать, быть должным | Was soll ich tun? | What should I do? | A2 | w |  |  |
+der Unterricht | lessons, class | занятия, урок | Der Unterricht beginnt um acht. | Class starts at eight. | A2 | w |  |  |
+benutzen | to use | использовать | Darf ich dein Handy benutzen? | May I use your phone? | A2 | w |  |  |
+das Beispiel | example | пример | Kannst du ein Beispiel geben? | Can you give an example? | A2 | w |  |  |
+die Frage | question | вопрос | Hast du noch Fragen? | Do you have any questions? | A1 | w |  |  |
+die Antwort | answer | ответ | Das ist die richtige Antwort. | That is the right answer. | A1 | w |  |  |
+das Wort | word | слово | Wie heißt das Wort auf Englisch? | What is the word in English? | A1 | w |  |  |
+der Weg | way, path | дорога, путь | Wie ist der Weg zum Bahnhof? | What is the way to the station? | A2 | w |  |  |
+die Stadt | city, town | город | Ich fahre in die Stadt. | I am going into town. | A1 | w |  |  |
+das Auto | car | машина | Mein Auto ist in der Werkstatt. | My car is at the garage. | A1 | w |  |  |
+die Familie | family | семья | Meine Familie ist groß. | My family is big. | A1 | w |  |  |
+die Eltern | parents | родители | Meine Eltern arbeiten viel. | My parents work a lot. | A1 | w |  |  |
+das Kind | child | ребёнок | Das Kind schläft. | The child is sleeping. | A1 | w |  |  |
+die Sprache | language | язык | Welche Sprachen sprichst du? | Which languages do you speak? | A2 | w |  |  |
+der Müll | rubbish, garbage | мусор | Bring bitte den Müll raus! | Please take out the rubbish! | A2 | w |  |  |
+das Rezept | recipe; prescription | рецепт | Hast du ein Rezept für Kuchen? | Do you have a recipe for cake? | A2 | w |  |  | B1
+probieren | to try, to taste | пробовать | Probier mal! | Try it! | A2 | w |  |  |
+bestellen | to order | заказывать | Ich möchte bestellen. | I would like to order. | A2 | w |  |  |
+liefern | to deliver | доставлять | Wann wird geliefert? | When will it be delivered? | B1 | w |  |  |
+umtauschen | to exchange | обменивать | Kann ich das umtauschen? | Can I exchange this? | A2 | w |  |  | B1
+passen | to fit, to suit | подходить | Die Hose passt nicht. | The trousers do not fit. | A2 | w |  |  |
+aussehen | to look | выглядеть | Du siehst gut aus. | You look good. | A2 | w |  |  |
+dauern | to take, to last | длиться | Wie lange dauert das? | How long does it take? | A2 | w |  |  |
+vorbei | over, past | прошёл, мимо | Die Pause ist vorbei. | The break is over. | A2 | w |  |  |
+kostenlos | free (of charge) | бесплатный | Der Eintritt ist kostenlos. | Admission is free. | A2 | w |  |  |
+der Beton | concrete | бетон | Der Beton ist noch feucht. | The concrete is still damp. | B1 | w |  |  |
+der Ziegel | brick | кирпич | Das Haus ist aus Ziegeln gebaut. | The house is built of bricks. | B1 | w |  |  |
+die Fliese | tile | плитка | Eine Fliese ist gebrochen. | One tile is broken. | B1 | w |  |  |
+das Rohr | pipe | труба | Das Rohr ist undicht. | The pipe is leaking. | B1 | w |  |  |
+die Säule | column, pillar | колонна | Die Säule trägt das Dach. | The column carries the roof. | B2 | w |  |  | B1
+die Bauzeichnung | construction drawing | строительный чертёж | Die Bauzeichnung liegt im Büro. | The construction drawing is in the office. | B2 | w |  |  |
+der Schnitt | section; cut | разрез; порез | Der Schnitt zeigt zwei Stockwerke. | The section shows two floors. | B2 | w |  |  |
+die Ansicht | elevation; view | фасад (чертёж); вид, мнение | Die Ansicht von Süden fehlt. | The south elevation is missing. | B2 | w |  |  |
+das Stockwerk | floor, storey | этаж | Das Haus hat fünf Stockwerke. | The house has five floors. | B1 | w |  |  | A2
+der Keller | basement, cellar | подвал | Im Keller ist es kalt. | It is cold in the basement. | A2 | w |  |  |
+die Höhe | height | высота | Miss bitte die Höhe der Tür. | Please measure the height of the door. | B1 | w |  |  |
+die Breite | width | ширина | Die Breite beträgt zwei Meter. | The width is two metres. | B1 | w |  |  |
+der Winkel | angle | угол | Der Winkel ist nicht genau. | The angle is not exact. | B1 | w |  |  |
+die Ecke | corner | угол | Stell den Stuhl in die Ecke. | Put the chair in the corner. | A2 | w |  |  |
+der Handwerker | craftsman, tradesman | мастер, ремесленник | Der Handwerker kommt morgen. | The tradesman is coming tomorrow. | B1 | w |  |  |
+der Helm | helmet | каска, шлем | Ohne Helm darf niemand hinein. | Nobody may enter without a helmet. | A2 | w |  |  |
+der Bauleiter | site manager | прораб | Frag den Bauleiter! | Ask the site manager! | B2 | w |  |  | B1
+der Umbau | conversion, renovation | перестройка | Der Umbau dauert ein Jahr. | The conversion takes a year. | B2 | w |  |  |
+die Sanierung | refurbishment, renovation | капитальный ремонт | Die Sanierung war teuer. | The refurbishment was expensive. | B2 | w |  |  |
+der Rohbau | building shell | коробка здания | Der Rohbau ist fertig. | The building shell is finished. | B2 | w |  |  |
+tragend | load-bearing | несущий | Das ist eine tragende Wand. | This is a load-bearing wall. | B2 | w |  |  |
+undicht | leaky | негерметичный | Das Dach ist undicht. | The roof is leaky. | B2 | w |  |  | B1
+stabil | stable, sturdy | устойчивый, прочный | Der Tisch ist nicht stabil. | The table is not sturdy. | B1 | w |  |  |
+bauen | to build | строить | Sie bauen ein Haus. | They are building a house. | A2 | w |  |  |
+abreißen | to demolish, to tear down | сносить | Das alte Haus wird abgerissen. | The old house is being demolished. | B2 | w |  |  |
+befestigen | to fasten, to fix | закреплять | Befestige das Regal an der Wand! | Fix the shelf to the wall! | B1 | w |  |  |
+bohren | to drill | сверлить | Er bohrt ein Loch in die Wand. | He is drilling a hole in the wall. | B1 | w |  |  |
+zeichnen | to draw | рисовать, чертить | Kannst du gut zeichnen? | Can you draw well? | A2 | w |  |  |
+die Schicht | shift; layer | смена; слой | Meine Schicht beginnt um sechs. | My shift starts at six. | B1 | w |  |  |
+die Überstunde | overtime | сверхурочные | Ich mache oft Überstunden. | I often work overtime. | B1 | w |  |  |
+die Probezeit | probation period | испытательный срок | Die Probezeit dauert sechs Monate. | The probation period lasts six months. | B1 | w |  |  | B2
+der Kollege | colleague | коллега | Mein Kollege ist im Urlaub. | My colleague is on holiday. | A1 | w |  |  | A2
+der Chef | boss | начальник | Der Chef ist nicht da. | The boss is not here. | A1 | w |  |  |
+das Büro | office | офис | Sie arbeitet im Büro. | She works in the office. | A1 | w |  |  |
+das Praktikum | internship | практика, стажировка | Ich mache ein Praktikum. | I am doing an internship. | B1 | w |  |  |
+das Zeugnis | certificate, school report | аттестат, табель | Er hat ein gutes Zeugnis. | He has a good school report. | B1 | w |  |  |
+die Selbstständigkeit | self-employment; independence | своё дело; самостоятельность | Die Selbstständigkeit hat Vorteile. | Self-employment has advantages. | B2 | w |  |  |
+der Umsatz | turnover, sales | оборот | Der Umsatz ist gestiegen. | Turnover has risen. | B2 | w |  |  |
+der Gewinn | profit; prize | прибыль; выигрыш | Der Gewinn ist gering. | The profit is small. | B1 | w |  |  |
+die Überweisung | bank transfer; referral | перевод (денег); направление | Die Überweisung dauert einen Tag. | The transfer takes a day. | B1 | w |  |  |
+die Mahnung | payment reminder | напоминание об оплате | Ich habe eine Mahnung bekommen. | I got a payment reminder. | B2 | w |  |  | B1
+überweisen | to transfer | переводить (деньги) | Ich überweise dir das Geld. | I will transfer the money to you. | B1 | w |  |  |
+kündigen | to quit; to cancel | увольняться; расторгать | Er hat gestern gekündigt. | He quit yesterday. | B1 | w |  |  |
+unterschreiben | to sign | подписывать | Unterschreiben Sie bitte hier. | Please sign here. | A2 | w |  |  |
+ausfüllen | to fill in, to fill out | заполнять | Füllen Sie bitte das Formular aus. | Please fill in the form. | A2 | w |  |  |
+das Formular | form | бланк, формуляр | Wo bekomme ich das Formular? | Where do I get the form? | A2 | w |  |  |
+der Ausweis | ID card | удостоверение личности | Zeigen Sie bitte Ihren Ausweis. | Please show your ID card. | A2 | w |  |  |
+die Beratung | advice, consultation | консультация | Danke für die Beratung. | Thank you for the advice. | B1 | w |  |  |
+die Werbung | advertising, advert | реклама | Ich hasse Werbung. | I hate adverts. | A2 | w |  |  | B1
+die Oberfläche | surface; interface | поверхность; интерфейс | Die Oberfläche ist glatt. | The surface is smooth. | B2 | w |  |  | B1
+die Verbindung | connection | соединение, связь | Die Verbindung ist schlecht. | The connection is bad. | B1 | w |  |  |
+aktualisieren | to update | обновлять | Du musst die App aktualisieren. | You have to update the app. | B1 | w |  |  | A2
+die Störung | disruption, fault | неполадка, помеха | Entschuldigen Sie die Störung. | Sorry for the disruption. | B1 | w |  |  | B2
+übersichtlich | clear, clearly arranged | наглядный | Die Seite ist sehr übersichtlich. | The page is very clear. | B2 | w |  |  | A2
+im Auge behalten | to keep an eye on | не упускать из виду | Behalte bitte die Uhr im Auge. | Please keep an eye on the clock. | B2 | e |  |  | B1
+aus Versehen | by accident, by mistake | нечаянно | Das war aus Versehen. | That was by accident. | B1 | e |  |  | A2
+mit Absicht | on purpose | нарочно | Das hast du mit Absicht gemacht! | You did that on purpose! | B1 | e |  |  |
+Bescheid bekommen | to be told, to be notified | получить ответ, узнать | Hast du schon Bescheid bekommen? | Have you been told yet? | B1 | e |  |  |
+sich zurechtfinden | to find one's way around | ориентироваться, осваиваться | Findest du dich hier zurecht? | Can you find your way around here? | B2 | w |  |  |
+sich lohnen | to be worth it | стоить того, окупаться | Das lohnt sich nicht. | It is not worth it. | B1 | w |  |  |
+vorhaben | to plan, to intend | намереваться | Hast du heute etwas vor? | Do you have any plans for today? | B1 | w |  |  |
+nachdenken über | to think about | размышлять о | Ich muss darüber nachdenken. | I have to think about it. | B1 | w |  |  | A2
+sich beschäftigen mit | to deal with, to occupy oneself with | заниматься чем-то | Womit beschäftigst du dich? | What are you busy with? | B1 | w |  |  |
+ausgehen von | to assume | исходить из, предполагать | Ich gehe davon aus. | I assume so. | B2 | w |  |  |
+sich auskennen | to know one's way around | разбираться | Kennst du dich damit aus? | Do you know about that? | B1 | w |  |  |
+sich einigen auf | to agree on | договориться о | Wir haben uns geeinigt. | We have reached an agreement. | B2 | w |  |  | B1
+ausgerechnet | of all things, of all people | как назло, именно | Ausgerechnet heute regnet es! | It would rain today of all days! | B2 | w |  |  |
+sogar | even | даже | Sogar der Chef hat gelacht. | Even the boss laughed. | A2 | w |  |  |
+überhaupt | at all; in general | вообще | Ich verstehe überhaupt nichts. | I do not understand anything at all. | B1 | w |  |  |
+wegen | because of | из-за | Wegen dir komme ich zu spät! | I am late because of you! | A2 | w |  |  |
+damit | so that | чтобы | Sprich lauter, damit ich dich höre. | Speak louder so that I can hear you. | B1 | w |  |  |
+sobald | as soon as | как только | Ruf an, sobald du da bist. | Call as soon as you are there. | B1 | w |  |  |
+falls | if, in case | если, в случае | Falls es regnet, bleiben wir hier. | If it rains, we will stay here. | B1 | w |  |  | A2
+seitdem | since then | с тех пор | Seitdem ist alles anders. | Since then everything has been different. | B1 | w |  |  |
+der Haken | hook; catch | крючок; подвох | Wo ist der Haken? | What is the catch? | B2 | w |  |  |
+der Vorgesetzte | superior | начальник, вышестоящий | Fragen Sie Ihren Vorgesetzten. | Ask your superior. | B2 | w |  |  |
+die Reklamation | complaint, claim | рекламация | Wir bearbeiten Ihre Reklamation. | We are processing your complaint. | B2 | w |  |  | B1
+die Zusammenarbeit | cooperation | сотрудничество | Danke für die gute Zusammenarbeit! | Thank you for the good cooperation! | B2 | w |  |  |
+die Verhandlung | negotiation; hearing | переговоры; слушание | Die Verhandlung war schwierig. | The negotiation was difficult. | B2 | w |  |  |
+die Veranstaltung | event | мероприятие | Die Veranstaltung ist kostenlos. | The event is free. | B1 | w |  |  | A2
+die Zufriedenheit | satisfaction | удовлетворённость | Ihre Zufriedenheit ist uns wichtig. | Your satisfaction is important to us. | B2 | w |  |  |
+zufrieden | satisfied, content | довольный | Bist du zufrieden? | Are you satisfied? | A2 | w |  |  | B1
+verschieden | different, various | разный | Wir haben verschiedene Meinungen. | We have different opinions. | A2 | w |  |  |
+hilfreich | helpful | полезный | Danke, das war hilfreich. | Thanks, that was helpful. | A2 | w |  |  |
+überflüssig | superfluous, unnecessary | лишний | Dieser Satz ist überflüssig. | This sentence is unnecessary. | B2 | w |  |  |
+geduldig | patient | терпеливый | Sei bitte geduldig. | Please be patient. | A2 | w |  |  |
+ehrlich | honest | честный | Sei ehrlich zu mir! | Be honest with me! | A2 | w |  |  |
+schüchtern | shy | застенчивый | Als Kind war ich schüchtern. | As a child I was shy. | B1 | w |  |  | A2
+mutig | brave | смелый | Das war mutig von dir. | That was brave of you. | A2 | w |  |  |
+die Eigeninitiative | initiative | собственная инициатива | Eigeninitiative wird erwartet. | Initiative is expected. | B2 | w |  |  |
+der Kompromiss | compromise | компромисс | Wir suchen einen Kompromiss. | We are looking for a compromise. | B1 | w |  |  |
+die Nachwirkung | after-effect | последствие | Die Nachwirkungen spürt man noch heute. | You can still feel the after-effects today. | C1 | w |  |  |
+die Fehleinschätzung | misjudgement | ошибочная оценка | Das war eine Fehleinschätzung. | That was a misjudgement. | C1 | w |  |  |
+der Trugschluss | fallacy | ложный вывод | Das ist ein Trugschluss. | That is a fallacy. | C1 | w |  |  |
+die Tücke | pitfall; malice | подвох, коварство | Die Technik hat ihre Tücken. | Technology has its pitfalls. | C1 | w |  |  |
+die Bredouille | predicament, tight spot | затруднительное положение | Er steckt in der Bredouille. | He is in a tight spot. | C2 | w |  |  |
+der Kahlschlag | clear-cutting; drastic cuts | вырубка; резкое сокращение | Die Mitarbeiter fürchten einen Kahlschlag. | The employees fear drastic cuts. | C2 | w |  |  |
+der Pragmatismus | pragmatism | прагматизм | Hier hilft nur Pragmatismus. | Only pragmatism helps here. | C1 | w |  |  | B2
+die Lethargie | lethargy | вялость, апатия | Er erwachte aus seiner Lethargie. | He awoke from his lethargy. | C2 | w |  |  |
+die Resonanz | response, resonance | отклик | Die Resonanz war groß. | The response was huge. | C1 | w |  |  | B1
+die Souveränität | sovereignty; assurance | суверенитет; уверенность | Sie antwortete mit Souveränität. | She answered with assurance. | C1 | w |  |  |
+die Vehemenz | vehemence | горячность, напор | Sie widersprach mit Vehemenz. | She disagreed with vehemence. | C2 | w |  |  |
+sich bewahrheiten | to prove true | подтверждаться, сбываться | Seine Vermutung hat sich bewahrheitet. | His suspicion proved true. | C1 | w |  |  |
+sich erschließen | to become clear | становиться понятным | Der Sinn erschließt sich mir nicht. | The meaning is not clear to me. | C1 | w |  |  |
+etwas auskosten | to savour | наслаждаться сполна | Wir kosteten den Sommer aus. | We savoured the summer. | C1 | w |  |  |
+bezichtigen | to accuse | обвинять | Er bezichtigte sie der Lüge. | He accused her of lying. | C2 | w |  |  |
+einlenken | to relent, to give way | пойти на уступки | Endlich lenkte er ein. | He finally relented. | C1 | w |  |  |
+sich entziehen | to evade, to elude | уклоняться, ускользать | Das entzieht sich meiner Kenntnis. | That is beyond my knowledge. | C1 | w |  |  |
+hadern mit | to struggle with | быть недовольным (судьбой) | Er hadert mit seinem Schicksal. | He is struggling with his fate. | C2 | w |  |  |
+kaschieren | to conceal | скрывать, маскировать | Der Teppich kaschiert den Fleck. | The carpet conceals the stain. | C1 | w |  |  |
+schmälern | to diminish | умалять, уменьшать | Das schmälert deine Leistung nicht. | That does not diminish your achievement. | C1 | w |  |  |
+überhandnehmen | to get out of hand | чрезмерно разрастаться | Die Fehler nehmen überhand. | The mistakes are getting out of hand. | C1 | w |  |  |
+umreißen | to outline | обрисовать в общих чертах | Können Sie das kurz umreißen? | Can you outline that briefly? | C1 | w |  |  |
+unterschätzen | to underestimate | недооценивать | Unterschätze ihn nicht! | Do not underestimate him! | B2 | w |  |  |
+verhehlen | to conceal, to hide | скрывать, утаивать | Ich kann meine Freude nicht verhehlen. | I cannot hide my joy. | C2 | w |  |  |
+versiert | well versed, experienced | опытный, сведущий | Er ist ein versierter Handwerker. | He is an experienced craftsman. | C1 | w |  |  |
+wettmachen | to make up for | наверстать, возместить | Er machte den Fehler wieder wett. | He made up for the mistake. | C1 | w |  |  | B2
+wegweisend | groundbreaking | новаторский, указывающий путь | Das war eine wegweisende Idee. | That was a groundbreaking idea. | C1 | w |  |  |
+unscheinbar | inconspicuous | неприметный | Der Laden ist klein und unscheinbar. | The shop is small and inconspicuous. | C1 | w |  |  |
+unverblümt | blunt, outright | без обиняков, прямой | Sie sagte unverblümt ihre Meinung. | She bluntly said her opinion. | C1 | w |  |  |
+unweigerlich | inevitably | неизбежно | Das führt unweigerlich zu Streit. | That inevitably leads to an argument. | C1 | w |  |  |
+zwiespältig | ambivalent, mixed | двойственный | Mein Eindruck ist zwiespältig. | My impression is mixed. | C1 | w |  |  |
+bodenständig | down-to-earth | простой, приземлённый | Sie ist erfolgreich und bodenständig. | She is successful and down-to-earth. | C1 | w |  |  | B2
+federführend | in charge, leading | ведущий, руководящий | Wer ist hier federführend? | Who is in charge here? | C1 | w |  |  | B1
+nichtssagend | meaningless, vacuous | ничего не говорящий | Die Antwort war nichtssagend. | The answer was meaningless. | C1 | w |  |  |
+vage | vague | расплывчатый | Er hat nur eine vage Vorstellung. | He only has a vague idea. | B2 | w |  |  |
+nach wie vor | still, as before | по-прежнему | Das gilt nach wie vor. | That still applies. | B2 | e |  |  | A2
+ohne Weiteres | readily, easily | запросто, без проблем | Das geht nicht ohne Weiteres. | That is not easily possible. | B2 | e |  |  |
+auf Anhieb | right away, at the first attempt | с первого раза | Es klappte auf Anhieb. | It worked right away. | B2 | e |  |  | B1
+jemandem den Rücken stärken | to back someone up | поддерживать кого-то | Meine Familie stärkt mir den Rücken. | My family backs me up. | C1 | e |  |  | B2
+Hals über Kopf | head over heels, in a rush | сломя голову | Er zog Hals über Kopf aus. | He moved out in a rush. | B2 | e |  |  |
+alle Hände voll zu tun haben | to have one's hands full | иметь дел по горло | Heute habe ich alle Hände voll zu tun. | I have my hands full today. | B2 | e |  |  |
+Das ist nicht mein Bier | that is not my problem | это не моё дело | Mach, was du willst, das ist nicht mein Bier. | Do what you want, that is not my problem. | B1 | e |  |  |
+ins Fettnäpfchen treten | to put one's foot in it | ляпнуть, сесть в лужу | Ich bin schon wieder ins Fettnäpfchen getreten. | I have put my foot in it again. | B2 | e |  |  |
+auf gut Glück | on the off chance | наудачу | Ich habe es auf gut Glück versucht. | I tried it on the off chance. | B2 | e |  |  |
+etwas unter den Teppich kehren | to sweep something under the rug | замять дело | Das darf man nicht unter den Teppich kehren. | You must not sweep that under the rug. | C1 | e |  |  | B2
+den Bogen raushaben | to have got the hang of it | наловчиться | Jetzt habe ich den Bogen raus. | Now I have got the hang of it. | C1 | e |  |  | B2
+auf dem Holzweg sein | to be on the wrong track | заблуждаться, быть на ложном пути | Da bist du auf dem Holzweg. | You are on the wrong track there. | B2 | e |  |  | B1

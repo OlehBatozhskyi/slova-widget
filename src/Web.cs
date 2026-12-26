@@ -44,6 +44,26 @@ static class Web
         c.NewWindowRequested += (s, e) => e.Handled = true;
     }
 
+    // Адрес выдуманный (зона .example ничья): запрос до сети не доходит, страницу отдаёт сама программа.
+    // У NavigateToString был предел 2 МБ, здесь его нет
+    const string Address = "https://slova.example/";
+
+    public static void Open(Microsoft.Web.WebView2.Core.CoreWebView2 c, string page)
+    {
+        c.AddWebResourceRequestedFilter(Address + "*", Microsoft.Web.WebView2.Core.CoreWebView2WebResourceContext.All);
+        c.WebResourceRequested += (s, e) =>
+        {
+            bool main = e.Request.Uri == Address;
+            e.Response = c.Environment.CreateWebResourceResponse(
+                main ? new MemoryStream(Encoding.UTF8.GetBytes(page)) : new MemoryStream(),
+                main ? 200 : 404,
+                main ? "OK" : "Not Found",
+                "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store"
+            );
+        };
+        c.Navigate(Address);
+    }
+
     public static string Text(string n)
     {
         using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n))
@@ -102,9 +122,6 @@ static class Web
             catch (InvalidOperationException) { }
         });
     }
-
-    // Больше WebView2 одной строкой не принимает
-    public const int MaxBytes = 2 * 1024 * 1024;
 
     // Страница собирается из частей: метка вида /*@core.js*/ заменяется файлом, пустые строки с метками данных наборами слов
     static string Assemble(string name)

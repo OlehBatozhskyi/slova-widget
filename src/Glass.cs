@@ -105,7 +105,7 @@ class Glass : Form
                 }
                 catch (Exception) { }
             };
-            c.NavigateToString(Web.CardPage());
+            Web.Open(c, Web.CardPage());
         }
         catch (Exception)
         {

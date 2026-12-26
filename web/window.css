@@ -2021,3 +2021,65 @@ dialog.bye::backdrop {
 .gx #wb button[data-w="close"]:hover svg {
   transform: rotate(90deg) scale(1.1);
 }
+
+/* импорт */
+dialog.imp {
+  width: min(600px, calc(100vw - 48px));
+}
+dialog textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 5px;
+  padding: 8px 11px;
+  border: 1px solid var(--ln);
+  border-radius: 8px;
+  background: var(--hov);
+  color: var(--t1);
+  font: inherit;
+  resize: none;
+}
+.gx dialog textarea {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.gx.light dialog textarea {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(0, 0, 0, 0.14);
+}
+dialog.imp label + .row {
+  margin-top: 10px;
+}
+dialog.imp label + .sm {
+  margin-top: 8px;
+}
+dialog.imp .row + label {
+  margin-top: 18px;
+}
+.il {
+  max-height: 210px;
+  overflow: auto;
+  margin: 6px 0 8px;
+}
+.il button {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--t1);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.il button:hover {
+  background: var(--hov);
+}
+.il button[aria-pressed="false"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}

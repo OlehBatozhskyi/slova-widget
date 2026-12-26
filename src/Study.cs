@@ -180,7 +180,7 @@ class Study : Form
                     Toast("Ошибка: " + x.Message);
                 }
             };
-            c.NavigateToString(Web.WindowPage());
+            Web.Open(c, Web.WindowPage());
         }
         catch (Exception x)
         {
@@ -309,6 +309,7 @@ class Study : Form
     protected override void OnActivated(EventArgs e)
     {
         base.OnActivated(e);
+        ReadClip();
         if (!Hidden_ && !closing && (DateTime.UtcNow - shotAt).TotalSeconds > 1.5)
             Look(true);
     }
@@ -417,6 +418,7 @@ class Study : Form
                         { "ru", c.Ru },
                         { "exDe", c.ExDe },
                         { "exEn", c.ExEn },
+                        { "exRu", c.ExRu },
                         { "lvl", c.Level },
                         { "lvlEn", c.LevelEn },
                         { "kind", c.Kind },
@@ -459,6 +461,22 @@ class Study : Form
                     Store.ToggleKnown(card);
                 break;
         }
+    }
+
+    // Пока открыт импорт, скопированный ответ подхватывается сам, стоит вернуться в окно
+    bool clip;
+
+    void ReadClip()
+    {
+        if (!clip || !ready)
+            return;
+        try
+        {
+            var t = Clipboard.ContainsText() ? Clipboard.GetText() : "";
+            if (t != "" && t.Length < 400000)
+                Post(new Dictionary<string, object> { { "t", "clip" }, { "text", t } });
+        }
+        catch (ExternalException) { }
     }
 
     void Got(Dictionary<string, object> m)
@@ -551,6 +569,9 @@ class Study : Form
                         ExDe = S("exDe"),
                         ExEn = S("exEn"),
                     };
+                var was = Store.Cards.FirstOrDefault(c => c.Key == old);
+                if (now != null && was != null && was.ExDe == now.ExDe && was.ExEn == now.ExEn)
+                    now.ExRu = was.ExRu;
                 if (now != null)
                     now = Card.Parse(now.ToLine());
                 bool ok = old == "" ? now != null && Store.AddOwn(new[] { now }) == 1 : Store.Replace(old, now);
@@ -563,6 +584,37 @@ class Study : Form
                     : now == null ? "Удалено"
                     : "Сохранено"
                 );
+                break;
+            case "cards":
+                var list = ((object[])m["list"])
+                    .Cast<Dictionary<string, object>>()
+                    .Select(d =>
+                    {
+                        Func<string, string> g = k => d.ContainsKey(k) ? d[k] as string ?? "" : "";
+                        return Card.Parse(
+                            new Card
+                            {
+                                De = g("de"),
+                                En = g("en"),
+                                Ru = g("ru"),
+                                ExDe = g("exDe"),
+                                ExEn = g("exEn"),
+                                ExRu = g("exRu"),
+                            }.ToLine()
+                        );
+                    })
+                    .Where(c => c != null)
+                    .ToList();
+                int added = Store.AddOwn(list);
+                State(null);
+                app.Refresh_();
+                Post(new Dictionary<string, object> { { "t", "added" }, { "n", added } });
+                break;
+            case "chat":
+                Process.Start("https://chatgpt.com/");
+                break;
+            case "clip":
+                clip = B("on");
                 break;
             case "lookup":
                 string lw = S("word");

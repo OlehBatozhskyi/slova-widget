@@ -15,6 +15,7 @@ class Card
         Kind = "",
         Family = "",
         Note = "",
+        ExRu = "",
         LevelEn = "";
     public bool Own,
         Known,
@@ -33,7 +34,10 @@ class Card
     public string ToLine()
     {
         var a = string.Join(" | ", C(De), C(En), C(Ru), C(ExDe), C(ExEn));
-        return Level == "" ? a : string.Join(" | ", a, C(Level), C(Kind), C(Family), C(Note), C(LevelEn));
+        if (Level == "" && ExRu == "")
+            return a;
+        a = string.Join(" | ", a, C(Level), C(Kind), C(Family), C(Note), C(LevelEn));
+        return ExRu == "" ? a : a + " | " + C(ExRu);
     }
 
     public void Tags(Card c)
@@ -64,6 +68,7 @@ class Card
             Family = g(7),
             Note = g(8),
             LevelEn = g(9),
+            ExRu = g(10),
         };
         return c.De == "" && c.En == "" ? null : c;
     }

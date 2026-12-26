@@ -543,7 +543,7 @@ const PAGES = {
       if (page == "words" && q == k)
         online($("#on") == null && S.cards.some((c) => (c.de + " " + c.en + " " + c.ru).toLowerCase().includes(q)));
     };
-    el.innerHTML = `<div class="row"><h1 class="grow">Слова</h1><button class="b" id="imp">Импорт из Anki</button><button class="b p" id="add">Добавить слово</button></div><div class="row" style="margin-bottom:12px"><input type="search" id="q" class="grow" placeholder="Любое слово: немецкое, английское, русское" aria-label="Поиск"><select id="f" aria-label="Фильтр"><option value="all">Все</option><option value="own">Мои</option><option value="act">Учу сейчас</option><option value="kn">Знаю</option><option value="e">Выражения</option><option value="f">Словообразование</option></select><select id="lf" aria-label="Уровень"><option value="">Все уровни</option>${LV.map((x) => `<option>${x}</option>`).join("")}</select></div><div id="ls"></div>`;
+    el.innerHTML = `<div class="row"><h1 class="grow">Слова</h1><button class="b" id="imp">Импорт</button><button class="b p" id="add">Добавить слово</button></div><div class="row" style="margin-bottom:12px"><input type="search" id="q" class="grow" placeholder="Любое слово: немецкое, английское, русское" aria-label="Поиск"><select id="f" aria-label="Фильтр"><option value="all">Все</option><option value="own">Мои</option><option value="act">Учу сейчас</option><option value="kn">Знаю</option><option value="e">Выражения</option><option value="f">Словообразование</option></select><select id="lf" aria-label="Уровень"><option value="">Все уровни</option>${LV.map((x) => `<option>${x}</option>`).join("")}</select></div><div id="ls"></div>`;
     const draw = () => {
       const a = S.cards.filter(
         (c) =>
@@ -620,10 +620,7 @@ const PAGES = {
       draw();
     };
     $("#add").onclick = () => edit();
-    $("#imp").onclick = () => {
-      flush();
-      send({ cmd: "import" });
-    };
+    $("#imp").onclick = importer;
     PAGES.words.draw = draw;
     draw();
   },

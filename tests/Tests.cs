@@ -382,7 +382,7 @@ static class Tests
                 );
                 File.Delete(Store.StudyFile);
             }
-            Ok(Store.Cards.Count == 1016 && Store.Cards.All(c => c.Level != ""), "1016 cards: " + Store.Cards.Count);
+            Ok(Store.Cards.Count == 1290 && Store.Cards.All(c => c.Level != ""), "1290 cards: " + Store.Cards.Count);
             var seen = new Dictionary<string, int>();
             string last = "";
             bool rep = false;
@@ -404,7 +404,7 @@ static class Tests
                 if (Store.Next() == k)
                     kn++;
             Ok(k.Known, "known; shown again " + kn + "/300");
-            for (int i = 0; i < 70000; i++)
+            for (int i = 0; i < 90000; i++)
                 Store.Next();
             Ok(Store.Cards.All(c => c.Known), "all get learned eventually");
             { // чужие датчики: раскладка памяти как у самих программ
@@ -494,7 +494,7 @@ static class Tests
                     && Store.Cards.Any(c => c.Own && c.De == "der Test/x"),
                 "add own"
             );
-            Ok(Store.Cards.Count(c => c.Known) == 1016, "progress survives reload");
+            Ok(Store.Cards.Count(c => c.Known) == 1290, "progress survives reload");
             var t = Path.Combine(Store.Dir, "a.txt");
             File.WriteAllText(
                 t,
@@ -563,7 +563,7 @@ static class Tests
             File.WriteAllText(Store.BaseFile, "x | y | z");
             Store.Set("baseHash", Updater.Sha(System.Text.Encoding.UTF8.GetBytes("x | y | z")));
             Store.Init();
-            Ok(Store.Cards.Count(c => !c.Own) == 1016, "untouched list is refreshed");
+            Ok(Store.Cards.Count(c => !c.Own) == 1290, "untouched list is refreshed");
             Store.Set("levels", "C2");
             bool only = true;
             for (int q = 0; q < 120; q++)
@@ -610,14 +610,31 @@ static class Tests
             );
             var lf = Gaps.PickLeft(bar, new List<int[]> { new[] { 10, 110 }, new[] { 935, 965 }, new[] { 970, 1200 } }, 935);
             Ok(lf == new Rectangle(110, 1392, 825, 48), "gap left of Start: " + lf);
+            var imp = Card.Parse(
+                new Card
+                {
+                    De = "der Probelauf",
+                    En = "test run",
+                    Ru = "пробный запуск",
+                    ExDe = "Der Probelauf war gut.",
+                    ExEn = "The test run was good.",
+                    ExRu = "Пробный запуск удался.",
+                }.ToLine()
+            );
+            Ok(
+                imp.Level == "" && imp.ExRu == "Пробный запуск удался." && Store.AddOwn(new[] { imp, imp }) == 1,
+                "import keeps the translated example"
+            );
+            Ok(
+                Store.Cards.Count(c => c.De == "der Probelauf" && c.Own && c.ExRu != "") == 1 && Store.Replace(imp.Key, null),
+                "imported card is read back"
+            );
             Ok(
                 Web.WindowPage().Contains("die Voraussetzung|")
                     && Web.CardPage().Contains("die Voraussetzung|")
                     && !Web.CardPage().Contains("/*@"),
                 "pages are complete"
             );
-            foreach (var page in new[] { Web.WindowPage(), Web.CardPage() })
-                Ok(page.Length * 2 < Web.MaxBytes * 0.95, "page fits WebView2: " + page.Length * 2 / 1024 + " KB of 2048");
             Ok(
                 !Store.Replace(Store.Cards.First(c => c.De == "der Kunde").Key, Store.Cards.First(c => c.De == "der Mut")),
                 "no duplicate by edit"
