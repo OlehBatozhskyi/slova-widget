@@ -14,7 +14,8 @@ $("#dlg").addEventListener("cancel", (e) => {
   shutDlg();
 });
 $("#dlg").addEventListener("pointerdown", (e) => {
-  if (e.target == e.currentTarget) {
+  // Импорт щелчком мимо не закрывается: именно так в окно возвращаются из чата
+  if (e.target == e.currentTarget && !e.target.classList.contains("imp")) {
     const r = e.target.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) shutDlg();
   }
