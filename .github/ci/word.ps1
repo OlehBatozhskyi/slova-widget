@@ -11,7 +11,12 @@ if (-not $found) { throw 'No word on the taskbar' }
 $lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk | Select-Object -Expand Name; "desktop: $($lnk -join ', ')"; if ($lnk -notcontains ([string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430)) + '.lnk')) { 'no shortcut' }
 $wx = ($r.L + $r.Rt) / 2; $wy = ($r.T + $r.B) / 2; $top = $r.T
 [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep -Milliseconds 170; Shot roll.png; Start-Sleep 2; Shot screen4.png                                   # колёсико: другое слово
-RClick; Start-Sleep 5; [Windows.Forms.SendKeys]::SendWait('Schubkarre, contract, xqzvw{ENTER}'); Start-Sleep 9; Shot note1.png; $own = Get-Content "$env:APPDATA\SlovaWidget\my-words.txt" -Encoding utf8 | Where-Object { $_ -like '*Schubkarre*' }; "noted: $own"; [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 3   # правая кнопка: запись слов
+# правая кнопка: запись слов. Первый раз окно на чистой машине открывается долго, поэтому печатаем, пока слово не запишется
+RClick; Start-Sleep 4; $noted = $false
+for ($n = 0; $n -lt 5 -and -not $noted; $n++) { [Windows.Forms.SendKeys]::SendWait('Schubkarre, contract, xqzvw{ENTER}'); $noted = Until { (Has inbox.txt Schubkarre) -or (Has my-words.txt Schubkarre) } 4 }
+if (-not $noted) { Shot note1.png; throw 'The word was not noted' }
+$tr = Until { Has my-words.txt Schubkarre } 15; Start-Sleep 3; Shot note1.png; "noted: attempt $n, translated $tr"   # перевод зависит от чужих сайтов, без него выпуск не держим
+[Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep 3
 Click; Start-Sleep 5; Shot screen5.png   # клик: карточка
 [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
 [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3

@@ -15,3 +15,6 @@ $title = [string]::new([char[]](0x421,0x43B,0x43E,0x432,0x430))
 function Big { [W]::FindWindowEx([IntPtr]::Zero, [IntPtr]::Zero, [NullString]::Value, $title) }
 # Настройки не первого запуска: без знакомства
 function Known($lines) { $d = "$env:APPDATA\SlovaWidget"; New-Item -ItemType Directory $d -Force | Out-Null; [IO.File]::WriteAllLines("$d\settings.txt", @('layout=2') + $lines) }
+# Ждать события, а не времени: сразу дальше, как только условие выполнилось
+function Until($cond, $sec) { $e = (Get-Date).AddSeconds($sec); while (-not (& $cond)) { if ((Get-Date) -gt $e) { return $false }; Start-Sleep -Milliseconds 250 }; $true }
+function Has($file, $text) { [bool](Get-Content "$env:APPDATA\SlovaWidget\$file" -Encoding utf8 -ErrorAction SilentlyContinue | Where-Object { $_ -like "*$text*" }) }
