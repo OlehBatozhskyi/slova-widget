@@ -2083,3 +2083,35 @@ dialog.imp .row + label {
   opacity: 0.45;
   text-decoration: line-through;
 }
+.tbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 14px 18px 14px 22px;
+  margin-bottom: 14px;
+}
+.tbar b {
+  font-size: 17px;
+  line-height: 24px;
+}
+#q {
+  flex: 1 1 100%;
+}
+.w.pickw {
+  cursor: pointer;
+}
+.w.pickw [data-copy] {
+  pointer-events: none;
+}
+dialog.tpd {
+  width: min(560px, 92vw);
+}
+dialog.tpd .bd {
+  max-height: min(560px, 62vh);
+  overflow-y: auto;
+}
+dialog.imp #it {
+  width: 100%;
+  margin-top: 4px;
+}

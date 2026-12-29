@@ -33,6 +33,7 @@ function pool(k) {
       .filter(
         (c) =>
           fits(c) &&
+          picked(c) &&
           (c.kind || "w") == "w" &&
           c.ru &&
           /^(der|die|das)\s+\S/i.test(c.de) &&

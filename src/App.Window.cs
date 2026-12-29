@@ -9,8 +9,15 @@ using System.Windows.Forms;
 // Связь с большим окном: открыть, закрыть, настройки
 partial class App
 {
+    bool newTopics;
+
     public void GlassClosed()
     {
+        if (newTopics)
+        {
+            newTopics = false;
+            Go(true);
+        }
         if (popped)
         {
             popped = false;
@@ -127,12 +134,13 @@ partial class App
         if (
             !Regex.IsMatch(
                 key,
-                "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|sens:.+|levels|levelsEn|kinds|theme|tint)$"
+                "^(style|mode|lang|interval|example|drift|tip|autoupdate|mon:.+|pos:.+|sens:.+|levels|levelsEn|kinds|topics|theme|tint)$"
             )
         )
             return;
         if (
             (key == "levels" || key == "levelsEn") && !Regex.IsMatch(val, "^[ABC][12](,[ABC][12])*$")
+            || key == "topics" && !Regex.IsMatch(val, "^$|^[a-z0-9]+(,[a-z0-9]+)*$")
             || key == "kinds" && !Regex.IsMatch(val, "^[wef](,[wef])*$")
         )
             return;
@@ -154,6 +162,14 @@ partial class App
         if (key.StartsWith("pos:") && val != "L" && val != "R")
             return;
         Store.Set(key, val.Replace("\n", "").Replace("\r", ""));
+        if (key == "topics")
+        {
+            Store.Cut();
+            if (GlassOpen)
+                newTopics = true; // слово на панели сменится, когда карточка закроется
+            else
+                Go(true);
+        }
         if (key == "lang" || key == "levels" || key == "levelsEn" || key == "kinds")
             Go(true);
         due = DateTime.UtcNow.AddSeconds(Interval);

@@ -677,6 +677,46 @@ static class Tests
             Ok(Store.Cards.First(c => c.De == "der Baukran").Info.Length == 7, "editing keeps the details");
             foreach (var c in Store.Cards.Where(c => c.Own && c.Info.Length > 0).Select(c => c.Key).ToArray())
                 Store.Replace(c, null);
+            // темы
+            Topics.Load();
+            Ok(
+                Topics.All.Count == 19
+                    && Store.Cards.Where(c => !c.Own).All(c => Topics.All.Any(q => q.Has(c)))
+                    && Topics.All.All(q => q.Words.All(w => Store.Cards.Any(c => c.De == w))),
+                "every word has a topic"
+            );
+            Store.Set("levels", "C2");
+            Store.Set("levelsEn", "C2");
+            Store.AddOwn(new[] { Card.Parse("der Themling | topicling | темник") });
+            Card ta = Store.Cards.First(c => c.De == "der Themling"),
+                tb = Store.Cards.First(c => c.De == "das Haus");
+            tb.Known = false;
+            tb.Shows = 0;
+            Topics.Do("new", "m1", "Моя\tтема", new[] { ta.Key, tb.Key });
+            Topics.Do("new", "bad id", "x", null);
+            Store.Set("topics", "m1,gone");
+            var got = new HashSet<string>();
+            for (int i = 0; i < 40; i++)
+                got.Add(Store.Next().De);
+            Ok(got.Count == 2 && got.Contains("das Haus"), "only the chosen topic is shown, level does not matter: " + got.Count);
+            Topics.Load();
+            Ok(Topics.All.Count == 20 && Topics.All.Last().Name == "Моя тема" && Topics.All.Last().Has(tb), "own topic is saved");
+            Store.Replace(ta.Key, Card.Parse("der Themling | topic thing | темник"));
+            ta = Store.Cards.First(c => c.De == "der Themling");
+            Ok(Topics.All.Last().Has(ta), "an edited word stays in its topic");
+            Topics.Do("rem", "home", "", new[] { tb.Key });
+            Topics.Load();
+            Ok(!Topics.All.First(q => q.Id == "home").Has(tb), "a word can be taken out of a ready topic");
+            Topics.Do("add", "home", "", new[] { tb.Key });
+            var tc = Store.Cards.First(c => c.De == "die Tür");
+            Ok(Topics.Catch(tc) == "Моя тема" && Topics.All.Last().Has(tc), "a new word goes to the chosen topic");
+            Store.Replace(ta.Key, null);
+            Ok(Topics.All.Last().Add.Count == 2, "a deleted word leaves its topic");
+            Topics.Do("del", "m1", "", null);
+            Ok(Topics.Selected.Count == 0 && Topics.Picked(tb), "without the topic everything is shown again");
+            Store.Set("topics", "");
+            Store.Set("levels", "B2,C1,C2");
+            Store.Set("levelsEn", "A2,B1");
             Inbox.Add(new[] { "Kran", "though" });
             Inbox.Add(new[] { "kran" });
             Inbox.Remove("KRAN");

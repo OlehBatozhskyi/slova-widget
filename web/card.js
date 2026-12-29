@@ -24,7 +24,7 @@ function make(q) {
     `<div class="ic">${sndBtn("")}<button data-k="win" title="Открыть окно" aria-label="Открыть окно"><svg viewBox="0 0 20 20">${I.win}</svg></button></div>`;
   if (!q)
     el.innerHTML =
-      `<div class="f"><div class="w m">Карточек нет</div><div class="ex">Добавь слова в большом окне.</div></div>` +
+      `<div class="f"><div class="w m">Карточек нет</div><div class="ex">${tpSel().length ? "В выбранных темах нет слов твоего уровня. Нажми правой кнопкой и выбери другие." : "Добавь слова в большом окне."}</div></div>` +
       top();
   else {
     const { c, l } = q.it,
@@ -36,7 +36,7 @@ function make(q) {
     make.used = true;
     q.r = r;
     el.innerHTML =
-      `<div class="f a"><div class="cap">${LN[l]}${tag(c, l)}${r ? "" : " · новое"}</div><div class="${size(c[l])}"><span data-cp>${esc(c[l])}</span></div><div class="tip hint"><span>← не знаю</span><span>знаю →</span></div></div><div class="f b"><div class="cap">${LN[l]}</div><div class="${size(c[l])}"><span data-cp>${esc(c[l])}</span></div><div class="ru">${esc(c.ru)}</div>${ex ? `<div class="ex">${exs(ex, c)}</div>` : ""}${c[o] ? `<div class="hr"></div><div class="an"><small>${LN[o]}</small><b><span data-cp>${esc(c[o])}</span></b>${tw ? `<p>${esc(tw.t)}</p>` : ""}</div>` : ""}</div>` +
+      `<div class="f a"><div class="cap">${LN[l]}${tag(c, l)}${tpTag()}${r ? "" : " · новое"}</div><div class="${size(c[l])}"><span data-cp>${esc(c[l])}</span></div><div class="tip hint"><span>← не знаю</span><span>знаю →</span></div></div><div class="f b"><div class="cap">${LN[l]}</div><div class="${size(c[l])}"><span data-cp>${esc(c[l])}</span></div><div class="ru">${esc(c.ru)}</div>${ex ? `<div class="ex">${exs(ex, c)}</div>` : ""}${c[o] ? `<div class="hr"></div><div class="an"><small>${LN[o]}</small><b><span data-cp>${esc(c[o])}</span></b>${tw ? `<p>${esc(tw.t)}</p>` : ""}</div>` : ""}</div>` +
       top(c, l);
     $(".b .cap", el).remove();
   }
@@ -54,12 +54,56 @@ function make(q) {
   return { ...(q || {}), el };
 }
 // Прокрутка вниз раскрывает карточку: всё о слове. Вверх с самого начала сворачивает обратно
-function expand(on) {
-  if (!cur || !cur.it || closing || exp == on) return;
+// Правая кнопка раскрывает её же, но с темами
+let topicsOn = false;
+function topicsFill() {
+  const c = cur.it && cur.it.c,
+    y = topicsOn && $(".bd", inf) ? bd.scrollTop : 0;
+  inf.innerHTML = `<div class="hd"><div class="t"><b>Какие слова показывать</b></div></div><div class="bd">${tpHTML(c)}</div><div class="th"></div><div class="ic" style="position:absolute"><button data-k="less" title="Готово" aria-label="Готово"><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button></div>`;
+  $("[data-k=less]", inf).onclick = () => expand(false);
+  bd = $(".bd", inf);
+  bd.onscroll = thumb;
+  IW = Math.min(400, innerWidth - 28);
+  inf.style.width = IW + "px";
+  tpBind(inf, c, () => {
+    topicsFill();
+    kick();
+  });
+  topicsOn = true;
+  fit();
+  bd.scrollTop = y;
+}
+function topics() {
+  if (!cur || closing || !vis || gm || drag) return;
+  if (exp && topicsOn) expand(false);
+  else if (exp) {
+    topicsFill();
+    FX.play("place");
+  } else expand(true, true);
+}
+function expand(on, tp) {
+  if (!cur || (!cur.it && !tp && !topicsOn) || closing || exp == on) return;
   expT = Date.now();
   FX.play(on ? "grow" : "shrink");
   if (!on) exp = false;
-  if (on) {
+  if (!on && topicsOn) {
+    topicsOn = false;
+    // Эта карточка в выбранные темы не входит: под панелью уже лежит другая
+    if (cur.it ? !picked(cur.it.c) : items().length) {
+      cur.el.remove();
+      cur = make(take());
+      RY.set(0);
+      open = false;
+    }
+  }
+  if (on && tp) {
+    topicsFill();
+    W.t = IW;
+    X.t = cl(HOME.x, IW / 2 + 14, innerWidth - IW / 2 - 14);
+    H.t = EH;
+    Y.t = HOME.y + CH / 2 - EH / 2;
+  } else if (on) {
+    topicsOn = false;
     const c = cur.it.c,
       l = cur.it.l,
       o = l == "en" ? "de" : "en";
@@ -122,6 +166,7 @@ function thumb() {
 }
 function fold() {
   exp = false;
+  topicsOn = false;
   EX.set(0);
   inf.innerHTML = "";
   X.t = HOME.x;
@@ -276,7 +321,7 @@ function exMoved() {
 // ---- мышь и клавиатура ----
 const over = (e, m = 0) => Math.abs(e.clientX - X.x) < W.x / 2 + m && Math.abs(e.clientY - Y.x) < H.x / 2 + m;
 addEventListener("pointerdown", (e) => {
-  if (gm || e.target.closest("button,.mixer") || closing || !vis) return;
+  if (gm || e.target.closest("button,.mixer") || closing || !vis || (e.button && over(e))) return;
   if (!over(e)) {
     shut();
     return;
@@ -388,7 +433,10 @@ addEventListener("keydown", (e) => {
     else expand(false);
   }
 });
-addEventListener("contextmenu", (e) => e.preventDefault());
+addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  if (over(e) && !(e.target.closest && e.target.closest("input"))) topics();
+});
 addEventListener("dragstart", (e) => e.preventDefault());
 
 // ---- большое окно вырастает из слова и уходит в него ----

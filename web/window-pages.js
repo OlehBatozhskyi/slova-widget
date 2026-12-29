@@ -257,7 +257,9 @@ const PAGES = {
     el.innerHTML = `<div class="panel hero"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="v" ${t.a ? "" : 'style="opacity:0"'} stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pr)}"/></svg><div><b>${t.a}</b><span class="sm mut">из ${goal}</span></div></div>
  <div class="grow"><div class="big">${t.a >= goal ? "Цель на сегодня взята" : "Карточки"}</div><div class="mut" id="hs" style="margin:4px 0 16px">${stock()}</div><div class="row"><button class="b p xl" data-go="cards">${t.a ? "Продолжить" : "Начать"}</button>${langSeg()}</div><button class="b i sm mut" data-go="set" style="margin:10px 0 0 -9px">Уровень: ${langs()
    .map((l) => (langs().length > 1 ? LN[l].toLowerCase() + " " : "") + levels(l).join(", "))
-   .join(" · ")}</button></div></div>
+   .join(
+     " · ",
+   )}</button><button class="b i sm mut" id="tps" style="margin:10px 0 0">Темы: ${tpNames()}</button></div></div>
  <h2>Потренироваться</h2><div class="tiles">${exTiles()}</div>
  <div class="panel stat"><div><b>${s}</b><span class="sm mut">${plural(s, "день", "дня", "дней").split(" ")[1]} подряд</span></div><div><b>${t.a ? Math.round((t.ok / t.a) * 100) + "%" : "0%"}</b><span class="sm mut">верно сегодня</span></div><div><b>${c.kn}</b><span class="sm mut">выучено</span></div><div class="week" aria-label="Ответов за неделю">${wk.map(([d, v]) => `<div title="${plural(v, "ответ", "ответа", "ответов")}"><i style="height:${Math.max(4, (v / mx) * 34)}px" class="${v ? "" : "z"}"></i><span class="sm mut">${d}</span></div>`).join("")}</div></div>`;
     bindSeg(el, (k, v) => {
@@ -270,10 +272,11 @@ const PAGES = {
       });
       homeSync();
     });
+    $("#tps").onclick = () => topicsDlg(null, () => go("home"));
     bindEx(el);
   },
   cards(el) {
-    el.innerHTML = `<div class="row focus">${backBtn}<div class="bar"><i id="pb"></i></div><span class="sm mut" id="pc"></span>${sndBtn()}</div><div class="stage" id="sg"></div><div id="inf" class="inf"></div>`;
+    el.innerHTML = `<div class="row focus">${backBtn}<div class="bar"><i id="pb"></i></div><span class="sm mut" id="pc"></span><button class="b i" id="tps" title="Темы (правая кнопка по карточке)" aria-label="Темы">${ic("list")}</button>${sndBtn()}</div><div class="stage" id="sg"></div><div id="inf" class="inf"></div>`;
     const sg = $("#sg"),
       inf = $("#inf"),
       M = $("#main");
@@ -281,7 +284,18 @@ const PAGES = {
       if (M.scrollTop > 30 && inf.innerHTML) wikiLoad(inf);
     };
     const undo = [];
-    let hi = " hi";
+    let hi = " hi",
+      on = null; // карточка на экране
+    const topics = () => {
+      if ($("#dlg").open) return;
+      const c = on && on.c;
+      topicsDlg(c, () => (c && picked(c) ? 0 : show()));
+    };
+    $("#tps").onclick = topics;
+    sg.oncontextmenu = (e) => {
+      e.preventDefault();
+      if (!sg.firstChild.classList.contains("deck") || e.target.closest(".deck")) topics();
+    };
     show();
     function show(force) {
       clearTimeout(timer);
@@ -289,10 +303,12 @@ const PAGES = {
       M.scrollTop = 0;
       const it = force || nextItem(),
         t = today();
+      on = it;
       $("#pb").style.width = Math.min(100, (t.a / st.o.goal) * 100) + "%";
       $("#pc").textContent = t.a + " из " + st.o.goal;
       if (!it) {
-        sg.innerHTML = `<div class="big">Карточек нет</div><div class="mut">Выбери другой уровень или добавь свои слова.</div><div class="row"><button class="b p" data-go="set">К уровням</button></div>`;
+        sg.innerHTML = `<div class="big">Карточек нет</div><div class="mut">${tpSel().length ? "В выбранных темах нет слов твоего уровня." : "Выбери другой уровень или добавь свои слова."}</div><div class="row">${tpSel().length ? '<button class="b p" id="tp2">Выбрать темы</button>' : ""}<button class="b ${tpSel().length ? "" : "p"}" data-go="set">К уровням</button></div>`;
+        if ($("#tp2")) $("#tp2").onclick = topics;
         onKey = null;
         return;
       }
@@ -304,7 +320,7 @@ const PAGES = {
         r = st.rec[it.id];
       const hint = `<div class="hn sm${hi}"><span>← не знаю</span><span>колесо: подробнее</span><span>знаю →</span></div>`;
       hi = "";
-      sg.innerHTML = `<div class="deck"><div class="pk p2"></div><div class="pk p1"></div><div class="fc"><div class="face"><span class="cap">${ru ? "Русский → " + LN[l].toLowerCase() : LN[l]}${tag(c, l)}${r ? "" : " · новое"}</span>${ru ? "" : spk(c[l], l, "spk")}<div class="big"><span ${ru ? "" : `data-copy="${esc(c[l])}"`}>${esc(ru ? c.ru : c[l])}</span></div>${hint}</div>
+      sg.innerHTML = `<div class="deck"><div class="pk p2"></div><div class="pk p1"></div><div class="fc"><div class="face"><span class="cap">${ru ? "Русский → " + LN[l].toLowerCase() : LN[l]}${tag(c, l)}${tpTag()}${r ? "" : " · новое"}</span>${ru ? "" : spk(c[l], l, "spk")}<div class="big"><span ${ru ? "" : `data-copy="${esc(c[l])}"`}>${esc(ru ? c.ru : c[l])}</span></div>${hint}</div>
   <div class="face back"><span class="cap">${LN[l]}${tag(c, l)}</span>${spk(c[l], l, "spk")}<div class="big"><span data-copy="${esc(c[l])}">${esc(c[l])}</span></div><div class="mid" style="font-weight:400">${esc(c.ru)}</div>${ex || c[o] ? `<div class="duo">${ex ? `<div><span class="sm mut">Пример</span><br>${exs(ex, c)}</div>` : ""}${c[o] ? `<div><span class="sm mut">${LN[o]}</span><br><b data-copy>${esc(c[o])}</b>${tw ? `<br><span class="tw">${esc(tw.t)}</span>` : ""}</div>` : ""}</div>` : ""}</div></div></div>`;
       const fc = $(".fc"),
         bk = $(".back");
@@ -430,13 +446,15 @@ const PAGES = {
     if (kind) return run(el, kind);
     go("home");
   },
-  words(el) {
+  words(el, topic = "") {
     let q = "",
       raw = "",
       f = "all",
       lf = "",
       lim = 100,
-      lt = 0;
+      lt = 0,
+      t = topic == "+" ? "" : topic,
+      gather = topic && topic != "+" && !S.cards.some((c) => tpHas(c, topic)); // набираем слова в тему
     const got = (PAGES.words.mem = PAGES.words.mem || {});
     // Слова нет в наборе: сначала своя грамматика и опечатки, потом Викисловарь. Найденное добавляется одним нажатием
     const near = () => {
@@ -517,10 +535,10 @@ const PAGES = {
           const r = g.a[i];
           flush();
           FX.play("yes");
-          send({ cmd: "card", old: "", de: r.de, en: r.en, ru: r.ru, exDe: r.exDe, exEn: "" });
+          send({ cmd: "card", old: "", de: r.de, en: r.en, ru: r.ru, exDe: r.exDe, exEn: "", topic: t });
         };
         $$("[data-add]", box).forEach((b) => (b.onclick = () => add(+b.dataset.add)));
-        $$("[data-ed]", box).forEach((b) => (b.onclick = () => edit(g.a[+b.dataset.ed], true)));
+        $$("[data-ed]", box).forEach((b) => (b.onclick = () => edit(g.a[+b.dataset.ed], true, t)));
         const r = g.a.find((x) => x.de && x.src != "machine"),
           fw = $("#fw");
         if (r && fw) {
@@ -543,7 +561,77 @@ const PAGES = {
       if (page == "words" && q == k)
         online($("#on") == null && S.cards.some((c) => (c.de + " " + c.en + " " + c.ru).toLowerCase().includes(q)));
     };
-    el.innerHTML = `<div class="row"><h1 class="grow">Слова</h1><button class="b" id="imp">Импорт</button><button class="b p" id="add">Добавить слово</button></div><div class="row" style="margin-bottom:12px"><input type="search" id="q" class="grow" placeholder="Любое слово: немецкое, английское, русское" aria-label="Поиск"><select id="f" aria-label="Фильтр"><option value="all">Все</option><option value="own">Мои</option><option value="act">Учу сейчас</option><option value="kn">Знаю</option><option value="e">Выражения</option><option value="f">Словообразование</option></select><select id="lf" aria-label="Уровень"><option value="">Все уровни</option>${LV.map((x) => `<option>${x}</option>`).join("")}</select></div><div id="ls"></div>`;
+    el.innerHTML = `<div class="row"><h1 class="grow">Слова</h1><button class="b" id="imp">Импорт</button><button class="b p" id="add">Добавить слово</button></div><div class="row" style="margin-bottom:12px"><input type="search" id="q" class="grow" placeholder="Любое слово: немецкое, английское, русское" aria-label="Поиск"><select id="f" aria-label="Фильтр"><option value="all">Все</option><option value="own">Мои</option><option value="act">Учу сейчас</option><option value="kn">Знаю</option><option value="e">Выражения</option><option value="f">Словообразование</option></select><select id="lf" aria-label="Уровень"><option value="">Все уровни</option>${LV.map((x) => `<option>${x}</option>`).join("")}</select><select id="tf" aria-label="Тема"></select></div><div id="tb"></div><div id="ls"></div>`;
+    const topicList = () => {
+      $("#tf").innerHTML = `<option value="">Все темы</option>${tpOpts(t)}<option value="+">Новая тема…</option>`;
+      $("#tf").value = t;
+    };
+    const fresh = () =>
+      askText("Новая тема", "", "Создать", (name) => {
+        t = tpDo("new", "", { name });
+        gather = true;
+        lim = 100;
+        topicList();
+        draw();
+        $("#q").focus();
+      });
+    // Строка выбранной темы: сколько в ней слов, показывать ли только её, набор слов
+    const bar = (found) => {
+      const o = (S.topics || []).find((x) => x.id == t);
+      if (!o) {
+        t = "";
+        gather = false;
+        $("#tb").innerHTML = "";
+        return;
+      }
+      const n = S.cards.filter((c) => tpHas(c, t)).length,
+        only = tpSel().includes(t),
+        add = gather ? found.filter((c) => !tpHas(c, t)) : [],
+        some = q || lf || f != "all";
+      $("#tb").innerHTML =
+        `<div class="panel tbar"><div class="grow"><b>${esc(o.name)}</b><div class="sm mut">${gather ? "Нажимай на слова ниже, чтобы положить их в тему или убрать. " : ""}В теме ${tpWord(n)}</div></div>${
+          gather
+            ? `${some && add.length && add.length <= 400 ? `<button class="b" data-t="all">Добавить найденные: ${add.length}</button>` : ""}<button class="b p" data-t="done">Готово</button>`
+            : `<button class="b ${only ? "p" : ""}" data-t="only" aria-pressed="${only}">${only ? "Показывается" : "Показывать эту тему"}</button><button class="b" data-t="get">Набрать слова</button>${o.own ? `<button class="b i" data-t="ren" title="Переименовать" aria-label="Переименовать тему">${ic("pen")}</button><button class="b i" data-t="del" title="Удалить тему" aria-label="Удалить тему">${ic("del")}</button>` : ""}`
+        }</div>`;
+      const act = {
+        all() {
+          tpDo("add", t, { keys: add.map((c) => c.key) });
+          toast("Добавлено: " + tpWord(add.length));
+          draw();
+        },
+        done() {
+          gather = false;
+          q = raw = $("#q").value = "";
+          f = $("#f").value = "all";
+          lf = $("#lf").value = "";
+          draw();
+        },
+        get() {
+          gather = true;
+          draw();
+          $("#q").focus();
+        },
+        only() {
+          tpSet(only ? tpSel().filter((x) => x != t) : [...tpSel(), t]);
+          draw();
+        },
+        ren: () =>
+          askText("Название темы", o.name, "Сохранить", (name) => {
+            tpDo("ren", t, { name });
+            topicList();
+            draw();
+          }),
+        del: () =>
+          ask("Удалить тему?", `«${o.name}». Сами слова останутся.`, "Удалить", () => {
+            tpDo("del", t);
+            t = "";
+            topicList();
+            draw();
+          }),
+      };
+      $$("[data-t]", $("#tb")).forEach((b) => (b.onclick = () => (FX.play("tap"), act[b.dataset.t]())));
+    };
     const draw = () => {
       const a = S.cards.filter(
         (c) =>
@@ -553,8 +641,10 @@ const PAGES = {
             (f == "kn" && c.known) ||
             ("ef".includes(f) && c.kind == f)) &&
           (!lf || c.lvl == lf) &&
+          (!t || gather || tpHas(c, t)) &&
           (!q || (c.de + " " + c.en + " " + c.ru).toLowerCase().includes(q)),
       );
+      bar(a);
       $("#ls").innerHTML =
         `<div class="sm mut" style="margin:0 0 8px 2px">${plural(a.length, "слово", "слова", "слов")}</div>` +
         (a.length
@@ -562,12 +652,12 @@ const PAGES = {
               .slice(0, lim)
               .map(
                 (c) =>
-                  `<div class="w" data-k="${esc(c.key)}"><div><span data-copy>${esc(c.de)}</span></div><i></i><div><span data-copy>${esc(c.en)}</span></div><i></i><div class="mut">${esc(c.ru)}${c.lvl ? ` <span class="lvl">${c.lvl}</span>` : ""}${c.known ? ' <span class="sm" style="color:var(--good)">знаю</span>' : ""}</div><div class="row" style="gap:0;flex-wrap:nowrap"><button class="b i" data-a="i" title="Всё о слове" aria-label="Всё о слове">${ic("info")}</button><button class="b i" data-a="e" title="Изменить" aria-label="Изменить">${ic("pen")}</button><button class="b i" data-a="d" title="Удалить" aria-label="Удалить">${ic("del")}</button></div></div>`,
+                  `<div class="w" data-k="${esc(c.key)}"><div><span data-copy>${esc(c.de)}</span></div><i></i><div><span data-copy>${esc(c.en)}</span></div><i></i><div class="mut">${esc(c.ru)}${c.lvl ? ` <span class="lvl">${c.lvl}</span>` : ""}${c.known ? ' <span class="sm" style="color:var(--good)">знаю</span>' : ""}</div><div class="row" style="gap:0;flex-wrap:nowrap">${gather ? `<button class="tpc" data-g aria-pressed="${tpHas(c, t)}">${tpHas(c, t) ? "В теме" : "Добавить"}</button>` : `<button class="b i" data-a="i" title="Всё о слове" aria-label="Всё о слове">${ic("info")}</button><button class="b i" data-a="e" title="Изменить" aria-label="Изменить">${ic("pen")}</button><button class="b i" data-a="d" title="Удалить" aria-label="Удалить">${ic("del")}</button>`}</div></div>`,
               )
               .join(
                 "",
               )}</div>${a.length > lim ? '<button class="b" id="mr" style="margin-top:10px">Показать ещё</button>' : ""}`
-          : `<div class="panel mut" style="padding:28px;text-align:center">Ничего не нашлось.</div>`);
+          : `<div class="panel mut" style="padding:28px;text-align:center">${t && !q ? "В этой теме пока нет слов. Нажми «Набрать слова»." : "Ничего не нашлось."}</div>`);
       if (q && !a.length) online();
       else if (
         q.length > 2 &&
@@ -594,6 +684,20 @@ const PAGES = {
           lim += 200;
           draw();
         };
+      if (gather)
+        $$("#ls .list .w").forEach((w) => {
+          w.classList.add("pickw");
+          w.onclick = () => {
+            const c = cardOf(w.dataset.k),
+              h = !tpHas(c, t),
+              b = $("[data-g]", w);
+            tpDo(h ? "add" : "rem", t, { keys: [c.key] });
+            FX.play("place");
+            b.setAttribute("aria-pressed", h);
+            b.textContent = h ? "В теме" : "Добавить";
+            bar(a);
+          };
+        });
       $$("[data-a]", el).forEach(
         (b) =>
           (b.onclick = () => {
@@ -619,10 +723,23 @@ const PAGES = {
       lim = 100;
       draw();
     };
-    $("#add").onclick = () => edit();
-    $("#imp").onclick = importer;
+    $("#tf").onchange = (e) => {
+      if (e.target.value == "+") {
+        e.target.value = t;
+        fresh();
+        return;
+      }
+      t = e.target.value;
+      gather = false;
+      lim = 100;
+      draw();
+    };
+    $("#add").onclick = () => edit(null, false, t);
+    $("#imp").onclick = () => importer(t);
     PAGES.words.draw = draw;
+    topicList();
     draw();
+    if (topic == "+") fresh();
   },
   set(el) {
     const g = (k, d) => S.set[k] ?? d,
@@ -662,6 +779,7 @@ const PAGES = {
       grp(
         "Что учить",
         lv() +
+          `<div class="set"><div>Темы<div class="sm mut" id="tpn">${tpNames()}</div></div><button class="b" id="tps">Выбрать</button></div>` +
           [
             ["w", "Слова", ""],
             ["e", "Выражения", "Идиомы и устойчивые сочетания"],
@@ -808,6 +926,7 @@ const PAGES = {
         }),
     );
     bindLook(el);
+    $("#tps").onclick = () => topicsDlg(null, () => ($("#tpn").textContent = tpNames(true)));
     $("#hi").onclick = () => go("hello");
     $("#ln").onclick = () => send({ cmd: "shortcut" });
     $("#up").onclick = () => send({ cmd: "update" });

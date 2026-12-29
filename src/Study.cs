@@ -382,6 +382,15 @@ class Study : Form
         Post(Build(app, moved));
     }
 
+    // Свои темы: завести, переименовать, удалить, положить и убрать карточки
+    public static void TopicDo(Dictionary<string, object> m)
+    {
+        Func<string, string> g = k => m.ContainsKey(k) ? m[k] as string : null;
+        object a;
+        m.TryGetValue("keys", out a);
+        Topics.Do(g("op"), g("id"), g("name"), a is object[] ? ((object[])a).Select(x => x as string ?? "") : null);
+    }
+
     public static Dictionary<string, object> Build(App app, object moved)
     {
         Store.ReloadIfChanged();
@@ -408,6 +417,17 @@ class Study : Form
             { "accent", Accent(app.Light) },
             { "moved", moved },
             {
+                "topics",
+                Topics
+                    .All.Select(t => new Dictionary<string, object>
+                    {
+                        { "id", t.Id },
+                        { "name", t.Name },
+                        { "own", t.Own },
+                    })
+                    .ToArray()
+            },
+            {
                 "cards",
                 Store
                     .Cards.Select(c => new Dictionary<string, object>
@@ -429,6 +449,8 @@ class Study : Form
                         { "known", c.Known },
                         { "active", c.Active },
                         { "wish", c.Wish },
+                        { "tp", Topics.All.Where(t => t.Has(c)).Select(t => t.Id).ToArray() },
+                        { "tx", Topics.All.Where(t => t.Add.Contains(c.Key)).Select(t => t.Id).ToArray() },
                     })
                     .ToArray()
             },
@@ -483,6 +505,19 @@ class Study : Form
                 Post(new Dictionary<string, object> { { "t", "clip" }, { "text", t } });
         }
         catch (ExternalException) { }
+    }
+
+    // Добавленные слова сразу попадают в тему: в названную или, если показываются только выбранные темы, в одну из них
+    static string ToTopic(string id, IEnumerable<Card> l)
+    {
+        var a = l.Select(Store.Match).Where(c => c != null).ToList();
+        var t = Topics.All.FirstOrDefault(x => x.Id == id);
+        if (t != null)
+        {
+            Topics.Do("add", id, "", a.Select(c => c.Key));
+            return t.Name;
+        }
+        return a.Select(Topics.Catch).ToList().LastOrDefault() ?? "";
     }
 
     void Got(Dictionary<string, object> m)
@@ -581,15 +616,20 @@ class Study : Form
                 if (now != null)
                     now = Card.Parse(now.ToLine());
                 bool ok = old == "" ? now != null && Store.AddOwn(new[] { now }) == 1 : Store.Replace(old, now);
+                string inTopic = old == "" && now != null ? ToTopic(S("topic"), new[] { now }) : "";
                 State(
                     ok && old != "" && now != null ? new Dictionary<string, object> { { "from", old }, { "to", now.Key } } : null
                 );
                 app.Refresh_();
                 Toast(
-                    !ok ? "Такое слово уже есть в списке."
+                    inTopic != "" ? "Сохранено в тему «" + inTopic + "»"
+                    : !ok ? "Такое слово уже есть в списке."
                     : now == null ? "Удалено"
                     : "Сохранено"
                 );
+                break;
+            case "topic":
+                TopicDo(m);
                 break;
             case "cards":
                 var list = ((object[])m["list"])
@@ -615,6 +655,7 @@ class Study : Form
                     .Where(c => c != null)
                     .ToList();
                 var done = Store.Enrich(list);
+                var topicName = ToTopic(S("topic"), list);
                 State(done.Moved);
                 app.Refresh_();
                 Post(
@@ -623,6 +664,7 @@ class Study : Form
                         { "t", "added" },
                         { "n", done.Added },
                         { "full", done.Full.Count },
+                        { "topic", topicName },
                     }
                 );
                 break;

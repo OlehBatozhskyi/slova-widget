@@ -31,7 +31,7 @@ function noteFull() {
 function noteShow() {
   panelShow(
     "Записать слова",
-    `<section><input id="nw" type="text" spellcheck="false" autocomplete="off" maxlength="600" placeholder="Например: Kran, though, шпатель" aria-label="Новые слова"><p class="nh">Enter, и слово станет карточкой: перевод найдётся сам. Можно несколько через запятую.</p></section><section id="nl" hidden></section><section id="nc" hidden></section>`,
+    `<section><input id="nw" type="text" spellcheck="false" autocomplete="off" maxlength="600" placeholder="Например: Kran, though, шпатель" aria-label="Новые слова"><p class="nh">Enter, и слово станет карточкой: перевод найдётся сам. Можно несколько через запятую.${tpSel().length ? ` Попадёт в тему «${esc(tpName(tpSel().find((id) => tpOwn().some((t) => t.id == id)) || tpSel()[0]))}».` : ""}</p></section><section id="nl" hidden></section><section id="nc" hidden></section>`,
     212,
   );
   const i = $("#nw");

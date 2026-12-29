@@ -466,6 +466,13 @@ class Glass : Form
             case "openwin":
                 app.AskOpen();
                 break;
+            case "set":
+                if ((string)m["key"] == "topics")
+                    app.SetOpt("topics", m["val"] as string ?? "");
+                break;
+            case "topic":
+                Study.TopicDo(m);
+                break;
             case "note":
                 app.Note(m["text"] as string);
                 break;

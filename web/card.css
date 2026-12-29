@@ -615,7 +615,8 @@ button:focus-visible {
 }
 
 /* быстрая запись */
-#nw {
+#nw,
+.tpn {
   width: 100%;
   box-sizing: border-box;
   padding: 10px 14px;
@@ -630,10 +631,12 @@ button:focus-visible {
     sans-serif;
   user-select: text;
 }
-#nw:focus {
+#nw:focus,
+.tpn:focus {
   border-color: var(--ln);
 }
-#nw::placeholder {
+#nw::placeholder,
+.tpn::placeholder {
   color: var(--t3);
   font-weight: 400;
 }
@@ -680,4 +683,7 @@ button:focus-visible {
 }
 .light .nb {
   color: #fff;
+}
+input.tpn {
+  font-size: 15px;
 }

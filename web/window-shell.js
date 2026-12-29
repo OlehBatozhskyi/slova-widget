@@ -30,6 +30,57 @@ function ask(t, d, b, f) {
   };
   D.showModal();
 }
+// Одно поле: название темы
+function askText(t, val, b, f) {
+  const D = $("#dlg");
+  D.innerHTML = `<h3>${esc(t)}</h3><label><input type="text" id="tx" maxlength="40" spellcheck="false" autocomplete="off" value="${esc(val)}"></label><div class="row" style="justify-content:flex-end;margin-top:18px"><button class="b" id="n">Отмена</button><button class="b p" id="y">${esc(b)}</button></div>`;
+  const i = $("#tx", D),
+    ok = () => {
+      if (!i.value.trim()) return i.focus();
+      shutDlg();
+      f(i.value.trim());
+    };
+  $("#n", D).onclick = () => shutDlg();
+  $("#y", D).onclick = ok;
+  i.onkeydown = (e) => {
+    if (e.key == "Enter") {
+      e.preventDefault();
+      ok();
+    }
+  };
+  D.showModal();
+  i.select();
+}
+// Какие темы показывать. c: карточка на экране, done вызывается, если выбор поменялся
+function topicsDlg(c, done) {
+  const D = $("#dlg"),
+    was = JSON.stringify([S.set.topics || "", c && c.tx]);
+  D.classList.add("tpd");
+  const fill = () => {
+    const o = $(".bd", D),
+      y = o ? o.scrollTop : 0;
+    D.innerHTML = `<h3>Какие слова показывать</h3><div class="inf in ab bd">${tpHTML(c)}</div><div class="row" style="margin-top:14px"><button class="b" id="tm">Набрать слова в тему</button><span class="grow"></span><button class="b p" id="n">Готово</button></div>`;
+    $(".bd", D).scrollTop = y;
+    $("#n", D).onclick = () => shutDlg();
+    $("#tm", D).onclick = () => {
+      done = null;
+      shutDlg();
+      const a = tpOwn();
+      go("words", tpSel().find((id) => a.some((t) => t.id == id)) || (a[0] ? a[0].id : "+"));
+    };
+    tpBind(D, c, fill);
+  };
+  fill();
+  D.addEventListener(
+    "close",
+    () => {
+      D.classList.remove("tpd");
+      if (done && was != JSON.stringify([S.set.topics || "", c && c.tx])) done();
+    },
+    { once: true },
+  );
+  D.showModal();
+}
 function about(c) {
   const D = $("#dlg");
   D.innerHTML = `<h3>${[c.de, c.en]
@@ -84,7 +135,7 @@ function lev(a, b, n) {
   }
   return p[b.length];
 }
-function edit(c, fresh) {
+function edit(c, fresh, topic) {
   const D = $("#dlg"),
     F = [
       ["de", "Немецкий (с артиклем)"],
@@ -113,7 +164,7 @@ function edit(c, fresh) {
       $("#inf").textContent = "Нужно немецкое или английское слово.";
       return;
     }
-    const o = { cmd: "card", old: c && !fresh ? c.key : "" };
+    const o = { cmd: "card", old: c && !fresh ? c.key : "", topic: topic || "" };
     F.forEach(([k]) => (o[k] = v(k)));
     flush();
     shutDlg();
@@ -155,7 +206,7 @@ function recv(m) {
   else if (m.t == "pos") G.pos(m);
   else if (m.t == "win") G.kick(500);
   else if (m.t == "clip") clipGot(m.text);
-  else if (m.t == "added") addedGot(m.n, m.full);
+  else if (m.t == "added") addedGot(m.n, m.full, m.topic);
   else if (m.t == "wiki") wikiGot(m);
   else if (m.t == "trex") exGot(m);
   else if (m.t == "look") {

@@ -162,6 +162,7 @@ static class Store
                         set[l.Substring(0, i).TrimStart('\uFEFF')] = l.Substring(i + 1);
                 }
         });
+        Topics.Load();
         SyncBase();
         Reload();
     }
@@ -293,6 +294,7 @@ static class Store
     {
         return c.Level == ""
             || c.Wish
+            || Topics.Forced(c)
             || (
                 ("," + (en ? Get("levelsEn", "A2,B1") : Get("levels", "B2,C1,C2")) + ",").Contains(
                     "," + (en && c.LevelEn != "" ? c.LevelEn : c.Level) + ","
@@ -302,6 +304,8 @@ static class Store
 
     static bool Usable(Card c)
     {
+        if (!Topics.Picked(c))
+            return false;
         var l = Get("lang", "both");
         return l != "en" && c.De != "" && Fits(c, false)
             || l != "de" && c.En != "" && Fits(c, true)
@@ -316,7 +320,7 @@ static class Store
             return hist[++hi];
         var all = Cards.Where(Usable).ToList();
         if (all.Count == 0)
-            return new Card { De = "Слов нет", Ru = "выбери уровень в настройках" };
+            return new Card { De = "Слов нет", Ru = "выбери другие темы или уровень" };
         foreach (var c in all)
             if (c.Active && c.Shows >= 40)
             {
@@ -362,6 +366,13 @@ static class Store
         hi = hist.Count - 1;
         SaveProgress();
         return pick;
+    }
+
+    // Выбор слов поменялся: пролистанное вперёд больше не ждёт
+    public static void Cut()
+    {
+        if (hi >= 0 && hi < hist.Count - 1)
+            hist.RemoveRange(hi + 1, hist.Count - 1 - hi);
     }
 
     public static Card Prev()
@@ -470,6 +481,7 @@ static class Store
             ac = was.Active,
             wi = was.Wish;
         Reload();
+        Topics.Move(oldKey, now == null ? null : now.Key);
         if (now != null)
         {
             var c = Cards.FirstOrDefault(x => x.Key == now.Key);
@@ -561,6 +573,12 @@ static class Store
         }
         catch (ArgumentException) { }
         catch (IOException) { }
+    }
+
+    // Карточка из списка, которая значит то же, что эта
+    public static Card Match(Card c)
+    {
+        return Cards.FirstOrDefault(x => x.Key == c.Key) ?? Cards.FirstOrDefault(x => Same(x, c));
     }
 
     static bool Same(Card a, Card b)

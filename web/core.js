@@ -108,12 +108,14 @@ const LV = ["A1", "A2", "B1", "B2", "C1", "C2"],
   kinds = () => (S.set.kinds ?? "w,e,f").split(",");
 // Слова без уровня (свои, из Anki) показываются всегда
 // У каждого языка свои уровни: gegebenenfalls это C1, а if necessary всего B1
-const fits = (c, l) =>
+// Положил карточку в выбранную тему сам: уровень уже не важен
+const fits = (c, l) => forced(c) || fitsLv(c, l);
+const fitsLv = (c, l) =>
   !c.lvl ||
   c.wish || // записал сам через правую кнопку
-  (l ? levels(l).includes(lvlOf(c, l)) && kinds().includes(c.kind || "w") : langs().some((q) => c[q] && fits(c, q)));
+  (l ? levels(l).includes(lvlOf(c, l)) && kinds().includes(c.kind || "w") : langs().some((q) => c[q] && fitsLv(c, q)));
 const items = () =>
-  S.cards.flatMap((c) =>
+  S.cards.filter(picked).flatMap((c) =>
     langs()
       .filter((l) => c[l] && c.ru && fits(c, l))
       .map((l) => ({ c, l, id: c.key + "#" + l })),

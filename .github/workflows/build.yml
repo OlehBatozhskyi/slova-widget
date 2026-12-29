@@ -85,6 +85,7 @@ jobs:
             tip1.png
             roll.png
             note*.png
+            topic*.png
             grow*.png
             sink*.png
   sensors:

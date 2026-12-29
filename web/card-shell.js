@@ -27,6 +27,7 @@ async function show(m) {
   open = false;
   closing = false;
   exp = false;
+  topicsOn = false;
   EX.set(0);
   inf.innerHTML = "";
   past.length = 0;

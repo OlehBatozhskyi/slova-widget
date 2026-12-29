@@ -25,6 +25,13 @@ Get-Process msedge, chrome, firefox -ErrorAction SilentlyContinue | Stop-Process
 Away; Start-Sleep 3; [void][W]::SetCursorPos($wx, $wy); Start-Sleep 1
 Click; Start-Sleep 5; Shot screen5.png   # клик: карточка
 [void][W]::SetCursorPos($wx, $top - 330); Start-Sleep -Milliseconds 200; [W]::mouse_event(0x800, 0, 0, -120, [IntPtr]::Zero); Start-Sleep 5; Shot screen6.png
+# правая кнопка по карточке: темы. Заводим свою (эта карточка попадает в неё) и включаем её
+[void][W]::SetCursorPos($wx, $top - 300); Start-Sleep -Milliseconds 200; RClick; Start-Sleep 2; Shot topic1.png
+[void][W]::SetCursorPos($wx, $top - 444); Start-Sleep -Milliseconds 200; Click; Start-Sleep -Milliseconds 400; [Windows.Forms.SendKeys]::SendWait('Exam{ENTER}')
+$made = Until { Has my-topics.txt Exam } 6; Start-Sleep 1; Shot topic2.png
+[void][W]::SetCursorPos($wx - 150, $top - 454); Start-Sleep -Milliseconds 200; Click; $on = Until { Has settings.txt 'topics=m' } 6; Start-Sleep 1; Shot topic3.png
+"noted: topic made $made, chosen $on"; if (-not ($made -and $on)) { throw 'Topics do not work' }
+Get-Content "$env:APPDATA\SlovaWidget\my-topics.txt" -Encoding utf8
 [void][W]::SetCursorPos(300, 900); Start-Sleep -Milliseconds 200; Click; Start-Sleep 3
 [void][W]::SetCursorPos($wx, $wy); Start-Sleep -Milliseconds 300; [W]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero)
 for ($x = $wx; $x -gt 380; $x -= 40) { [void][W]::SetCursorPos($x, $wy); Start-Sleep -Milliseconds 15 }

@@ -235,6 +235,8 @@ partial class App
             return;
         chatTill = DateTime.MinValue;
         var r = Store.Enrich(l);
+        foreach (var c in l)
+            Topics.Catch(Store.Match(c));
         foreach (var c in r.Full)
             Inbox.Remove(c.De);
         if (study != null)
@@ -284,6 +286,7 @@ partial class App
                 Wish(f.Word, have);
             else if (Store.AddOwn(new[] { f.Card }) == 1)
             {
+                Topics.Catch(f.Card);
                 Noted(f.Word, "new", f.Card);
                 if (study != null)
                     study.State(null);
@@ -326,6 +329,7 @@ partial class App
         c.Wish = true;
         c.Known = false;
         Store.SaveProgress();
+        Topics.Catch(c);
         Noted(word, "have", c);
     }
 
